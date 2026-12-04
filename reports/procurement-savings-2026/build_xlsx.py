@@ -59,15 +59,15 @@ band(po, 'وفر أوامر الشراء 2026', f'{P["po_sav_n"]} أمر شرا�
 po['A4'] = 'نسبة وفر المنافسة المحققة'; po['A4'].font = F(10, True); po['A4'].alignment = R
 po.merge_cells('A4:C4')
 po['D4'] = P['rate']; po['D4'].number_format = '0.00%'; po['D4'].font = F(11, True, OR)
-po['E4'] = 'وفر المنافسة على 28 أمر ÷ قيمة عروض الموردين الفائزين فيها'; po['E4'].font = F(9, False, '777777'); po['E4'].alignment = R
-cols = ['رقم الأمر', 'التاريخ', 'المورد', 'البند', 'تفاصيل الطلب', 'قيمة الأمر', 'طريقة الوفر', 'العرض المعتمد', 'العرض البديل', 'قيمة العرض البديل', 'الوفر', 'نسبة الوفر']
+po['E4'] = 'وفر المنافسة على 27 أمر (متوسط العروض المنافسة − المعتمد) ÷ قيمة العروض المعتمدة فيها'; po['E4'].font = F(9, False, '777777'); po['E4'].alignment = R
+cols = ['رقم الأمر', 'التاريخ', 'المورد', 'البند', 'تفاصيل الطلب', 'قيمة الأمر', 'طريقة الوفر', 'العرض المعتمد', 'أساس المقارنة', 'قيمة الأساس', 'الوفر', 'نسبة الوفر']
 header(po, 6, cols)
-KIND = {'comp': 'المنافسة بين العروض', 'rate': 'بنفس نسبة المنافسة', 'nego': 'تفاوض مباشر'}
+KIND = {'comp': 'المنافسة بين العروض', 'rate': 'بنفس نسبة المنافسة', 'list': 'خصم من سعر القائمة', 'nego': 'تفاوض مباشر'}
 r0 = 7
 for i, p in enumerate(P['po_rows']):
     r = r0 + i
     import datetime as _dt
-    vals = [p['po'], _dt.datetime.strptime(p['date'], '%Y-%m-%d'), p['sup'], p['cat'], p['desc'], p['v'], KIND[p['kind']], p.get('win_v'), p.get('alt'), p.get('alt_v')]
+    vals = [p['po'], _dt.datetime.strptime(p['date'], '%Y-%m-%d'), p['sup'], p['cat'], p['desc'], p['v'], KIND[p['kind']], p.get('win_v'), (('متوسط: ' if p.get('alt_k', 1) > 1 else '') + p['alt']) if p.get('alt') else None, p.get('alt_v')]
     for k, v in enumerate(vals, 1):
         c = po.cell(r, k, v); body(c, NUM if k in (6, 8, 10) else ('yyyy/mm/dd' if k == 2 else None), al=C if k in (1, 2) else R)
     f = f'=F{r}*$D$4' if p['kind'] == 'rate' else f'=J{r}-H{r}'
@@ -140,10 +140,10 @@ sm = wb.active; sm.title = 'ملخص الوفر'
 sm.sheet_view.rightToLeft = True; sm.sheet_view.showGridLines = False; sm.sheet_properties.tabColor = OR
 for i, w in enumerate([5, 46, 18, 12, 62], 1): sm.column_dimensions[CL(i)].width = w
 band(sm, 'وفر إدارة المشتريات 2026', f'بدايتي للتمويل متناهي الصغر · {P["period"]} · كل الأرقام محسوبة بمعادلات من شيتات التفصيل', 5)
-TOT = 20
-tiles = [('B', 'إجمالي الوفر (جنيه)', f'=C{TOT}', NUM, OR, 22), ('C', 'من المدفوعات المُدارة', f'=C{TOT}/C24', PCT, '222222', 18),
+TOT = 21
+tiles = [('B', 'إجمالي الوفر (جنيه)', f'=C{TOT}', NUM, OR, 22), ('C', 'من المدفوعات المُدارة', f'=C{TOT}/C25', PCT, '222222', 18),
          ('D', 'أوامر بوفر', f"=COUNT('وفر أوامر الشراء'!K{r0}:K{rl})", '0', '222222', 18),
-         ('E', 'وفر أوامر الشراء  |  وفر العقود', '=TEXT(C10,"#,##0")&"  |  "&TEXT(C14,"#,##0")', None, '222222', 15)]
+         ('E', 'وفر أوامر الشراء  |  وفر العقود', '=TEXT(C10,"#,##0")&"  |  "&TEXT(C15,"#,##0")', None, '222222', 15)]
 sm.row_dimensions[4].height = 3; sm.row_dimensions[5].height = 18; sm.row_dimensions[6].height = 38
 for col, lab, f, fmt, colr, sz in tiles:
     sm[f'{col}4'].fill = fill(OR)
@@ -165,26 +165,27 @@ def lrow(r, n, lid, f):
 POS = "'وفر أوامر الشراء'"
 sumif = lambda kind: f'=SUMIF({POS}!G{r0}:G{rl},"{kind}",{POS}!K{r0}:K{rl})'
 sm.row_dimensions[9].height = 4
-grow(10, 'وفر أوامر الشراء', '=SUM(C11:C13)')
+grow(10, 'وفر أوامر الشراء', '=SUM(C11:C14)')
 lrow(11, 1, 'comp', sumif('المنافسة بين العروض'))
 lrow(12, 2, 'rate', sumif('بنفس نسبة المنافسة'))
-lrow(13, 3, 'nego', sumif('تفاوض مباشر'))
-grow(14, 'وفر العقود والخدمات', '=SUM(C15:C18)')
-lrow(15, 4, 'ar_inc', "='وفر العقود'!J18")
-lrow(16, 5, 'ar_sur', "='وفر العقود'!K18")
-lrow(17, 6, 'horus', "='وفر العقود'!B27")
-lrow(18, 7, 'agora', "='وفر العقود'!B34")
-sm.row_dimensions[19].height = 4
-sm.cell(TOT, 2, 'إجمالي الوفر 2026'); sm.cell(TOT, 3, '=C10+C14'); sm.cell(TOT, 4, f'=C{TOT}/C{TOT}')
+lrow(13, 3, 'list', sumif('خصم من سعر القائمة'))
+lrow(14, 4, 'nego', sumif('تفاوض مباشر'))
+grow(15, 'وفر العقود والخدمات', '=SUM(C16:C19)')
+lrow(16, 5, 'ar_inc', "='وفر العقود'!J18")
+lrow(17, 6, 'ar_sur', "='وفر العقود'!K18")
+lrow(18, 7, 'horus', "='وفر العقود'!B27")
+lrow(19, 8, 'agora', "='وفر العقود'!B34")
+sm.row_dimensions[20].height = 4
+sm.cell(TOT, 2, 'إجمالي الوفر 2026'); sm.cell(TOT, 3, '=C10+C15'); sm.cell(TOT, 4, f'=C{TOT}/C{TOT}')
 for k in range(1, 6):
     c = sm.cell(TOT, k); c.fill = fill(OR); c.font = F(13, True, 'FFFFFF'); c.alignment = R
 sm.cell(TOT, 3).number_format = NUM; sm.cell(TOT, 4).number_format = PCT; sm.row_dimensions[TOT].height = 30
-sm.cell(22, 2, 'نطاق العمل 2026').font = F(12, True, OR); sm.cell(22, 2).alignment = R
-for r, k, v in [(23, 'قيمة أوامر الشراء الصادرة', P['po_value']), (24, 'إجمالي المدفوعات المُدارة (مذكرات المالية)', P['spend']),
-                (25, 'عدد مذكرات المدفوعات', P['memos']), (26, 'عدد أوامر الشراء الصادرة', P['po_n'])]:
+sm.cell(23, 2, 'نطاق العمل 2026').font = F(12, True, OR); sm.cell(23, 2).alignment = R
+for r, k, v in [(24, 'قيمة أوامر الشراء الصادرة', P['po_value']), (25, 'إجمالي المدفوعات المُدارة (مذكرات المالية)', P['spend']),
+                (26, 'عدد مذكرات المدفوعات', P['memos']), (27, 'عدد أوامر الشراء الصادرة', P['po_n'])]:
     body(sm.cell(r, 2, k)); body(sm.cell(r, 3, v), NUM)
-body(sm.cell(23, 4, '=C10/C23'), PCT, True, C); body(sm.cell(23, 5, 'وفر أوامر الشراء من قيمة الأوامر الصادرة'))
-body(sm.cell(24, 4, f'=C{TOT}/C24'), PCT, True, C); body(sm.cell(24, 5, 'إجمالي الوفر من المدفوعات المُدارة'))
+body(sm.cell(24, 4, '=C10/C24'), PCT, True, C); body(sm.cell(24, 5, 'وفر أوامر الشراء من قيمة الأوامر الصادرة'))
+body(sm.cell(25, 4, f'=C{TOT}/C25'), PCT, True, C); body(sm.cell(25, 5, 'إجمالي الوفر من المدفوعات المُدارة'))
 sm.freeze_panes = 'A8'
 
 # chart: savings by line
@@ -193,28 +194,28 @@ ch.title = 'الوفر حسب البند (جنيه)'; ch.y_axis.numFmt = '#,##0'
 # chart helper table (contiguous, no subtotal rows)
 sm.column_dimensions['G'].width = 34; sm.column_dimensions['H'].width = 12
 sm['G9'] = 'بيانات الرسم'; sm['G9'].font = F(8, False, '999999')
-for j, src in enumerate([11, 12, 13, 15, 16, 17, 18]):
+for j, src in enumerate([11, 12, 13, 14, 16, 17, 18, 19]):
     sm.cell(10 + j, 7, f'=B{src}').font = F(8, False, '999999')
     c = sm.cell(10 + j, 8, f'=C{src}'); c.font = F(8, False, '999999'); c.number_format = NUM
-data = Reference(sm, min_col=8, min_row=10, max_row=16); cats = Reference(sm, min_col=7, min_row=10, max_row=16)
+data = Reference(sm, min_col=8, min_row=10, max_row=17); cats = Reference(sm, min_col=7, min_row=10, max_row=17)
 ch.add_data(data, titles_from_data=False); ch.set_categories(cats)
 ch.series[0].graphicalProperties.solidFill = OR; ch.series[0].graphicalProperties.line.solidFill = OR
 ch.dataLabels = DataLabelList(); ch.dataLabels.showVal = True; ch.dataLabels.showCatName = False; ch.dataLabels.showSerName = False; ch.dataLabels.showLegendKey = False; ch.dataLabels.numFmt = '#,##0'
 ch.height = 9; ch.width = 22; ch.x_axis.delete = False; ch.y_axis.delete = False; ch.gapWidth = 60
-sm.add_chart(ch, 'B29')
+sm.add_chart(ch, 'B31')
 
 # memorable line + three success stories (formula-driven where possible)
-sm.merge_cells('B27:E27')
-c = sm['B27']; c.value = f'="كل 100 جنيه عدّت على المشتريات وفّرت "&TEXT(C{TOT}/C24*100,"0.0")&" جنيه"'
-c.font = F(14, True, 'FFFFFF'); c.fill = fill(GR); c.alignment = R; sm.row_dimensions[27].height = 30
-_k = max(P['po_rows'], key=lambda p: p['sav']); _H = P['horus']
-sm.cell(49, 2, 'قصص نجاح 2026 (قبل ← بعد)').font = F(12, True, OR); sm.cell(49, 2).alignment = R
-header(sm, 50, ['', 'القصة', 'الوفر', '', 'قبل ← بعد'])
+sm.merge_cells('B29:E29')
+c = sm['B29']; c.value = f'="كل 100 جنيه عدّت على المشتريات وفّرت "&TEXT(C{TOT}/C25*100,"0.0")&" جنيه"'
+c.font = F(14, True, 'FFFFFF'); c.fill = fill(GR); c.alignment = R; sm.row_dimensions[29].height = 30
+_k = next(p for p in P['po_rows'] if p['po'] == '4/2026'); _H = P['horus']
+sm.cell(51, 2, 'قصص نجاح 2026 (قبل ← بعد)').font = F(12, True, OR); sm.cell(51, 2).alignment = R
+header(sm, 52, ['', 'القصة', 'الوفر', '', 'قبل ← بعد'])
 for i, (t, v, b, a2) in enumerate([
-    ('المنافسة: رخص Kaspersky (1,000 رخصة)', _k['sav'], f'{_k["alt"]}: {_k["alt_v"]:,.0f} جنيه (تاني أقل عرض كامل)', f'{_k["sup"]}: {_k["win_v"]:,.0f} جنيه · سعر الرخصة 887 زي 2025'),
+    ('المنافسة: رخص Kaspersky (1,000 رخصة)', _k['sav'], f'متوسط عرضي {_k["alt"]}: {_k["alt_v"]:,.0f} جنيه', f'{_k["sup"]}: {_k["win_v"]:,.0f} جنيه · سعر الرخصة 887 زي 2025'),
     ('إعادة التفاوض: عقد حورس الجديد (وفر سنوي)', _H['year'], 'تجديد القديم: زيادة 10% سنويًا، النسخة الزيادة 3.00', f'أسعار 2026 ثابتة، زيادة 9%، النسخة 2.20، إخطار 3 شهور · {_H["five"]:,.0f} على 5 سنوات'),
-    ('خفض تكلفة الخدمة: أرامكس', "=C15+C16", f'يناير–مارس: رسوم {P["r_q1"]*100:.1f}% من الأجرة، الشحنة {P["ar_per_q1"]:.0f} جنيه', f'من أبريل: رسوم {P["r_mid"]*100:.1f}% ثم {P["r_last"]*100:.1f}%، الشحنة {P["ar_per_after"]:.0f} جنيه')], 51):
-    for k, val in enumerate([i - 50, t, v, '', f'قبل: {b}\nبعد: {a2}'], 1):
+    ('خفض تكلفة الخدمة: أرامكس', "=C17+C16", f'يناير–مارس: رسوم {P["r_q1"]*100:.1f}% من الأجرة، الشحنة {P["ar_per_q1"]:.0f} جنيه', f'من أبريل: رسوم {P["r_mid"]*100:.1f}% ثم {P["r_last"]*100:.1f}%، الشحنة {P["ar_per_after"]:.0f} جنيه')], 53):
+    for k, val in enumerate([i - 52, t, v, '', f'قبل: {b}\nبعد: {a2}'], 1):
         body(sm.cell(i, k, val), NUM if k == 3 else None, k == 3, C if k == 1 else R)
         sm.cell(i, k).alignment = R.__class__(horizontal='center' if k == 1 else 'right', vertical='center', wrap_text=True, readingOrder=2)
     sm.row_dimensions[i].height = 48

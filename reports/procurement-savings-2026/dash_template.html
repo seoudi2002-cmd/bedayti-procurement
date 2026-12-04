@@ -156,7 +156,7 @@ const N = v => `<span class="n">${f0(v)}</span>`;
 const pct = (a, b, d = 1) => `<span class="n">${(100 * a / b).toFixed(d)}%</span>`;
 const short = v => v >= 1e6 ? `<span class="n">${(v / 1e6).toFixed(2).replace(/\.?0+$/, '')}</span> مليون` : `<span class="n">${f0(v / 1e3)}</span> ألف`;
 const L = Object.fromEntries(P.lines.map(l => [l.id, l]));
-const KIND = {comp: 'المنافسة بين العروض', rate: 'بنفس نسبة المنافسة', nego: 'تفاوض مباشر'};
+const KIND = {comp: 'المنافسة بين العروض', rate: 'بنفس نسبة المنافسة', list: 'خصم من سعر القائمة', nego: 'تفاوض مباشر'};
 const AR = P.aramex, X = P.cmp25, HO = P.horus, AG = P.agora;
 const arTot = L.ar_inc.v + L.ar_sur.v;
 const ICON = {stories: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', overview: '<path d="M3 13h8V3H3zM13 21h8v-8h-8zM3 21h8v-6H3zM13 11h8V3h-8z"/>', po: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>', contracts: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', aramex: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', compare: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', check: '<path d="M20 6 9 17l-5-5"/>'};
@@ -180,13 +180,14 @@ P.po_rows.forEach(p => p.kindT = KIND[p.kind]);
 const lineCols = [{t: 'البند', k: 'k'}, {t: 'الطريقة', k: 'how'}, {t: 'الوفر', k: 'v', n: 1}];
 const OPEN = {
   ar: () => drawer('وفر أرامكس', 'تثبيت الأسعار + خفض الرسوم الإضافية، شهرًا بشهر', [{t: 'الشهر', k: 'mn'}, {t: 'الشحنات', k: 'ship', n: 1}, {t: 'تثبيت الأسعار', k: 'inc', n: 1}, {t: 'خفض الرسوم', k: 'sur', n: 1}, {t: 'الوفر', k: 'both', n: 1}], AR, 'both'),
-  kas: () => { const k = P.po_rows.reduce((a, p) => p.sav > a.sav ? p : a); drawer('رخص Kaspersky', 'العرض المعتمد مقابل تاني أقل عرض كامل', [{t: 'الأمر', k: 'po'}, {t: 'المورد الفائز', k: 'sup'}, {t: 'العرض المعتمد', k: 'win_v', n: 1}, {t: 'العرض البديل', k: 'alt'}, {t: 'قيمته', k: 'alt_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], [k], 'sav'); },
+  kas: () => { const k = kasR(); drawer('رخص Kaspersky', 'العرض المعتمد مقابل متوسط العروض المنافسة', [{t: 'الأمر', k: 'po'}, {t: 'المورد الفائز', k: 'sup'}, {t: 'العرض المعتمد', k: 'win_v', n: 1}, {t: 'العروض المنافسة', k: 'alt'}, {t: 'متوسطها', k: 'alt_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], [k], 'sav'); },
   total: () => drawer('إجمالي الوفر 2026', 'سبعة بنود: ثلاثة من أوامر الشراء وأربعة من العقود', lineCols, P.lines, 'v'),
   po: () => drawer('وفر أوامر الشراء', `${P.po_sav_n} أمر شراء`, poCols, P.po_rows, 'sav'),
   ct: () => drawer('وفر العقود والخدمات', 'أرامكس وحورس وأجورا', lineCols, P.lines.filter(l => l.grp === 'ct'), 'v'),
-  comp: () => drawer('المنافسة بين العروض', 'العرض المعتمد مقابل تاني أقل عرض كامل', [{t: 'الأمر', k: 'po'}, {t: 'المورد الفائز', k: 'sup'}, {t: 'العرض المعتمد', k: 'win_v', n: 1}, {t: 'العرض البديل', k: 'alt'}, {t: 'قيمته', k: 'alt_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'comp'), 'sav'),
+  comp: () => drawer('المنافسة بين العروض', 'العرض المعتمد مقابل متوسط العروض المنافسة في كشف المقارنة', [{t: 'الأمر', k: 'po'}, {t: 'المورد الفائز', k: 'sup'}, {t: 'العرض المعتمد', k: 'win_v', n: 1}, {t: 'العروض المنافسة', k: 'alt'}, {t: 'متوسطها', k: 'alt_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'comp'), 'sav'),
   rate: () => drawer('أوامر بنفس نسبة المنافسة', `قيمة الأمر × ${(P.rate * 100).toFixed(2)}%`, poCols, P.po_rows.filter(p => p.kind === 'rate'), 'sav'),
-  nego: () => drawer('التفاوض المباشر', 'أول عرض − السعر بعد التفاوض', [{t: 'الأمر', k: 'po'}, {t: 'المورد', k: 'sup'}, {t: 'أول عرض', k: 'alt_v', n: 1}, {t: 'السعر النهائي', k: 'win_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'nego'), 'sav'),
+  list: () => drawer('خصم من سعر القائمة الرسمي', 'سعر القائمة في عرض بسكو − السعر المعتمد', [{t: 'الأمر', k: 'po'}, {t: 'المورد', k: 'sup'}, {t: 'سعر القائمة', k: 'alt_v', n: 1}, {t: 'السعر المعتمد', k: 'win_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'list'), 'sav'),
+  nego: () => drawer('التفاوض المباشر', 'أول عرض − المدفوع فعليًا', [{t: 'الأمر', k: 'po'}, {t: 'المورد', k: 'sup'}, {t: 'أول عرض', k: 'alt_v', n: 1}, {t: 'المدفوع فعليًا', k: 'win_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'nego'), 'sav'),
   ar_inc: () => drawer('تثبيت أسعار أرامكس', '10% من كل فاتورة شهرية', [{t: 'الشهر', k: 'mn'}, {t: 'رقم الفاتورة', k: 'inv'}, {t: 'الفاتورة', k: 'tot', n: 1}, {t: 'الوفر', k: 'inc', n: 1}], AR, 'inc'),
   ar_sur: () => drawer('خفض رسوم أرامكس', `(الأجرة × ${(P.r_q1 * 100).toFixed(1)}% − الرسوم الفعلية) × 1.14`, [{t: 'الشهر', k: 'mn'}, {t: 'الشحنات', k: 'ship', n: 1}, {t: 'الأجرة الأساسية', k: 'base', n: 1}, {t: 'الرسوم الإضافية', k: 'other', n: 1}, {t: 'الوفر', k: 'sur', n: 1}], AR, 'sur'),
   horus: () => drawer('عقد حورس الجديد', 'وفر 229,386 جنيه في السنة × 3 شهور في 2026', [{t: 'البند', k: 'k'}, {t: 'القيمة', k: 'v', n: 1}], [{k: 'الوفر السنوي', v: HO.year}, {k: 'وفر 2026 (أكتوبر–ديسمبر)', v: HO.oct_dec}, {k: 'الأثر على 5 سنوات', v: HO.five}]),
@@ -209,7 +210,7 @@ function donut(parts, size = 170, st = 30) {
 const cumFig = () => `<div class="fig" id="cum" role="img" aria-label="الوفر التراكمي الشهري"></div>`;
 function drawCum() {
   const s = $('#cum'); if (!s) return;
-  const W = s.clientWidth, H = s.clientHeight, pl = 12, pr = 16, pt = 22, pb = 26, pts = P.monthly.map(m => m.cum), n = pts.length, top = 1e6, cw = (W - pl - pr) / n;
+  const W = s.clientWidth, H = s.clientHeight, pl = 12, pr = 16, pt = 22, pb = 26, pts = P.monthly.map(m => m.cum), n = pts.length, top = Math.max(1e6, Math.ceil(T / 2e5) * 2e5), cw = (W - pl - pr) / n;
   const x = i => W - pr - cw * (i + .5), y = v => pt + (H - pt - pb) * (1 - v / top), step = cw < 34 ? 2 : 1;
   let o = '';
   for (let k = 0; k <= 10; k += 2) o += `<line x1="${pl}" x2="${W - pr}" y1="${y(k * 1e5)}" y2="${y(k * 1e5)}" stroke="var(--line)"/>`;
@@ -220,7 +221,7 @@ function drawCum() {
 const cumObs = new ResizeObserver(drawCum);
 
 const MEMO = `كل <b class="n">100</b> جنيه عدّت على المشتريات وفّرت <b class="n">${(T / P.spend * 100).toFixed(1)}</b> جنيه`;
-const WF = [['comp', 'المنافسة بين العروض'], ['rate', 'بنفس نسبة المنافسة'], ['nego', 'تفاوض أوجيدا'], ['ar_inc', 'تثبيت أسعار أرامكس'], ['ar_sur', 'خفض رسوم أرامكس'], ['horus', 'عقد حورس الجديد'], ['agora', 'إنهاء عقد أجورا']];
+const WF = [['comp', 'المنافسة بين العروض'], ['rate', 'بنفس نسبة المنافسة'], ['list', 'خصم سعر القائمة (بسكو)'], ['nego', 'تفاوض أوجيدا'], ['ar_inc', 'تثبيت أسعار أرامكس'], ['ar_sur', 'خفض رسوم أرامكس'], ['horus', 'عقد حورس الجديد'], ['agora', 'إنهاء عقد أجورا']];
 function waterfall() {
   let cum = 0, cols = '', labs = '';
   const all = [...WF, ['total', 'إجمالي الوفر']];
@@ -232,9 +233,10 @@ function waterfall() {
     if (!tot) cum += v;
   });
   const g = (n, lab, v, c) => `<div style="flex:${n};border-color:${c}">${lab} <span class="n" style="color:${c === '#53565a' ? 'var(--grm)' : c}">${f0(v)}</span></div>`;
-  return `<div class="wfg">${g(3, 'أوامر الشراء', P.g_po, '#df5c16')}${g(4, 'العقود والخدمات', P.g_ct, '#53565a')}<div style="flex:1;border:0"></div></div><div class="wf">${cols}</div><div class="wfx">${labs}</div>`;
+  return `<div class="wfg">${g(4, 'أوامر الشراء', P.g_po, '#df5c16')}${g(4, 'العقود والخدمات', P.g_ct, '#53565a')}<div style="flex:1;border:0"></div></div><div class="wf">${cols}</div><div class="wfx">${labs}</div>`;
 }
-const kasR = () => P.po_rows.reduce((a, p) => p.sav > a.sav ? p : a);
+const kasR = () => P.po_rows.find(p => p.po === '4/2026');
+const bisR = () => P.po_rows.find(p => p.kind === 'list');
 const story = (n, kick, h, bt, before, at, after, big, sub, open) => `<section class="story"><div class="kick" style="color:var(--or)">قصة نجاح ${n} · ${kick}</div><h3>${h}</h3><div class="sbody"><div class="sbox"><h4>${bt}</h4><dl>${before.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div><div class="sarr" aria-hidden="true">←</div><div class="sbox af"><h4>${at}</h4><dl>${after.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div><div class="sres" data-open="${open}"><div class="big">${big}</div><div class="s">${sub}</div></div></section>`;
 
 /* ---------- pages */
@@ -244,9 +246,9 @@ const top5 = P.po_rows.slice(0, 5);
 const rateBase = P.po_rows.filter(p => p.kind === 'rate').reduce((a, p) => a + p.v, 0);
 const nego = P.po_rows.find(p => p.kind === 'nego');
 const V = {
- overview: () => mast('لوحة وفر إدارة المشتريات · ' + P.period, `وفّرنا <b class="n">${f0(T)}</b> جنيه في 2026، تعادل <b>${pct(T, P.spend)}</b> من المدفوعات المُدارة`, `${MEMO}. المنافسة والتفاوض على ${N(P.po_sav_n)} أمر شراء وفّرت ${short(P.g_po)} جنيه، وإعادة ترتيب عقود أرامكس وحورس وأجورا وفّرت ${short(P.g_ct)} جنيه. اضغط على أي رقم لعرض البنود اللي وراه.`) + `<div class="wrap">
-  <div class="kpis">${kpi('إجمالي الوفر 2026', T, `${pct(T, P.spend)} من ${short(P.spend)} جنيه`, 'total', 1)}${kpi('وفر أوامر الشراء', P.g_po, `${pct(P.g_po, P.po_value)} من قيمة الأوامر`, 'po')}${kpi('وفر العقود والخدمات', P.g_ct, 'أرامكس · حورس · أجورا', 'ct')}${kpi('نسبة وفر المنافسة', `<span class="n">${(P.rate * 100).toFixed(2)}%</span>`, '28 أمر بكشوف مقارنة', 'comp')}${kpi('أوامر حققت وفرًا', `${N(P.po_sav_n)} <small>من</small> ${N(P.po_n)}`, `بقيمة ${short(P.po_sav_v)}`, 'po')}${kpi('أثر عقد حورس', short(HO.five), 'على 5 سنوات', 'horus')}</div>
-  <div class="card"><h3>سبعة مصادر بنت الـ <b class="n">${f0(T)}</b> جنيه</h3><div class="sub">اقرأ من اليمين: كل عمود بيضيف بند لحد الإجمالي · البرتقالي أوامر شراء، الرمادي عقود · اضغط على أي عمود<span class="wfkn"> · القيم بالألف جنيه</span></div>${waterfall()}</div>
+ overview: () => mast('لوحة وفر إدارة المشتريات · ' + P.period, `وفّرنا <b class="n">${f0(T)}</b> جنيه في 2026، تعادل <b>${pct(T, P.spend)}</b> من المدفوعات المُدارة`, `${MEMO}. المنافسة والخصومات والتفاوض على ${N(P.po_sav_n)} أمر شراء وفّرت ${short(P.g_po)} جنيه، وإعادة ترتيب عقود أرامكس وحورس وأجورا وفّرت ${short(P.g_ct)} جنيه. اضغط على أي رقم لعرض البنود اللي وراه.`) + `<div class="wrap">
+  <div class="kpis">${kpi('إجمالي الوفر 2026', T, `${pct(T, P.spend)} من ${short(P.spend)} جنيه`, 'total', 1)}${kpi('وفر أوامر الشراء', P.g_po, `${pct(P.g_po, P.po_value)} من قيمة الأوامر`, 'po')}${kpi('وفر العقود والخدمات', P.g_ct, 'أرامكس · حورس · أجورا', 'ct')}${kpi('نسبة وفر المنافسة', `<span class="n">${(P.rate * 100).toFixed(2)}%</span>`, '27 أمر بكشوف مقارنة', 'comp')}${kpi('أوامر حققت وفرًا', `${N(P.po_sav_n)} <small>من</small> ${N(P.po_n)}`, `بقيمة ${short(P.po_sav_v)}`, 'po')}${kpi('أثر عقد حورس', short(HO.five), 'على 5 سنوات', 'horus')}</div>
+  <div class="card"><h3>تمن مصادر بنت الـ <b class="n">${f0(T)}</b> جنيه</h3><div class="sub">اقرأ من اليمين: كل عمود بيضيف بند لحد الإجمالي · البرتقالي أوامر شراء، الرمادي عقود · اضغط على أي عمود<span class="wfkn"> · القيم بالألف جنيه</span></div>${waterfall()}</div>
   <div class="grid g2w">
    <div class="card"><h3>المنافسة بين العروض أكبر مصدر للوفر بـ <b class="n">${f0(L.comp.v)}</b> جنيه</h3><div class="sub">الوفر حسب البند (جنيه) · البرتقالي أوامر شراء، الرمادي عقود · اضغط على أي بند</div>${bars(lineItems(), 300)}<div class="total" data-open="total" style="cursor:pointer"><span>إجمالي الوفر 2026</span><span class="n">${f0(T)}</span></div></div>
    <div class="card"><h3>أوامر الشراء <b>${pct(P.g_po, T, 0)}</b> من الوفر</h3><div class="sub">توزيع الوفر على المصدرين</div><div class="donut">${donut([{v: P.g_po, c: '#df5c16'}, {v: P.g_ct, c: '#53565a'}])}<div><div class="legend"><span><i style="background:#df5c16"></i>أوامر الشراء</span></div><div class="big" data-open="po" style="cursor:pointer">${N(P.g_po)}</div><div class="legend" style="margin-top:10px"><span><i style="background:#53565a"></i>العقود والخدمات</span></div><div class="big" data-open="ct" style="cursor:pointer">${N(P.g_ct)}</div></div></div></div>
@@ -259,13 +261,13 @@ const V = {
  </div>`,
  stories: () => { const k = kasR(); return mast('قصص نجاح 2026', 'ثلاث قرارات تشرح <b>الوفر</b>', 'قبل وبعد لكل قصة، بالأرقام الموثقة. اضغط على النتيجة لعرض البنود اللي وراها.') + `<div class="wrap">
   <div class="memo">${MEMO}</div>
-  ${story(1, 'المنافسة', `أمر واحد وفّر <b class="n">${f0(k.sav)}</b> جنيه: رخص Kaspersky`, 'قبل: تاني أقل عرض كامل', [['المورد', esc(k.alt)], ['قيمة العرض', `<span class="n">${f0(k.alt_v)}</span> جنيه`], ['كشف المقارنة', `<span class="n">${k.n}</span> عروض لنفس المواصفات`]], 'بعد: العرض المعتمد', [['المورد', esc(k.sup)], ['قيمة الأمر', `<span class="n">${f0(k.win_v)}</span> جنيه`], ['سعر الرخصة', `<span class="n">${f0(X.kaspersky26)}</span> جنيه، نفس سعر 2025 تقريبًا (<span class="n">${X.kaspersky25}</span>)`]], `وفر <b class="n">${f0(k.sav)}</b> جنيه = <b>${pct(k.sav, k.alt_v)}</b> من العرض البديل`, `تجديد 1,000 رخصة Kaspersky لمدة سنة · أمر <span class="n">${k.po}</span>`, 'kas')}
+  ${story(1, 'المنافسة', `أمر واحد وفّر <b class="n">${f0(k.sav)}</b> جنيه: رخص Kaspersky`, 'قبل: متوسط العروض المنافسة', [['الموردين', esc(k.alt)], ['متوسط العرضين', `<span class="n">${f0(k.alt_v)}</span> جنيه`], ['كشف المقارنة', `<span class="n">${k.n}</span> عروض لنفس المواصفات`]], 'بعد: العرض المعتمد', [['المورد', esc(k.sup)], ['قيمة الأمر', `<span class="n">${f0(k.win_v)}</span> جنيه`], ['سعر الرخصة', `<span class="n">${f0(X.kaspersky26)}</span> جنيه، نفس سعر 2025 تقريبًا (<span class="n">${X.kaspersky25}</span>)`]], `وفر <b class="n">${f0(k.sav)}</b> جنيه = <b>${pct(k.sav, k.alt_v)}</b> من متوسط العروض`, `تجديد 1,000 رخصة Kaspersky لمدة سنة · أمر <span class="n">${k.po}</span>`, 'kas')}
   ${story(2, 'إعادة التفاوض على عقد', `عقد حورس الجديد: <b>${short(HO.five)}</b> جنيه على 5 سنوات`, 'قبل: تجديد العقد القديم بشروطه', [['الزيادة السنوية', '<span class="n">10%</span>'], ['النسخة الزيادة (زيروكس A3)', '<span class="n">3.00</span> جنيه'], ['حق الإنهاء', 'غير متاح']], 'بعد: العقد الموقّع 27/09/2026', [['أسعار 2026 ثابتة للماكينة', '<span class="n">1,045</span> و<span class="n">1,870</span> جنيه'], ['الزيادة السنوية / النسخة الزيادة', '<span class="n">9%</span> · <span class="n">2.20</span> جنيه'], ['المدة وحق الإنهاء', 'حتى 30/09/2031 · إخطار 3 شهور']], `<b class="n">${f0(HO.year)}</b> جنيه وفر كل سنة · <b class="n">${f0(HO.five)}</b> على 5 سنوات`, `وفر 2026 (أكتوبر–ديسمبر): <span class="n">${f0(HO.oct_dec)}</span> جنيه، محسوب على أسطول ماكينات 2026.`, 'horus')}
   ${story(3, 'خفض تكلفة الخدمة', `أرامكس: الشحنة من <b class="n">${f0(P.ar_per_q1)}</b> إلى <b class="n">${f0(P.ar_per_after)}</b> جنيه`, 'قبل: يناير – مارس 2026', [['الرسوم الإضافية من الأجرة', pct(P.r_q1, 1)], ['متوسط تكلفة الشحنة', `<span class="n">${f0(P.ar_per_q1)}</span> جنيه`], ['الزيادة السنوية في العقد', '<span class="n">10%</span> مستحقة في يناير']], 'بعد: من أبريل 2026', [['الرسوم الإضافية من الأجرة', `${pct(P.r_mid, 1)} ثم ${pct(P.r_last, 1)} من أكتوبر`], ['متوسط تكلفة الشحنة', `<span class="n">${f0(P.ar_per_after)}</span> جنيه`], ['الأسعار الأساسية', 'ثابتة على ملحق 15/06/2025']], `<b class="n">${f0(arTot)}</b> جنيه وفر على <b class="n">${f0(P.ar_ship)}</b> شحنة`, `تثبيت الأسعار <span class="n">${f0(L.ar_inc.v)}</span> + خفض الرسوم الإضافية <span class="n">${f0(L.ar_sur.v)}</span> جنيه.`, 'ar')}
  </div>`; },
- po: () => mast('وفر أوامر الشراء', `المنافسة بين العروض وفّرت <b class="n">${f0(L.comp.v)}</b> جنيه على 28 أمر، بنسبة <b class="n">${(P.rate * 100).toFixed(2)}%</b>`, `الوفر = تاني أقل عرض كامل − العرض المعتمد في كشف المقارنة. نفس النسبة على 17 أمر بقيمة ${short(rateBase)} جنيه، والتفاوض المباشر مع أوجيدا خصم ${N(nego.sav)} جنيه.`) + `<div class="wrap">
-  <div class="kpis">${kpi('وفر أوامر الشراء', P.g_po, `${pct(P.g_po, P.po_value)} من ${short(P.po_value)}`, 'po', 1)}${kpi('المنافسة بين العروض', L.comp.v, '28 أمر', 'comp')}${kpi('بنفس نسبة المنافسة', L.rate.v, '17 أمر', 'rate')}${kpi('التفاوض المباشر', L.nego.v, `خزائن أوجيدا · ${pct(nego.sav, nego.alt_v)}`, 'nego')}</div>
-  <div class="grid"><div class="card"><h3>السوفتوير أكبر بند في الوفر بـ <b class="n">${f0(P.by_cat[0].sav)}</b></h3><div class="sub">الوفر حسب البند · اضغط لعرض الأوامر</div>${bars(P.by_cat.map(c => ({k: c.k, v: c.sav, sub: `<span class="n">${c.n}</span> أمر`, open: 'cat:' + c.k})), 170)}</div>
+ po: () => mast('وفر أوامر الشراء', `المنافسة بين العروض وفّرت <b class="n">${f0(L.comp.v)}</b> جنيه على 27 أمر، بنسبة <b class="n">${(P.rate * 100).toFixed(2)}%</b>`, `الوفر = متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد (مستبعد العروض الناقصة أو غير القابلة للمقارنة). نفس النسبة على 17 أمر بقيمة ${short(rateBase)} جنيه، وخصم ${N(bisR().sav)} جنيه من سعر القائمة الرسمي لكحك بسكو، والتفاوض مع أوجيدا ${N(nego.sav)} جنيه.`) + `<div class="wrap">
+  <div class="kpis">${kpi('وفر أوامر الشراء', P.g_po, `${pct(P.g_po, P.po_value)} من ${short(P.po_value)}`, 'po', 1)}${kpi('المنافسة بين العروض', L.comp.v, '27 أمر', 'comp')}${kpi('بنفس نسبة المنافسة', L.rate.v, '17 أمر', 'rate')}${kpi('خصم سعر القائمة', L.list.v, `كحك بسكو · ${pct(bisR().sav, bisR().alt_v)}`, 'list')}${kpi('التفاوض المباشر', L.nego.v, `خزائن أوجيدا · ${pct(nego.sav, nego.alt_v)}`, 'nego')}</div>
+  <div class="grid"><div class="card"><h3>${esc(P.by_cat[0].k.replace(/ \(.*\)/, '').replace('أخرى', 'هدايا المواسم'))} أكبر بند في الوفر بـ <b class="n">${f0(P.by_cat[0].sav)}</b></h3><div class="sub">الوفر حسب البند · اضغط لعرض الأوامر</div>${bars(P.by_cat.map(c => ({k: c.k, v: c.sav, sub: `<span class="n">${c.n}</span> أمر`, open: 'cat:' + c.k})), 170)}</div>
   <div class="card"><h3>نيكست دايمنشن أكبر مورد في الوفر بـ <b class="n">${f0(P.by_sup[0].sav)}</b></h3><div class="sub">أعلى 10 موردين · اضغط لعرض الأوامر</div>${bars(P.by_sup.slice(0, 10).map(c => ({k: c.k, v: c.sav, open: 'sup:' + c.k})), 230)}</div></div>
   <div class="card"><h3>سجل وفر أوامر الشراء</h3><div class="sub">ابحث أو صفّ حسب الطريقة والبند، واضغط على عنوان العمود للترتيب</div>
    <div class="filters" id="pof"><button class="chip on" data-k="">الكل</button>${Object.entries(KIND).map(([k, t]) => `<button class="chip" data-k="${k}">${t}</button>`).join('')}<select id="poc" aria-label="البند"><option value="">كل البنود</option>${P.by_cat.map(c => `<option>${esc(c.k)}</option>`).join('')}</select><input type="search" id="pos" placeholder="بحث بالمورد أو رقم الأمر" aria-label="بحث"></div>
@@ -287,7 +289,7 @@ const V = {
   <div class="cols">${X.aramex_by_m.filter(a => a.y25).map(a => { const mx = 110000; return `<div class="col" style="flex-direction:row;align-items:flex-end;gap:2px"><i data-h="${100 * a.y25 / mx}" style="height:0;flex:1;background:#c4c5c7"></i><i data-h="${100 * (a.y26 || 0) / mx}" style="height:0;flex:1;background:#df5c16"></i></div>`; }).join('')}</div><div class="xl">${X.aramex_by_m.filter(a => a.y25).map(a => `<div>${MS[a.m - 1]}</div>`).join('')}</div></div></div>`,
  check: () => mast('المطابقة والمنهجية', 'كل الأرقام مطابقة لمصادرها', 'مطابقة الإجماليات بين البنود والتفاصيل، وطريقة احتساب كل بند ومصدره.') + `<div class="wrap">
   <div class="card"><h3>مطابقة الإجماليات</h3><div class="scroll"><table><tr><th>المطابقة</th><th class="num">القيمة</th><th>النتيجة</th></tr>${[
-   ['مجموع البنود السبعة = إجمالي الوفر', P.lines.reduce((a, l) => a + l.v, 0), T],
+   ['مجموع البنود الثمانية = إجمالي الوفر', P.lines.reduce((a, l) => a + l.v, 0), T],
    ['مجموع سجل الأوامر = وفر أوامر الشراء', P.po_rows.reduce((a, p) => a + p.sav, 0), P.g_po],
    ['الوفر الشهري المتراكم = إجمالي الوفر', P.monthly[11].cum, T],
    ['فواتير أرامكس الشهرية = إجمالي الفواتير', AR.reduce((a, x) => a + x.tot, 0), P.ar_total],
@@ -340,7 +342,7 @@ setFs(fs); $('#fsm').onclick = () => setFs(fs - 1); $('#fsp').onclick = () => se
 /* ---------- presentation mode */
 const SL = [
  ['تقرير وفر إدارة المشتريات · 2026', `وفّرنا <b class="n">${f0(T)}</b> جنيه`, `${MEMO} · ${P.period}.`],
- ['أوامر الشراء', `<b class="n">${f0(P.g_po)}</b> جنيه من المنافسة والتفاوض`, `${N(P.po_sav_n)} أمر شراء · نسبة وفر المنافسة <span class="n">${(P.rate * 100).toFixed(2)}%</span> · أكبر وفر في أمر واحد ${N(P.po_rows[0].sav)} جنيه (رخص Kaspersky).`],
+ ['أوامر الشراء', `<b class="n">${f0(P.g_po)}</b> جنيه من المنافسة والخصومات والتفاوض`, `${N(P.po_sav_n)} أمر شراء · نسبة وفر المنافسة <span class="n">${(P.rate * 100).toFixed(2)}%</span> · خصم كحك بسكو ${N(bisR().sav)} · رخص Kaspersky ${N(kasR().sav)} جنيه.`],
  ['العقود والخدمات', `<b class="n">${f0(P.g_ct)}</b> جنيه من أرامكس وحورس وأجورا`, `أرامكس ${N(arTot)} · حورس ${N(HO.oct_dec)} · أجورا ${N(AG.saved)} جنيه.`],
  ['أثر ممتد', `<b>${short(HO.year + AG.year)}</b> جنيه وفر سنوي من العقود`, `وعقد حورس الجديد بأثر ${short(HO.five)} جنيه حتى 30/09/2031.`],
  ['مقارنة بـ 2025', `شحن أرامكس أقل <b class="n">${((1 - X.aramex26 / X.aramex25) * 100).toFixed(0)}%</b>`, `والمدفوعات المغطاة بأوامر شراء ارتفعت من <span class="n">${(X.cov25 * 100).toFixed(0)}%</span> إلى <span class="n">${(X.cov26 * 100).toFixed(0)}%</span>.`],
