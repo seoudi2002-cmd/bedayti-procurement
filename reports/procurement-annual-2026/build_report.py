@@ -176,7 +176,7 @@ flags = D['rec_flags']
 kpis = [
     ('إجمالي المدفوعات المُدارة', short(rc['total']), f'<span class="n">{rc["n"]}</span> مذكرة مسلّمة للمالية'),
     ('أوامر شراء صادرة', f'<span class="n">{po["issued"]}</span> أمر', f'بقيمة {short(po["issued_value"])}'),
-    ('وفر موثق حتى الآن', short(sav_total), 'تفاصيل الحساب في قسم الوفر'),
+    ('وفر موثق', short(sav_total), 'تفاوض ومنافسة وإعادة تسعير'),
     ('موردون بأوامر شراء', f'<span class="n">{po["suppliers"]}</span> مورد', f'<span class="n">{reg["used"]}</span> متعامل من <span class="n">{reg["n"]}</span> مسجل'),
     ('إشعارات احتياج', f'<span class="n">{needs["n"]}</span> إشعار', f'<span class="n">{pct(needs_to_po, needs["n"])}</span> تحولت لأوامر شراء'),
     ('اكتمال سجل الموردين', f'<span class="n">{pct(reg["complete"], reg["n"])}</span>', f'<span class="n">{reg["complete"]}</span> من <span class="n">{reg["n"]}</span> ببيانات كاملة'),
@@ -323,7 +323,7 @@ page1 = f'''
    {hbars(po_cat, label_w=128, sub=lambda i: f'{i["n"]} أمر')}
    <div style="margin-top:12px" class="bands">{bands}</div></div>
   <div class="card"><h3>الوفر الموثق: <b>{short(sav_total)}</b> جنيه</h3>
-   <div class="sub">كل بند محسوب من الفواتير مع طريقة الحساب. لا تدخل فيه مبالغ تقديرية.</div>
+   <div class="sub">من عروض الأسعار وكشوف المقارنة والفواتير. بدون مبالغ تقديرية.</div>
    <table><tr><th>البند وطريقة الحساب</th><th>الحالة</th><th style="text-align:left">جنيه</th></tr>{sav_table}</table>
    <div class="sav-total"><span>إجمالي الوفر الموثق</span><span class="n">{f0(sav_total)}</span></div>
    {pending_note}
@@ -369,7 +369,7 @@ page2 = f'''
   <div class="card"><h3>ماكينات التصوير (حورس): <b>{short(horus_total)}</b> في <span class="n">{len(D["horus"])}</span> فواتير</h3>
    <div class="sub">قيمة فاتورة تأجير ماكينات التصوير للفروع والمركز الرئيسي حسب شهر التسليم للمالية (ألف جنيه)</div>
    {cols(horus_series, W=640, H=230, hl=lambda i, v: '#df5c16' if v == max(x for _, x in horus_series) else '#53565a')}
-   <div class="note">متوسط الفاتورة <span class="n">{f0(horus_total/len(D["horus"]))}</span> جنيه. أعلى فاتورة (سبتمبر) <span class="n">{f0(max(x for _, x in horus_series))}</span> جنيه. يوجد كمان أمران صغيران لماكينة إضافية (20/2026 و37/2026).</div></div>
+   <div class="note">متوسط الفاتورة <span class="n">{f0(horus_total/len(D["horus"]))}</span> جنيه. أعلى فاتورة (سبتمبر) <span class="n">{f0(max(x for _, x in horus_series))}</span> جنيه. العقد انتهى 30/09/2026 ولا يوجد عقد تجديد في الملفات.</div></div>
   <div class="card"><h3>سجل الموردين: <b>{reg["complete"]}</b> من <b>{reg["n"]}</b> ببيانات كاملة</h3>
    <div class="sub">عدد الموردين المسجل لهم كل حقل (من {reg["n"]})</div>
    {hbars(reg_bars, label_w=120, fmt=lambda v: f'<span class="n">{v}</span>', maxv=reg["n"])}
@@ -381,14 +381,15 @@ page2 = f'''
    <div class="sub">الأوامر الصادرة اللي قيمتها لا تساوي مجموع مذكرات الاستلام المسجلة عليها (رقم الأمر مطابق نصيًا بعد حذف المسافات)</div>
    <table class="tight"><tr><th>الأمر</th><th>المورد</th><th style="text-align:left">قيمة الأمر</th><th style="text-align:left">في الاستلامات</th><th style="text-align:left">الفرق</th><th>الملاحظة</th></tr>{"".join(flags_rows)}</table>
    <ol class="flags" style="margin-top:10px">
-    <li>رقم الأمر <b class="n">36/2026</b> متكرر لموردين: {dup_txt}. المعادلة في الشيت بتجمع استلامات الاتنين على كل سطر.</li>
-    <li>الأمر <b class="n">41/2026</b> عليه مذكرتين بنفس المبلغ <span class="n">{f0(d41[0]["v"])}</span> ({adate(d41[0]["date"])} و{adate(d41[1]["date"])}). يُراجع هل هو سداد مكرر أم طلب ثانٍ بدون أمر.</li>
+    <li>رقم الأمر <b class="n">36/2026</b> متكرر في الشيت: {dup_txt}. الأمر الورقي 36 لجلوبال، وأمر تكييفات العربي الورقي رقمه 28 وهو نفس رقم أمر ستائر شباب.</li>
+    <li>الأمر <b class="n">41/2026</b> عليه مذكرتين بنفس المبلغ <span class="n">{f0(d41[0]["v"])}</span> ({adate(d41[0]["date"])} و{adate(d41[1]["date"])}) وفي الملف طلب تحويل واحد. يُراجع كشف البنك.</li>
+    <li>الأمر <b class="n">29/2026</b> شروطه <span class="n">20/30/50%</span> واتصرف المقدم بس. الأمران <b class="n">24</b> و<b class="n">45</b> بالدولار ومسجلين بالجنيه. مذكرتين لمصرتك على نفس الفواتير (<span class="n">12,825</span>).</li>
     <li>مذكرة بيتا تكنولوجي (<span class="n">{f0(D["receipt_po_type_no_number"][0]["v"])}</span>) نوعها «أمر شراء» بدون رقم أمر. و<span class="n">{rc["prior_po_n"]}</span> مذكرات بقيمة {short(rc["prior_po_v"])} على أوامر 2025.</li>
    </ol></div>
   <div class="card"><h3>طريقة الحساب وفحوص الدقة</h3>
    <table><tr><th>الفحص</th><th style="text-align:left">القيمة</th><th>النتيجة</th></tr>{checks}</table>
    <div class="note" style="margin-top:10px">
-   <b>الوفر:</b> يُحسب فقط من أسعار ثابتة في الفواتير. وفر أرامكس = فرق متوسط سعر الشحنة قبل وبعد × عدد الشحنات بعد التغيير. مذكرة فبراير الإضافية (شحنة واحدة بـ <span class="n">168</span> جنيه) داخلة في المتوسط ومستبعدة من الرسم.<br>
+   <b>الوفر:</b> التفاوض = أول عرض − السعر النهائي. المنافسة = تاني أقل عرض كامل − عرض الفائز (العروض الناقصة مستبعدة، {SAV["meta"]["files_po"]} أمر من 57 لها ملفات). وفر أرامكس = فرق متوسط سعر الشحنة قبل وبعد × عدد الشحنات بعد التغيير. مذكرة فبراير الإضافية (شحنة واحدة بـ <span class="n">168</span> جنيه) داخلة في المتوسط ومستبعدة من الرسم.<br>
    <b>الأوامر:</b> «صادرة» = حالة «تم إصدار أمر الشراء». الملغاة وقيد الإصدار خارج القيمة.<br>
    <b>المدفوعات:</b> مذكرة بلا رقم أمر = «بدون أمر شراء». قيمة واحدة كانت مسجلة كنص (<span class="n">72,443.93</span>) واتحولت لرقم.<br>
    <b>حدود:</b> تاريخ الإشعار يساوي تاريخ الأمر في <span class="n">{needs["same_day_share"]*100:.0f}%</span> من الحالات، فلا يُقاس زمن الدورة. فواتير أجورا لمارس ويوليو وأغسطس غير موجودة في الاستلامات.</div>
