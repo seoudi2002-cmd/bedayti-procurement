@@ -187,7 +187,7 @@ page('مقارنة بـ 2025 والخطوات القادمة', f'''
 <tr><td>التتبع</td><td>رقم إجمالي</td><td>كل بند مربوط بأمر شراء أو عقد أو فاتورة، وطريقة احتسابه مكتوبة</td></tr></table></div>
 <div class="close"><div class="cl1">الخلاصة</div><div class="cl2">{N(T)} جنيه وفر محقق في 2026</div>
 <div class="cl3">{N(GP)} من أوامر الشراء + {N(GC)} من العقود والخدمات = <span class="n">{T / P["spend"] * 100:.1f}%</span> من المدفوعات المُدارة، وأثر ممتد {short(HO["year"] + AG["year"])} جنيه في السنة من العقود.</div></div>
-<div class="sig"><div><b>اعتماد</b>نائب رئيس قطاع الشئون الإدارية والمشتريات<i></i></div><div><b>التاريخ</b><span class="n">{P["asof"]}</span><i></i></div></div>''')
+<div class="sig"><div><b>اعتماد</b><span class="nm">أحمد بدوي</span>نائب رئيس قطاع الشئون الإدارية والمشتريات<i></i></div><div><b>التاريخ</b><span class="n">{P["asof"]}</span><i></i></div></div>''')
 
 A4 = '''
 @page{size:210mm 297mm;margin:0}
@@ -254,7 +254,7 @@ ul.src{margin:0;padding-right:20px;font-size:13px;line-height:21px;color:var(--i
 .bs{font-size:10.5px;color:#6b6b6b;line-height:14px}
 ul.ul{margin:4px 0 0;padding-right:18px;font-size:12.5px;line-height:21px;color:var(--ink)}
 .close{background:var(--gray);color:#fff;padding:16px 20px;text-align:center}.cl1{color:var(--yellow);font-size:14px}.cl2{font-size:26px;font-weight:700;line-height:38px}.cl3{font-size:13.5px;line-height:22px;color:#eee}
-.sig{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;font-size:11.5px;line-height:16px;color:var(--ink)}.sig b{display:block;color:#b5470e;font-size:12.5px}.sig i{display:block;border-bottom:1px solid #999;height:26px}
+.sig{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;font-size:11.5px;line-height:16px;color:var(--ink)}.sig b{display:block;color:#b5470e;font-size:12.5px}.sig .nm{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:20px}.sig i{display:block;border-bottom:1px solid #999;height:26px}
 ol.nx{margin:0;padding-right:20px;font-size:12px;line-height:18px;color:var(--ink)}ol.nx li{margin-bottom:4px}ol.nx b{display:block;font-size:13px}ol.nx span{color:var(--ink-b)}
 .n,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}td.num{display:table-cell;text-align:right}
 '''
