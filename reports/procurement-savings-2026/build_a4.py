@@ -85,12 +85,12 @@ def cycle(S=290):
 RG = P['reg']
 def rgrid(items, key_t, key_a=None, c='or'):
     return '<div class="rgd">' + ''.join(f'<div class="rgi {c}"><b>{E(i[key_t])}{(" <em>" + E(i[key_a]) + "</em>") if key_a else ""}</b><span>{E(i["d"])}</span></div>' for i in items) + '</div>'
-REG_BLOCK = f'''<div class="sec rgs"><h3>الدورة دي تطبيق لـ لائحة المشتريات والأعمال المعتمدة (نوفمبر 2024)</h3>
+REG_BLOCK = f'''<div class="sec rgs"><h3>الدورة دي تطبيق للائحة المشتريات والأعمال المعتمدة (نوفمبر 2024)</h3>
 
-{rgrid(RG['arts'], 't', 'a')}</div>'''
-CAMP_BLOCK = f'''<div class="card rgs"><h3>الوفر ده يدعم <b>حملة ترشيد المصروفات</b></h3><div class="sub">التعليمات التنظيمية الأخيرة من نائب رئيس القطاع، ومساهمة المشتريات فيها</div>
-<div class="mini3">{stat('وفر سنوي متكرر', N(P["recurring"]), 'من عقدي حورس وأجورا كل سنة', 'gn')}{stat('وفر 2026 المحقق', N(T), f'<span class="n">{T / P["spend"] * 100:.1f}%</span> من المدفوعات', 'or')}</div>
-{rgrid(RG['campaign'], 't', None, 'gn')}</div>'''
+{rgrid([RG['arts'][k] for k in (0, 1, 4, 5)], 't', 'a')}</div>'''
+HO_, AG_ = P['horus'], P['agora']
+CAMP_BLOCK = f'''<div class="card rgs"><h3>عقدا حورس وأجورا يضيفوا <b>{f0(P["recurring"])}</b> جنيه وفر كل سنة</h3><div class="sub">وفر سنوي متكرر من عقود موقّعة أو منتهية، يبدأ أثره الكامل من 2027</div>
+<div class="mini3">{stat('عقد حورس الجديد (سنويًا)', N(HO_["year"]), f'أثره <span class="n">{f0(HO_["five"])}</span> جنيه على 5 سنوات', 'gn')}{stat('إنهاء عقد أجورا (سنويًا)', N(AG_["year"]), 'ماكينة المشروبات، من أكتوبر 2026', 'gr')}</div></div>'''
 lst = ''.join(f'<li class="{"svs" if i + 1 in SAV else ""}"><b class="sn n">{i+1:02d}</b><div><b>{t}</b><span>{d}</span><em>{w}</em></div></li>' for i, (t, d, w) in enumerate(STEPS))
 page('دليل إجراءات عمل إنشاء أوامر الشراء', f'''
 <div class="cyc">{cycle()}<div class="cyl"><div class="legend"><span class="lg"><i style="background:#df5c16"></i>خطوات بيتحقق فيها الوفر</span></div>

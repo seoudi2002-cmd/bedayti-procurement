@@ -150,7 +150,7 @@ page3 = f'''
   <div class="card">{reg_tbl(rows[h:], h + 1)}
    <div class="sav-total"><span>الإجمالي · {P["po_sav_n"]} أمر · قيمة {f0(P["po_sav_v"])}</span><span class="n">{f0(gp)}</span></div></div>
  </div>
- <div class="note" style="margin-top:8px;border-right:4px solid #007a55;padding:6px 12px;background:#f3fcf8"><b>حسب لائحة المشتريات والأعمال (نوفمبر 2024):</b> <span class="n">{P["reg"]["q3_n"]}</span> أمر بثلاث عروض أو أكتر وفّرت <b class="n">{f0(P["reg"]["q3_sav"])}</b> جنيه (<span class="n">{P["reg"]["q3_sav"]/T*100:.0f}%</span> من الوفر) · <span class="n">{P["reg"]["big_n"]}</span> أمر فوق 100 ألف (<span class="n">{P["reg"]["big_sh"]*100:.0f}%</span> من القيمة) خاضعة لاعتماد الرئيس التنفيذي (مادة 9) · والوفر يدعم التعليمات التنظيمية لترشيد المصروفات.</div>
+ <div class="note" style="margin-top:8px;border-right:4px solid #007a55;padding:6px 12px;background:#f3fcf8"><b>حسب لائحة المشتريات والأعمال (نوفمبر 2024):</b> <span class="n">{P["reg"]["q3_n"]}</span> أمر بثلاث عروض أو أكتر وفّرت <b class="n">{f0(P["reg"]["q3_sav"])}</b> جنيه (<span class="n">{P["reg"]["q3_sav"]/T*100:.0f}%</span> من الوفر) · <span class="n">{P["reg"]["big_n"]}</span> أمر فوق 100 ألف (<span class="n">{P["reg"]["big_sh"]*100:.0f}%</span> من القيمة) خاضعة لاعتماد الرئيس التنفيذي (مادة 9).</div>
 </div>
 {foot('منافسة = متوسط العروض المنافسة − العرض المعتمد · خصم القائمة = سعر القائمة − المعتمد · بنفس النسبة = قيمة الأمر × ' + f'<span class="n">{P["rate"]*100:.2f}%</span>' + ' · تفاوض = أول عرض − السعر النهائي')}
 </section>'''

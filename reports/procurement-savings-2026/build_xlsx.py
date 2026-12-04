@@ -337,14 +337,14 @@ for i, n in enumerate(P['next']):
     nx.row_dimensions[r].height = 30
 
 rg0 = r0 + 3 + len(P['next'])
-nx.cell(rg0, 2, 'الالتزام بلائحة المشتريات والأعمال (نوفمبر 2024) وحملة ترشيد المصروفات').font = F(12, True, OR)
+nx.cell(rg0, 2, 'الالتزام بلائحة المشتريات والأعمال (نوفمبر 2024)').font = F(12, True, OR)
 RG = P['reg']
 rgi = [('أوامر بثلاث عروض أو أكتر', RG['q3_n'], '0'), ('وفر هذه الأوامر (جنيه)', round(RG['q3_sav'], 2), NUM), ('نسبتها من إجمالي الوفر', RG['q3_sav'] / P['total'], PCT),
        ('أوامر فوق 100,000 جنيه (مادة 9: اعتماد الرئيس التنفيذي)', RG['big_n'], '0'), ('نسبتها من قيمة الأوامر', RG['big_sh'], PCT)]
 for i, (k, v, fm) in enumerate(rgi):
     body(nx.cell(rg0 + 1 + i, 2, k), bold=True); body(nx.cell(rg0 + 1 + i, 3, v), fm, al=R)
 header(nx, rg0 + 7, ['م', 'المرجع', 'المضمون'])
-for i, a in enumerate([(x['a'] + ' · ' + x['t'], x['d']) for x in RG['arts']] + [('حملة الترشيد · ' + x['t'], x['d']) for x in RG['campaign']]):
+for i, a in enumerate([(x['a'] + ' · ' + x['t'], x['d']) for x in RG['arts']]):
     r = rg0 + 8 + i
     body(nx.cell(r, 1, i + 1), al=C); body(nx.cell(r, 2, a[0]), bold=True); body(nx.cell(r, 3, a[1]))
 
