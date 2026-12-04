@@ -135,8 +135,9 @@ line('ar_inc', 'ct', 'تثبيت أسعار أرامكس الأساسية طوا
      'زيادة 10% السنوية في العقد لم تُطبق: 10% من فواتير يناير–نوفمبر (795,418 شامل الضريبة)', 'عقد أرامكس 15/06/2025 + 11 تقرير شحن شهري')
 line('ar_sur', 'ct', 'خفض الرسوم الإضافية على شحنات أرامكس', ar_sur,
      f'الرسوم الإضافية نزلت من {r_q1*100:.1f}% إلى {r_last*100:.1f}% من الأجرة الأساسية على {sum(INV[m]["ship"] for m in range(4, 12)):,} شحنة (أبريل–نوفمبر)', 'تقارير الشحن الشهرية (كل شهر مطابق لفاتورته)')
-line('horus', 'ct', 'عقد ماكينات التصوير الجديد (حورس)', SAV['items'][3]['v'],
-     'تجديد بأسعار 2026 بدل زيادة 10%: وفر 229,386 جنيه في السنة × 3 شهور (أكتوبر–ديسمبر)', 'عقد موقّع 27/09/2026')
+HOR_M = SAV['items'][3]['v'] / 3  # one month of avoided increase
+line('horus', 'ct', 'عقد ماكينات التصوير الجديد (حورس)', HOR_M * 2,
+     'تجديد بأسعار 2026 بدل زيادة 10%: وفر 229,386 جنيه في السنة × شهرين (أكتوبر ونوفمبر)', 'عقد موقّع 27/09/2026')
 line('agora', 'ct', 'إنهاء عقد ماكينة المشروبات (أجورا)', SAV['items'][4]['v'],
      'متوسط الفاتورة الشهرية 20,190 × شهري أكتوبر ونوفمبر بعد الإنهاء', 'فواتير أجورا 2026')
 total = sum(l['v'] for l in L)
@@ -150,9 +151,9 @@ mon = {m: dict(m=m, po=0.0, ct=0.0) for m in range(1, 13)}
 for p in po_rows: mon[p['m']]['po'] += p['sav']
 for m in AM:
     mon[m['m']]['ct'] += INV[m['m']]['tot'] * 0.10 * KINC + sur_m(m['m'])
-for m in (10, 11, 12): mon[m]['ct'] += SAV['items'][3]['v'] / 3
+for m in (10, 11): mon[m]['ct'] += HOR_M
 for m in (10, 11): mon[m]['ct'] += SAV['items'][4]['v'] / 2
-monthly = [mon[m] for m in range(1, 13)]
+monthly = [mon[m] for m in range(1, 12)]
 acc = 0
 for v in monthly: acc += v['po'] + v['ct']; v['cum'] = acc
 assert abs(sum(v['po'] + v['ct'] for v in monthly) - total) < 0.01
@@ -202,10 +203,22 @@ pack = dict(
     po_rows=po_rows, monthly=monthly, by_cat=by_cat, by_sup=by_sup,
     aramex=aramex, ar_total=ar_total, ar_ship=sum(INV[m]['ship'] for m in INV), r_q1=r_q1, r_mid=r_mid, r_last=r_last,
     ar_per_q1=sum(INV[m]['tot'] for m in (1, 2, 3)) / sum(INV[m]['ship'] for m in (1, 2, 3)), ar_per_after=sum(INV[m]['tot'] for m in range(4, 12)) / sum(INV[m]['ship'] for m in range(4, 12)),
-    horus=dict(year=horus_year, five=H5, inv=horus_inv, total=sum(h['v'] for h in horus_inv), oct_dec=SAV['items'][3]['v']),
+    horus=dict(year=horus_year, five=H5, inv=horus_inv, total=sum(h['v'] for h in horus_inv), oct_dec=HOR_M * 2, dec=HOR_M),
     agora=dict(inv=agora_inv, total=sum(a['v'] for a in agora_inv), avg=D['agora_sum']['monthly_avg_2026'], year=D['agora_sum']['annual_avoided'], saved=SAV['items'][4]['v']),
     cmp25=cmp25, months=MONTHS,
 )
+# ---------- management indicators and next steps
+_sv = sorted(by_sup, key=lambda x: -x['v'])
+pack['data_to'] = '30/11/2026'
+pack['recurring'] = horus_year + D['agora_sum']['annual_avoided']
+pack['avg_quotes'] = sum(p['n'] for p in po_rows if p['kind'] in ('comp', 'list')) / len([p for p in po_rows if p['kind'] in ('comp', 'list')])
+pack['top3'] = [dict(k=x['k'], v=x['v'], sh=x['v'] / pack['po_value']) for x in _sv[:3]]
+pack['top3_sh'] = sum(x['v'] for x in _sv[:3]) / pack['po_value']
+pack['next'] = [
+ dict(t='كشف مقارنة لكل أمر شراء', d='الأوامر الـ17 اللي ملهاش كشف مقارنة في 2026 تتحول لكشف معتمد بحد أدنى 3 عروض.', v=None),
+ dict(t='رفع تغطية أوامر الشراء', d='من 73% من المدفوعات في 2026 إلى 85% في 2027، خصوصًا للمصروفات المتكررة.', v=None),
+ dict(t='تجديد العقود السنوية بالمنافسة', d='مراجعة العقود قبل التجديد بـ3 شهور بنفس طريقة حورس وأجورا.', v=None),
+ dict(t='تقليل تركيز الموردين', d='أكبر 3 موردين عندهم نصف قيمة الأوامر؛ إضافة موردين بدلاء مؤهلين للبنود الكبيرة.', v=None)]
 json.dump(pack, open('pack.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'total {total:,.2f} | PO {g_po:,.2f} | contracts {g_ct:,.2f} | PO rows {len(po_rows)} value {pack["po_sav_v"]:,.0f}')
 print('H5', round(H5), 'cov', round(cov25, 3), round(cov26, 3), 'aramex', a25, a26)

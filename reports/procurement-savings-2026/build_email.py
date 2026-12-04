@@ -10,7 +10,7 @@ T, gp, gc = P['total'], P['g_po'], P['g_ct']
 E = html.escape
 f0 = lambda v: f'{math.floor(v + 0.5):,}'
 FF = "font-family:Tahoma,Arial,sans-serif;"
-OR, GR, YE, GN = '#df5c16', '#53565a', '#ffc845', '#00a372'
+OR, GR, YE, GN = '#df5c16', '#53565a', '#ffc845', '#007a55'
 W = 720
 
 def td(c, style='', **a):
@@ -44,7 +44,7 @@ line_rows = ''.join(
 top = P['po_rows'][:5]
 top_rows = ''.join(
     f'<tr>{td(p["po"], "font-size:12px;color:#222;padding:6px 8px;border-bottom:1px solid #eeeeee;white-space:nowrap", align="right")}'
-    f'{td(E(p["sup"]) + f"<div style=\"font-size:11px;color:#888\">{E(p["desc"][:60])}</div>", "font-size:12px;color:#222;padding:6px 8px;border-bottom:1px solid #eeeeee", align="right")}'
+    f'{td(E(p["sup"]) + f"<div style=\"font-size:11px;color:#6b6b6b\">{E(p["desc"][:60])}</div>", "font-size:12px;color:#222;padding:6px 8px;border-bottom:1px solid #eeeeee", align="right")}'
     f'{td(f0(p["v"]), "font-size:12px;color:#444;padding:6px 8px;border-bottom:1px solid #eeeeee", align="left")}'
     f'{td(f0(p["sav"]), "font-size:12px;font-weight:bold;color:" + GN + ";padding:6px 8px;border-bottom:1px solid #eeeeee", align="left")}</tr>' for p in top)
 
@@ -59,16 +59,16 @@ def card(title, big, rows):
 
 _k = next(p for p in P['po_rows'] if p['po'] == '4/2026')
 def _story(t, big, before, after):
-    return f'''<tr>{td(f'<b style="color:#222">{t}</b><br><span style="color:#888">قبل:</span> {before}<br><span style="color:#888">بعد:</span> {after}', "font-size:13px;line-height:22px;color:#444;padding:9px 8px;border-bottom:1px solid #e3e3e3", align="right")}{td(big, "font-size:16px;font-weight:bold;color:" + OR + ";padding:9px 8px;border-bottom:1px solid #e3e3e3;white-space:nowrap", align="left", valign="top")}</tr>'''
+    return f'''<tr>{td(f'<b style="color:#222">{t}</b><br><span style="color:#6b6b6b">قبل:</span> {before}<br><span style="color:#6b6b6b">بعد:</span> {after}', "font-size:13px;line-height:22px;color:#444;padding:9px 8px;border-bottom:1px solid #e3e3e3", align="right")}{td(big, "font-size:16px;font-weight:bold;color:" + OR + ";padding:9px 8px;border-bottom:1px solid #e3e3e3;white-space:nowrap", align="left", valign="top")}</tr>'''
 story_rows = (_story('المنافسة: رخص Kaspersky (1,000 رخصة)', f0(_k['sav']), f"متوسط عرضي {_k['alt']}: {f0(_k['alt_v'])} جنيه", f"{_k['sup']} بـ {f0(_k['win_v'])} جنيه، وسعر الرخصة 887 زي 2025 · وفر {100*_k['sav']/_k['alt_v']:.1f}% من متوسط العروض")
-  + _story('إعادة التفاوض: عقد حورس الجديد', f0(HO['year']) + '<br><span style="font-size:11px;color:#888;font-weight:normal">في السنة</span>', 'تجديد العقد القديم: زيادة 10% سنويًا والنسخة الزيادة 3.00 جنيه', f"أسعار 2026 ثابتة، زيادة 9%، النسخة 2.20، وحق إنهاء بإخطار 3 شهور · {f0(HO['five'])} جنيه على 5 سنوات")
+  + _story('إعادة التفاوض: عقد حورس الجديد', f0(HO['year']) + '<br><span style="font-size:11px;color:#6b6b6b;font-weight:normal">في السنة</span>', 'تجديد العقد القديم: زيادة 10% سنويًا والنسخة الزيادة 3.00 جنيه', f"أسعار 2026 ثابتة، زيادة 9%، النسخة 2.20، وحق إنهاء بإخطار 3 شهور · {f0(HO['five'])} جنيه على 5 سنوات")
   + _story('خفض تكلفة الخدمة: أرامكس', f0(ar_tot), f"يناير–مارس: الرسوم الإضافية {P['r_q1']*100:.1f}% من الأجرة، والشحنة {P['ar_per_q1']:.0f} جنيه", f"من أبريل: الرسوم {P['r_mid']*100:.1f}% ثم {P['r_last']*100:.1f}%، والشحنة {P['ar_per_after']:.0f} جنيه على {f0(P['ar_ship'])} شحنة"))
 body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>وفر المشتريات 2026</title>
 <!--[if mso]><style>table,td,div,p{{font-family:Tahoma,Arial,sans-serif !important}}</style><![endif]--></head>
 <body dir="rtl" style="margin:0;padding:0;background:#ffffff">
 <table role="presentation" dir="rtl" width="{W}" align="center" cellpadding="0" cellspacing="0" border="0" style="width:{W}px;border-collapse:collapse;direction:rtl">
 <tr><td bgcolor="{GR}" style="{FF}background:{GR};padding:20px 24px 18px" align="right">
- <div style="{FF}font-size:13px;color:{YE}">بدايتي للتمويل متناهي الصغر · إدارة المشتريات · {P["period"]}</div>
+ <div style="{FF}font-size:13px;color:{YE}">بدايتي للتمويل متناهي الصغر · إدارة المشتريات · {P["period"]} · البيانات حتى 30/11/2026</div>
  <div style="{FF}font-size:24px;font-weight:bold;color:#ffffff;line-height:36px;margin-top:4px">وفّرنا <span style="color:{YE}">{f0(T)}</span> جنيه في 2026</div>
  <div style="{FF}font-size:14px;color:#e6e6e6;line-height:22px">تعادل <b style="color:#ffffff">{100*T/P["spend"]:.1f}%</b> من إجمالي المدفوعات المُدارة ({P["spend"]/1e6:,.2f} مليون جنيه)</div>
  <div style="{FF}font-size:16px;font-weight:bold;color:#ffffff;line-height:26px;margin-top:8px;border-right:4px solid {YE};padding-right:10px">كل <span style="color:{YE}">100</span> جنيه عدّت على المشتريات وفّرت <span style="color:{YE}">{100*T/P["spend"]:.1f}</span> جنيه</div></td></tr>
@@ -88,7 +88,7 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
  <tr>{td("إجمالي الوفر 2026", "font-size:14px;font-weight:bold;color:#ffffff;padding:9px 8px", bgcolor=OR, colspan="2", align="right")}
  {td(f0(T), "font-size:14px;font-weight:bold;color:#ffffff;padding:9px 8px", bgcolor=OR, align="left")}{td("100%", "font-size:12px;color:#ffffff;padding:9px 8px", bgcolor=OR, align="left")}</tr>
 </table>
-<div style="{FF}font-size:11px;color:#888;padding-top:6px">البرتقالي: أوامر الشراء ({f0(gp)} جنيه) · الرمادي: العقود والخدمات ({f0(gc)} جنيه)</div></td></tr>
+<div style="{FF}font-size:11px;color:#6b6b6b;padding-top:6px">البرتقالي: أوامر الشراء ({f0(gp)} جنيه) · الرمادي: العقود والخدمات ({f0(gc)} جنيه)</div></td></tr>
 {section("أكبر 5 أوامر شراء وفرًا")}
 <tr><td style="padding:4px 24px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">
  <tr>{td("الأمر", "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR, bgcolor="#f7f7f7", align="right")}{td("المورد والطلب", "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR, bgcolor="#f7f7f7", align="right")}
@@ -108,7 +108,11 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 • شحن أرامكس في نفس الـ{X["aramex_months"]} شهور: <b>{f0(X["aramex25"])}</b> في 2025 مقابل <b>{f0(X["aramex26"])}</b> في 2026 (أقل <b style="color:{GN}">{(1-X["aramex26"]/X["aramex25"])*100:.0f}%</b>).<br>
 • متوسط فاتورة المشروبات الشهرية: <b>{f0(X["agora25"])}</b> ← <b>{f0(X["agora26"])}</b> جنيه (أقل <b style="color:{GN}">{(1-X["agora26"]/X["agora25"])*100:.0f}%</b>).<br>
 • المدفوعات المغطاة بأوامر شراء: <b>{X["cov25"]*100:.0f}%</b> ← <b>{X["cov26"]*100:.0f}%</b>.</td></tr>
-<tr><td style="{FF}padding:18px 24px 6px;font-size:11px;line-height:18px;color:#888" align="right">
+{section("الخطوات القادمة 2027")}
+<tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:23px;color:#333" align="right">
+• وفر سنوي متكرر من عقدي حورس وأجورا: <b>{f0(P["recurring"])}</b> جنيه كل سنة من 2027.<br>
+{"<br>".join(f"{i+1}. <b>{n['t']}</b>: {n['d']}" for i, n in enumerate(P["next"]))}</td></tr>
+<tr><td style="{FF}padding:18px 24px 6px;font-size:11px;line-height:18px;color:#6b6b6b" align="right">
 طريقة الاحتساب: المنافسة = متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد (بدون العروض الناقصة أو الأعلى من المعتمد بأكتر من مرة ونص) · خصم القائمة = سعر القائمة الرسمي في عرض بسكو − السعر المعتمد · الأوامر الأخرى = قيمتها × نسبة وفر المنافسة المحققة {P["rate"]*100:.2f}% · التفاوض = أول عرض − السعر النهائي · أرامكس من تقارير الشحن الشهرية · حورس وأجورا من العقود والفواتير.<br>
 مرفق ملف Excel بالتفاصيل الكاملة ونسخة الطباعة A3.</td></tr>
 <tr><td style="{FF}padding:12px 24px 22px;font-size:14px;line-height:24px;color:#333" align="right">وتفضلوا بقبول وافر الاحترام،<br><b>إدارة المشتريات</b><br>بدايتي للتمويل متناهي الصغر</td></tr>

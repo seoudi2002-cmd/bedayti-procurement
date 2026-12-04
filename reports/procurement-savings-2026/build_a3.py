@@ -36,7 +36,7 @@ def masthead(kicker, title, lede, pg):
 <div class="meta"><b>إدارة المشتريات</b>الفترة: يناير – نوفمبر <span class="n">2026</span><br>صفحة <span class="n">{pg}</span> من <span class="n">{NP}</span></div></header>{strip}'''
 
 def foot(txt=''):
-    return f'<div class="foot"><span>بدايتي للتمويل متناهي الصغر · إدارة المشتريات · تقرير الوفر 2026</span><span>{txt}</span></div>'
+    return f'<div class="foot"><span>بدايتي للتمويل متناهي الصغر · إدارة المشتريات · تقرير الوفر 2026 · البيانات حتى 30/11/2026</span><span>{txt}</span></div>'
 
 def kpis(items):
     return '<div class="kpis">' + ''.join(f'<div class="kpi{" hl" if h else ""}"><div class="kpi-l">{a}</div><div class="kpi-v">{b}</div><div class="kpi-s">{c}</div></div>' for a, b, c, h in items) + '</div>'
@@ -167,7 +167,7 @@ page4 = f'''
   f'عقود الخدمات وفّرت <b>{f0(gc)}</b> جنيه، منها <b>{f0(ar_tot)}</b> من أرامكس',
   f'ثبّتنا أسعار أرامكس الأساسية طوال 2026 وخفّضنا الرسوم الإضافية من <span class="n">{P["r_q1"]*100:.1f}%</span> إلى <span class="n">{P["r_last"]*100:.1f}%</span>، وجددنا عقد ماكينات التصوير مع حورس لخمس سنوات بأسعار 2026، وأنهينا عقد ماكينة المشروبات مع أجورا.', 4)}
 <div class="body">
- {kpis([('وفر العقود والخدمات', N(gc), 'يناير – ديسمبر 2026', True),
+ {kpis([('وفر العقود والخدمات', N(gc), 'يناير – نوفمبر 2026', True),
         ('تثبيت أسعار أرامكس', N(L['ar_inc']['v']), '10% زيادة سنوية لم تُطبق', False),
         ('خفض رسوم أرامكس', N(L['ar_sur']['v']), f'على <span class="n">{sum(a["ship"] for a in AR if a["m"]>=4):,}</span> شحنة (أبريل–نوفمبر)', False),
         ('متوسط تكلفة الشحنة', f'<span class="n">{P["ar_per_q1"]:.0f}</span> ← <span class="n">{P["ar_per_after"]:.0f}</span>', 'جنيه · يناير–مارس ← أبريل–نوفمبر', False),
@@ -182,7 +182,7 @@ page4 = f'''
   <div style="display:flex;flex-direction:column;gap:16px">
    <div class="card"><h3>حورس: عقد 5 سنوات بأثر <b>{short(HO["five"])}</b> جنيه</h3>
     <div class="sub">عقد موقّع 27/09/2026 · من 01/10/2026 إلى 30/09/2031</div>
-    <table><tr><td>وفر 2026 (أكتوبر–ديسمبر)</td><td class="num"><b style="color:{G}">{f0(HO["oct_dec"])}</b></td></tr>
+    <table><tr><td>وفر 2026 (أكتوبر ونوفمبر)</td><td class="num"><b style="color:{G}">{f0(HO["oct_dec"])}</b></td></tr>
     <tr><td>الوفر في السنة الأولى</td><td class="num">{f0(HO["year"])}</td></tr>
     <tr><td>الأثر على 5 سنوات</td><td class="num"><b>{f0(HO["five"])}</b></td></tr></table>
     <ul class="ul">
@@ -216,7 +216,7 @@ def cum_svg(W=900, H=175):
     for i, (lab, v) in enumerate(pts):
         o.append(f'<circle cx="{X_(i):.1f}" cy="{Y_(v):.1f}" r="4" fill="#fff" stroke="#df5c16" stroke-width="2.5"/><text x="{X_(i):.1f}" y="{Y_(v)-10:.1f}" class="vl" text-anchor="middle">{v/1e3:,.0f}</text><text x="{X_(i):.1f}" y="{H-10}" class="ax" text-anchor="middle">{lab}</text>')
     return ''.join(o) + '</svg>'
-cum_chart = cum_svg()
+cum_chart = cum_svg(W=660)
 meth = ''.join(f'<tr><td><b>{E(l["k"])}</b></td><td class="num">{f0(l["v"])}</td><td>{E(l["how"])}<div class="basis">المصدر: {E(l["proof"])}</div></td></tr>' for l in P['lines'])
 page5 = f'''
 <section class="page">
@@ -239,16 +239,18 @@ page5 = f'''
    <table class="tight meth"><tr><th>البند</th><th>الوفر</th><th>الطريقة</th></tr>{meth}
    <tr><td><b>الإجمالي</b></td><td class="num"><b>{f0(T)}</b></td><td></td></tr></table></div>
  </div>
- <div class="grid" style="grid-template-columns:1.2fr 0.8fr">
-  <div class="card"><h3>الوفر التراكمي وصل <b>{f0(T)}</b> جنيه بنهاية العام</h3>
+ <div class="grid" style="grid-template-columns:0.9fr 0.55fr 0.75fr">
+  <div class="card"><h3>الوفر التراكمي وصل <b>{f0(T)}</b> جنيه بنهاية نوفمبر</h3>
    <div class="sub">الوفر المتراكم شهريًا (ألف جنيه)</div>
    {cum_chart}</div>
-  <div class="card"><h3>العقود تضيف <b>{short(rec_year)}</b> جنيه وفرًا كل سنة</h3>
+  <div class="card"><h3>العقود تضيف <b>{short(rec_year)}</b> جنيه كل سنة</h3>
    <div class="sub">وفر سنوي متكرر من عقود موقّعة أو منتهية</div>
    <table><tr><td>عقد حورس الجديد (تثبيت أسعار 2026)</td><td class="num">{f0(HO["year"])}</td></tr>
    <tr><td>إنهاء عقد أجورا</td><td class="num">{f0(AG["year"])}</td></tr>
    <tr><td><b>الإجمالي في السنة</b></td><td class="num"><b style="color:#007a55">{f0(rec_year)}</b></td></tr></table>
    <div class="note" style="margin-top:8px">ويستمر أثر عقد حورس حتى 30/09/2031 بإجمالي <b class="n">{f0(HO["five"])}</b> جنيه.</div></div>
+  <div class="card"><h3>الخطوات القادمة 2027</h3>
+   <ol class="flags" style="font-size:11.5px;line-height:16px;margin-top:4px">{''.join(f'<li><b>{E(n["t"])}</b>: {E(n["d"])}</li>' for n in P["next"])}</ol></div>
  </div>
 </div>
 {foot('بدايتي للتمويل متناهي الصغر')}

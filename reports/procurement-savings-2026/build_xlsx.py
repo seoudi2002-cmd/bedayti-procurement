@@ -59,7 +59,7 @@ band(po, 'وفر أوامر الشراء 2026', f'{P["po_sav_n"]} أمر شرا�
 po['A4'] = 'نسبة وفر المنافسة المحققة'; po['A4'].font = F(10, True); po['A4'].alignment = R
 po.merge_cells('A4:C4')
 po['D4'] = P['rate']; po['D4'].number_format = '0.00%'; po['D4'].font = F(11, True, OR)
-po['E4'] = 'وفر المنافسة على 27 أمر (متوسط العروض المنافسة − المعتمد) ÷ قيمة العروض المعتمدة فيها'; po['E4'].font = F(9, False, '777777'); po['E4'].alignment = R
+po['E4'] = 'وفر المنافسة على 27 أمر (متوسط العروض المنافسة − المعتمد) ÷ قيمة العروض المعتمدة فيها'; po['E4'].font = F(9, False, '6B6B6B'); po['E4'].alignment = R
 cols = ['رقم الأمر', 'التاريخ', 'المورد', 'البند', 'تفاصيل الطلب', 'قيمة الأمر', 'طريقة الوفر', 'العرض المعتمد', 'أساس المقارنة', 'قيمة الأساس', 'الوفر', 'نسبة الوفر']
 header(po, 6, cols)
 KIND = {'comp': 'المنافسة بين العروض', 'rate': 'بنفس نسبة المنافسة', 'list': 'خصم من سعر القائمة', 'nego': 'تفاوض مباشر'}
@@ -112,13 +112,13 @@ ct[f'I{at}'] = f'=H{at}/C{at}'; ct[f'I{at}'].number_format = '#,##0.0'
 assert at == 18
 ct['A20'] = 'نسبة الرسوم الإضافية يناير–مارس'; ct.merge_cells('A20:B20'); ct['A20'].font = F(10, True); ct['A20'].alignment = R
 ct['C20'] = f'=SUM(E{a0}:E{a0+2})/SUM(D{a0}:D{a0+2})'; ct['C20'].number_format = PCT; ct['C20'].font = F(11, True, OR)
-ct['D20'] = 'خفض الرسوم = (الأجرة الأساسية × نسبة يناير–مارس − الرسوم الفعلية) × 1.14 ضريبة، من أبريل'; ct['D20'].font = F(9, False, '777777'); ct.merge_cells('D20:K20'); ct['D20'].alignment = R
-ct['A21'] = 'تثبيت الأسعار = زيادة 10% السنوية في عقد 15/06/2025 لم تُطبق على فواتير 2026'; ct.merge_cells('A21:K21'); ct['A21'].font = F(9, False, '777777'); ct['A21'].alignment = R
+ct['D20'] = 'خفض الرسوم = (الأجرة الأساسية × نسبة يناير–مارس − الرسوم الفعلية) × 1.14 ضريبة، من أبريل'; ct['D20'].font = F(9, False, '6B6B6B'); ct.merge_cells('D20:K20'); ct['D20'].alignment = R
+ct['A21'] = 'تثبيت الأسعار = زيادة 10% السنوية في عقد 15/06/2025 لم تُطبق على فواتير 2026'; ct.merge_cells('A21:K21'); ct['A21'].font = F(9, False, '6B6B6B'); ct['A21'].alignment = R
 ct.conditional_formatting.add(f'K{a0+3}:K{al_}', DataBarRule(start_type='num', start_value=0, end_type='max', color=GN))
 
 ct['A24'] = 'حورس: عقد ماكينات التصوير الجديد (27/09/2026)'; ct['A24'].font = F(12, True, OR); ct['A24'].alignment = R
 rows = [('وفر سنوي بتثبيت أسعار 2026 بدل زيادة 10%', P['horus']['year']),
-        ('شهور 2026 تحت العقد الجديد (أكتوبر–ديسمبر)', 3),
+        ('شهور 2026 تحت العقد الجديد (أكتوبر ونوفمبر)', 2),
         ('وفر 2026', '=B25*B26/12'),
         ('أثر العقد على 5 سنوات (01/10/2026 – 30/09/2031)', round(P['horus']['five'], 2))]
 for i, (k, v) in enumerate(rows):
@@ -127,7 +127,7 @@ for i, (k, v) in enumerate(rows):
     body(ct.cell(r, 1), bold=True); body(ct.cell(r, 2, v), NUM, i == 2)
 ct.column_dimensions['A'].width = 44
 ct['C28'] = 'الأسعار ثابتة (1,045 و1,870 جنيه للماكينة)، النسخة الزيادة لزيروكس A3 من 3.00 إلى 2.20، زيادة سنوية 9% بدل 10%، وحق إنهاء بإخطار 3 شهور'
-ct.merge_cells('C28:K28'); ct['C28'].font = F(9, False, '777777'); ct['C28'].alignment = R
+ct.merge_cells('C28:K28'); ct['C28'].font = F(9, False, '6B6B6B'); ct['C28'].alignment = R
 
 ct['A31'] = 'أجورا: إنهاء عقد ماكينة المشروبات'; ct['A31'].font = F(12, True, OR); ct['A31'].alignment = R
 rows = [('متوسط الفاتورة الشهرية 2026', P['agora']['avg']), ('شهور بعد الإنهاء (أكتوبر–نوفمبر)', 2), ('وفر 2026', '=B32*B33'), ('الوفر على سنة كاملة', P['agora']['year'])]
@@ -147,7 +147,7 @@ tiles = [('B', 'إجمالي الوفر (جنيه)', f'=C{TOT}', NUM, OR, 22), (
 sm.row_dimensions[4].height = 3; sm.row_dimensions[5].height = 18; sm.row_dimensions[6].height = 38
 for col, lab, f, fmt, colr, sz in tiles:
     sm[f'{col}4'].fill = fill(OR)
-    c = sm[f'{col}5']; c.value = lab; c.font = F(9, False, '777777'); c.alignment = R; c.fill = fill(LT)
+    c = sm[f'{col}5']; c.value = lab; c.font = F(9, False, '6B6B6B'); c.alignment = R; c.fill = fill(LT)
     c = sm[f'{col}6']; c.value = f; c.font = F(sz, True, colr); c.alignment = R; c.fill = fill(LT)
     if fmt: c.number_format = fmt
 header(sm, 8, ['م', 'بند الوفر', 'الوفر (جنيه)', 'النسبة', 'طريقة الاحتساب'])
@@ -232,11 +232,11 @@ for i, m in enumerate(P['monthly']):
     body(mo.cell(r, 4, f'=B{r}+C{r}'), NUM, True)
 mo.cell(18, 1, 'الإجمالي')
 for k in range(1, 5): mo.cell(18, k).fill = fill(OR); mo.cell(18, k).font = F(11, True, 'FFFFFF'); mo.cell(18, k).alignment = R
-for col in 'BCD': mo[f'{col}18'] = f'=SUM({col}6:{col}17)'; mo[f'{col}18'].number_format = NUM
-mo['A20'] = 'وفر ديسمبر = الشهر الثالث من عقد حورس الجديد (أكتوبر–ديسمبر).'; mo['A20'].font = F(9, False, '777777'); mo.merge_cells('A20:D20'); mo['A20'].alignment = R
+for col in 'BCD': mo[f'{col}18'] = f'=SUM({col}6:{col}16)'; mo[f'{col}18'].number_format = NUM
+mo['A20'] = 'البيانات حتى 30/11/2026. وفر ديسمبر المتوقع من عقد حورس (19,116 جنيه) غير محسوب في الإجمالي.'; mo['A20'].font = F(9, False, '6B6B6B'); mo.merge_cells('A20:D20'); mo['A20'].alignment = R
 ch = BarChart(); ch.type = 'col'; ch.grouping = 'stacked'; ch.overlap = 100; ch.title = 'الوفر الشهري 2026 (جنيه)'
-ch.add_data(Reference(mo, min_col=2, max_col=3, min_row=5, max_row=17), titles_from_data=True)
-ch.set_categories(Reference(mo, min_col=1, min_row=6, max_row=17))
+ch.add_data(Reference(mo, min_col=2, max_col=3, min_row=5, max_row=16), titles_from_data=True)
+ch.set_categories(Reference(mo, min_col=1, min_row=6, max_row=16))
 ch.series[0].graphicalProperties.solidFill = OR; ch.series[1].graphicalProperties.solidFill = GR
 ch.y_axis.numFmt = '#,##0'; ch.height = 9; ch.width = 20; ch.x_axis.delete = False; ch.y_axis.delete = False
 mo.add_chart(ch, 'F5')
@@ -310,10 +310,27 @@ for i, l in enumerate(P['lines']):
     r = 5 + i * 2
     me.cell(r, 1, l['k']).font = F(10, True, OR); me.cell(r, 1).alignment = R
     me.cell(r, 2, l['how']).font = F(10); me.cell(r, 2).alignment = R
-    me.cell(r + 1, 2, 'المصدر: ' + l['proof']).font = F(9, False, '777777'); me.cell(r + 1, 2).alignment = R
+    me.cell(r + 1, 2, 'المصدر: ' + l['proof']).font = F(9, False, '6B6B6B'); me.cell(r + 1, 2).alignment = R
 r = 5 + len(P['lines']) * 2 + 1
 me.cell(r, 1, 'مصدر البيانات').font = F(10, True, OR)
 me.cell(r, 2, 'شيت إدارة المشتريات 2026 (أوامر الشراء ومذكرات المالية)، كشوف مقارنة العروض وعروض الأسعار في ملفات المعاملات، تقارير شحن أرامكس الشهرية، عقود حورس وأرامكس، وبيانات 2025.').alignment = R
+
+# ======================= next steps + indicators
+nx = sheet('الخطوات القادمة', [6, 34, 90], tab=OR)
+band(nx, 'الخطوات القادمة 2027 ومؤشرات الإدارة', 'البيانات حتى ' + P['data_to'], 3)
+ind = [('وفر سنوي متكرر من عقدي حورس وأجورا (جنيه)', round(P['recurring'], 2), NUM),
+       ('متوسط عدد العروض لكل أمر في كشوف المقارنة', round(P['avg_quotes'], 1), '0.0'),
+       ('نصيب أكبر 3 موردين من قيمة الأوامر', P['top3_sh'], PCT)] + [(f'   {t["k"]}', t['sh'], PCT) for t in P['top3']]
+nx.cell(5, 2, 'مؤشرات').font = F(12, True, OR)
+for i, (k, v, fm) in enumerate(ind):
+    r = 6 + i; body(nx.cell(r, 2, k), bold=not k.startswith('   ')); body(nx.cell(r, 3, v), fm, al=R)
+r0 = 7 + len(ind)
+nx.cell(r0, 2, 'الخطوات القادمة').font = F(12, True, OR)
+header(nx, r0 + 1, ['م', 'الخطوة', 'التفاصيل'])
+for i, n in enumerate(P['next']):
+    r = r0 + 2 + i
+    body(nx.cell(r, 1, i + 1), al=C); body(nx.cell(r, 2, n['t']), bold=True); body(nx.cell(r, 3, n['d']))
+    nx.row_dimensions[r].height = 30
 
 wb.move_sheet('ملخص الوفر', offset=-wb.index(wb['ملخص الوفر']))
 for ws in wb:

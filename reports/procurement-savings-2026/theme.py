@@ -56,7 +56,7 @@ body{font-family:"GE SS Two","Century Gothic",Tajawal,sans-serif;color:var(--ink
 .hbars{display:flex;flex-direction:column;gap:7px}
 .hb{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink)}
 .hb-l{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.hb-sub{color:#888;font-size:12px;margin-right:6px}
+.hb-sub{color:#6b6b6b;font-size:12px;margin-right:6px}
 .hb-t{flex:1;height:16px;background:#f3f3f3}
 .hb-b{height:100%}
 .hb-v{flex:none;width:92px;text-align:left;font-size:13.5px;color:var(--ink);font-weight:700}
@@ -71,7 +71,7 @@ td{padding:4px 8px;border-bottom:1px solid #eee;color:var(--ink);vertical-align:
 td.num{text-align:left;white-space:nowrap;direction:ltr}
 td.tag,span.tag{font-size:11.5px;color:#007a55;white-space:nowrap}
 td.ok{color:#00a372;font-weight:700;text-align:center;font-family:"Century Gothic",sans-serif}
-.basis{font-size:11.5px;color:#888;line-height:17px}
+.basis{font-size:11.5px;color:#6b6b6b;line-height:17px}
 .sav-total{display:flex;justify-content:space-between;align-items:baseline;background:#f3fcf8;border-right:4px solid var(--green);padding:8px 12px;margin-top:8px;color:var(--ink);font-weight:700}
 .sav-total .n{font-size:22px}
 .pending{margin-top:8px;font-size:12.5px;line-height:20px;background:#fff8e6;border:1px dashed var(--yellow);padding:8px 10px;color:#6b5200}
@@ -86,7 +86,7 @@ td.ok{color:#00a372;font-weight:700;text-align:center;font-family:"Century Gothi
 .bands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .band{background:var(--muted);padding:8px 10px;border-top:3px solid var(--gray)}
 .band-k{font-size:12.5px;color:var(--ink-h)}.band-n{font-size:18px;color:var(--ink);font-weight:700}.band-v{font-size:12.5px}
-.foot{padding:10px 40px 14px;font-size:11.5px;color:#888;display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:14px}
+.foot{padding:10px 40px 14px;font-size:11.5px;color:#6b6b6b;display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--muted);border:1px solid #eee;padding:3px 9px;font-size:12.5px;color:var(--ink)}
 .chip b{font-family:"Century Gothic",sans-serif;color:var(--orange)}
@@ -95,7 +95,7 @@ td.ok{color:#00a372;font-weight:700;text-align:center;font-family:"Century Gothi
 ol.flags{margin:0;padding-right:18px;font-size:13px;line-height:21px;color:var(--ink)}
 ol.flags li{margin-bottom:5px}
 .tight td{font-size:12px;padding:3px 6px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}.tight th{font-size:12px;padding:4px 6px;white-space:nowrap}
-.sig{font-size:12px;color:#888}
+.sig{font-size:12px;color:#6b6b6b}
 '''
 def hbars(items, color='var(--orange)', maxv=None, label_w=190, fmt=short, sub=None):
     maxv = maxv or max(i['v'] for i in items)

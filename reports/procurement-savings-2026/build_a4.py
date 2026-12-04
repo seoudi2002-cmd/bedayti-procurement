@@ -15,7 +15,7 @@ AR_T = L['ar_inc']['v'] + L['ar_sur']['v']
 N = lambda v: f'<span class="n">{f0(v)}</span>'
 pages = []
 
-def page(title, body, kicker='تقرير الوفر المحقق · 2026'):
+def page(title, body, kicker='تقرير الوفر المحقق · 2026 · البيانات حتى 30/11/2026'):
     n = len(pages) + 1
     pages.append(f'''<section class="pg"><header class="hd"><img src="{logo_c}" class="lg" alt="بدايتي">
 <div class="ht"><div class="hk">{kicker}</div><h2>{title}</h2></div><div class="en">ADMIN AFFAIRS &amp;<br>PROCUREMENT</div></header>
@@ -47,6 +47,7 @@ page('المشتريات 2026 بالأرقام', f'''
 <div class="g3">{stat('مدفوعات بأوامر شراء', f'<span class="n">{P["spend_po"]/P["spend"]*100:.0f}%</span>', f'كانت <span class="n">{X["cov25"]*100:.0f}%</span> في 2025')}
 {stat('أوامر حققت وفرًا', f'<span class="n">{P["po_sav_n"]}</span> <small>من</small> <span class="n">{P["po_n"]}</span>', f'بقيمة {short(P["po_sav_v"])} جنيه', 'gr')}
 {stat('شحنات أرامكس', N(P["ar_shpp"] if "ar_shpp" in P else P["ar_ship"]), f'متوسط الشحنة نزل من <span class="n">{P["ar_per_q1"]:.0f}</span> إلى <span class="n">{P["ar_per_after"]:.0f}</span> جنيه', 'gn')}</div>
+<div class="g2">{stat('متوسط العروض لكل أمر', f'<span class="n">{P["avg_quotes"]:.1f}</span> عرض', 'في الأوامر اللي ليها كشف مقارنة')}{stat('وفر سنوي متكرر من العقود', N(P["recurring"]), 'حورس + أجورا، من 2027', 'gn')}</div>
 <div class="callout">والنتيجة: <b>{N(T)} جنيه وفر محقق</b> = <b><span class="n">{T / P["spend"] * 100:.1f}%</span></b> من إجمالي المدفوعات المُدارة، محسوب من كشوف اللجنة والعقود والفواتير.</div>''')
 
 # ---------------------------------------------------------------- 3 process cycle
@@ -140,7 +141,7 @@ page('قصص نجاح: أرقام قبل وبعد', story(1, 'المنافسة',
  + story(3, 'إعادة التعاقد', f'عقد حورس الجديد: أثر {short(HO["five"])} جنيه على 5 سنوات',
       [('العقد السابق', 'زيادة سنوية <span class="n">10%</span>'), ('التكلفة المتوقعة', f'+{N(HO["year"])} جنيه في السنة')],
       [('العقد الجديد', 'أسعار 2026 ثابتة، وزيادة <span class="n">9%</span> بدل <span class="n">10%</span>'), ('المدة', '<span class="n">01/10/2026</span> – <span class="n">30/09/2031</span>')],
-      f'وفر 2026 (أكتوبر–ديسمبر) <b>{N(L["horus"]["v"])}</b> جنيه، و<b>{N(HO["year"])}</b> جنيه في السنة')
+      f'وفر 2026 (أكتوبر ونوفمبر) <b>{N(L["horus"]["v"])}</b> جنيه، و<b>{N(HO["year"])}</b> جنيه في السنة')
  + story(4, 'إدارة العقد', f'أرامكس: {N(AR_T)} جنيه وفر على {N(P["ar_ship"])} شحنة',
       [('الرسوم الإضافية', f'<span class="n">{P["r_q1"]*100:.1f}%</span> من الأجرة الأساسية'), ('متوسط الشحنة', f'<span class="n">{P["ar_per_q1"]:.0f}</span> جنيه')],
       [('الرسوم الإضافية', f'<span class="n">{P["r_last"]*100:.1f}%</span> من الأجرة الأساسية'), ('متوسط الشحنة', f'<span class="n">{P["ar_per_after"]:.0f}</span> جنيه، وتثبيت الأسعار طول السنة')],
@@ -159,7 +160,7 @@ page(f'عقود الخدمات وفّرت {f0(GC)} جنيه', f'''
 # ---------------------------------------------------------------- 8 suppliers
 sup_rows = ''.join(f'<tr><td class="num">{i+1}</td><td>{E(s["k"])}</td><td class="num">{s["n"]}</td><td class="num">{f0(s["v"])}</td><td class="num"><b>{f0(s["sav"])}</b></td></tr>' for i, s in enumerate(P['by_sup']))
 page('قائمة الموردين والوفر المحقق', f'''
-<p class="lead">الموردين اللي اتحقق معاهم وفر في 2026، مرتبين بقيمة الوفر. أكبر مورد وفرًا <b>{E(P["by_sup"][0]["k"])}</b> بـ <b>{N(P["by_sup"][0]["sav"])}</b> جنيه.</p>
+<p class="lead">الموردين اللي اتحقق معاهم وفر في 2026، مرتبين بقيمة الوفر. أكبر <span class="n">3</span> موردين عندهم <b><span class="n">{P["top3_sh"]*100:.0f}%</span></b> من قيمة الأوامر ({' · '.join(E(t['k'][:18]) + ' ' + f'<span class="n">{t["sh"]*100:.0f}%</span>' for t in P['top3'])}). أكبر مورد وفرًا <b>{E(P["by_sup"][0]["k"])}</b> بـ <b>{N(P["by_sup"][0]["sav"])}</b> جنيه.</p>
 <table class="tb sup"><tr><th>#</th><th>اسم الشركة</th><th>عدد الأوامر</th><th>قيمة الأوامر</th><th>الوفر</th></tr>{sup_rows}
 <tr class="tr"><td></td><td>الإجمالي · <span class="n">{len(P["by_sup"])}</span> مورد</td><td class="num">{sum(s["n"] for s in P["by_sup"])}</td><td class="num">{f0(sum(s["v"] for s in P["by_sup"]))}</td><td class="num">{f0(GP)}</td></tr></table>''')
 
@@ -175,17 +176,18 @@ page('الوفر حسب البند وأكبر الأوامر', f'''
 <table class="tb"><tr><th>الأمر</th><th>المورد</th><th>الطريقة</th><th>قيمة الأمر</th><th>الوفر</th></tr>{top_rows}</table></div>''')
 
 # ---------------------------------------------------------------- 10 vs 2025 + closing
-page('مقارنة بـ 2025 والخلاصة', f'''
+page('مقارنة بـ 2025 والخطوات القادمة', f'''
 <div class="g3">{stat('مدفوعات بأوامر شراء', f'<span class="n">{X["cov25"]*100:.0f}%</span> ← <span class="n">{X["cov26"]*100:.0f}%</span>', '2025 ← 2026')}
 {stat('شحن أرامكس', f'<span class="n">−{(1 - X["aramex26"]/X["aramex25"])*100:.0f}%</span>', f'{short(X["aramex25"])} ← {short(X["aramex26"])} ({X["aramex_months"]} شهور)', 'gn')}
 {stat('سعر رخصة Kaspersky', f'<span class="n">{X["kaspersky25"]:g}</span> ← <span class="n">{X["kaspersky26"]}</span>', 'جنيه · ثابت رغم التضخم', 'gr')}</div>
+<div class="sec"><h3>الخطوات القادمة 2027</h3><ol class="nx">{''.join(f'<li><b>{E(n["t"])}</b><span>{E(n["d"])}</span></li>' for n in P['next'])}</ol></div>
 <div class="sec"><h3>الفرق بين تقرير 2025 وتقرير 2026</h3><table class="tb cmp"><tr><th></th><th>2025</th><th>2026</th></tr>
 <tr><td>طريقة الاحتساب</td><td>سيناريو افتراضي بنسب ثابتة على إجمالي الصرف</td><td>وفر محقق من كشوف المقارنة والعروض والعقود</td></tr>
 <tr><td>المرجع</td><td>نسبة <span class="n">12%</span> و<span class="n">8%</span> متوقعة</td><td>كشوف المقارنة وعروض الموردين والعقود والفواتير</td></tr>
 <tr><td>التتبع</td><td>رقم إجمالي</td><td>كل بند مربوط بأمر شراء أو عقد أو فاتورة، وطريقة احتسابه مكتوبة</td></tr></table></div>
 <div class="close"><div class="cl1">الخلاصة</div><div class="cl2">{N(T)} جنيه وفر محقق في 2026</div>
 <div class="cl3">{N(GP)} من أوامر الشراء + {N(GC)} من العقود والخدمات = <span class="n">{T / P["spend"] * 100:.1f}%</span> من المدفوعات المُدارة، وأثر ممتد {short(HO["year"] + AG["year"])} جنيه في السنة من العقود.</div></div>
-<div class="sig"><div><b>إعداد</b>إدارة الشئون الإدارية والمشتريات</div><div><b>التاريخ</b><span class="n">{P["asof"]}</span></div></div>''')
+<div class="sig"><div><b>إعداد</b>إدارة الشئون الإدارية والمشتريات<i></i></div><div><b>مراجعة</b>القطاع المالي<i></i></div><div><b>اعتماد</b>نائب رئيس قطاع الشئون الإدارية والمشتريات<i></i></div><div><b>التاريخ</b><span class="n">{P["asof"]}</span><i></i></div></div>''')
 
 A4 = '''
 @page{size:210mm 297mm;margin:0}
@@ -194,10 +196,10 @@ html,body{background:#ddd}
 .pg:before{content:"";position:absolute;left:-140px;bottom:20px;width:420px;height:430px;background:url(data:image/png;base64,PAT) center/contain no-repeat;opacity:.06;pointer-events:none}
 @media print{html,body{background:#fff}.pg{margin:0;break-after:page}}
 .hd{display:flex;align-items:center;gap:16px;padding:22px 34px 12px;border-bottom:3px solid var(--orange);flex:none}
-.hd .lg{width:92px}.ht{flex:1}.hk{font-size:12px;color:var(--orange);font-weight:500}.hd h2{margin:2px 0 0;font-size:23px;line-height:32px;color:var(--ink);font-weight:700}
+.hd .lg{width:92px}.ht{flex:1}.hk{font-size:12px;color:#b5470e;font-weight:500}.hd h2{margin:2px 0 0;font-size:23px;line-height:32px;color:var(--ink);font-weight:700}
 .en{font:700 10.5px/14px "Century Gothic",sans-serif;color:var(--gray);text-align:left;direction:ltr;letter-spacing:.3px}
 .bd{flex:1;padding:16px 34px 0;display:flex;flex-direction:column;gap:12px;min-height:0;position:relative}
-.ft{flex:none;background:var(--orange);color:#fff;display:flex;justify-content:space-between;padding:11px 34px;font:700 12px "Century Gothic",sans-serif;letter-spacing:1.5px;direction:ltr}
+.ft{flex:none;background:#b5470e;color:#fff;display:flex;justify-content:space-between;padding:11px 34px;font:700 12px "Century Gothic",sans-serif;letter-spacing:1.5px;direction:ltr}
 .st{border:1px solid var(--border);border-top:4px solid var(--orange);padding:9px 12px;background:#fff}
 .st.gr{border-top-color:var(--gray)}.st.gn{border-top-color:var(--green);background:#f3fcf8}
 .sl{font-size:12.5px;color:var(--ink-h);font-weight:500}.sv{font-size:24px;line-height:34px;color:var(--ink);font-weight:700;white-space:nowrap}.sv small{font-size:13px;font-weight:500;color:var(--ink-b)}.ss{font-size:11.5px;color:var(--ink-b);line-height:17px}
@@ -229,30 +231,31 @@ html,body{background:#ddd}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 14px;grid-auto-flow:column;grid-template-rows:repeat(7,auto)}
 ol.steps li{display:flex;gap:8px;align-items:flex-start;padding:4px 7px;min-width:0;border-right:3px solid #ddd;background:#fafafa}
 ol.steps li.svs{border-right-color:var(--orange);background:#fff4ee}
-.sn{font-size:16px;color:var(--gray);min-width:24px}li.svs .sn{color:var(--orange)}
+.sn{font-size:16px;color:var(--gray);min-width:24px}li.svs .sn{color:#b5470e}
 ol.steps li div{display:flex;flex-direction:column;min-width:0;flex:1;overflow-wrap:anywhere;font-size:11.5px;line-height:16px;color:var(--ink-b)}ol.steps li b{font-size:13px;color:var(--ink);line-height:19px}ol.steps em{font-style:normal;color:#007a55;font-size:10.5px}
 /* report page */
 .sec h3{margin:0 0 6px;font-size:16.5px;color:var(--ink);display:flex;align-items:center;gap:8px}.sec h3:before{content:"";width:6px;height:18px;background:var(--orange)}
 ul.src{margin:0;padding-right:20px;font-size:13px;line-height:21px;color:var(--ink)}
 .grp{border:1px solid var(--border);margin-bottom:8px}.gh{display:flex;justify-content:space-between;color:#fff;padding:6px 12px;font-weight:700;font-size:14px}.gh em{font:400 11.5px "Century Gothic",sans-serif;opacity:.85;margin-right:6px}.gh.or{background:var(--orange)}.gh.gy{background:var(--gray)}
 .it{padding:5px 12px;border-bottom:1px solid #f0f0f0}.it:last-child{border:0}.ith{display:flex;justify-content:space-between;font-size:13px;color:var(--ink)}.ith .n{font-weight:700}
-.itm{font-size:11.5px;line-height:17px;color:var(--ink-b)}.itp{font-size:10.5px;color:#007a55}
-.tot{display:flex;justify-content:space-between;background:var(--green);color:#fff;padding:8px 14px;font-size:17px;font-weight:700}
+.itm{font-size:11.5px;line-height:17px;color:var(--ink-b)}.itp{font-size:11px;color:#007a55}
+.tot{display:flex;justify-content:space-between;background:#007a55;color:#fff;padding:8px 14px;font-size:17px;font-weight:700}
 /* charts */
 .split{display:flex;gap:16px;align-items:center}.bn{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px}
 /* stories */
-.sto{border:1px solid var(--border);border-right:5px solid var(--orange);padding:9px 14px}.sk{font-size:12px;color:var(--orange);font-weight:500}.sto h4{margin:1px 0 6px;font-size:16px;line-height:24px;color:var(--ink)}
+.sto{border:1px solid var(--border);border-right:5px solid var(--orange);padding:9px 14px}.sk{font-size:12px;color:#b5470e;font-weight:500}.sto h4{margin:1px 0 6px;font-size:16px;line-height:24px;color:var(--ink)}
 .sb{display:flex;gap:8px;align-items:stretch}.sb dl{flex:1;margin:0;padding:6px 10px;background:#f6f6f6;font-size:12px;line-height:18px}.sb dl.af{background:#fff4ee}
 .bt{font-weight:700;color:var(--gray);font-size:12.5px;margin-bottom:2px}.af .bt{color:var(--orange)}
-.sb dt{color:#888;font-size:11px}.sb dd{margin:0 0 3px;color:var(--ink);font-weight:500}.ar{align-self:center;color:var(--orange);font-size:20px}
+.sb dt{color:#6b6b6b;font-size:11px}.sb dd{margin:0 0 3px;color:var(--ink);font-weight:500}.ar{align-self:center;color:var(--orange);font-size:20px}
 .sr{margin-top:6px;background:#f3fcf8;padding:5px 10px;font-size:13px;color:var(--ink)}.sr b{color:#007a55}
 /* tables */
 .tb{font-size:12px}.tb th{font-size:12px;padding:5px 6px}.tb td{padding:3px 6px}.tb tr.tr td{background:var(--orange);color:#fff;font-weight:700}
 .tb.sup td{padding:5px 6px;font-size:12.5px}.tb.cmp td{font-size:12.5px;padding:6px}
-.bs{font-size:10.5px;color:#888;line-height:14px}
+.bs{font-size:10.5px;color:#6b6b6b;line-height:14px}
 ul.ul{margin:4px 0 0;padding-right:18px;font-size:12.5px;line-height:21px;color:var(--ink)}
 .close{background:var(--gray);color:#fff;padding:16px 20px;text-align:center}.cl1{color:var(--yellow);font-size:14px}.cl2{font-size:26px;font-weight:700;line-height:38px}.cl3{font-size:13.5px;line-height:22px;color:#eee}
-.sig{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink)}.sig b{display:block;color:var(--orange)}
+.sig{display:grid;grid-template-columns:1.2fr 1fr 1.4fr .8fr;gap:12px;font-size:11.5px;line-height:16px;color:var(--ink)}.sig b{display:block;color:#b5470e;font-size:12.5px}.sig i{display:block;border-bottom:1px solid #999;height:26px}
+ol.nx{margin:0;padding-right:20px;font-size:12px;line-height:18px;color:var(--ink)}ol.nx li{margin-bottom:4px}ol.nx b{display:block;font-size:13px}ol.nx span{color:var(--ink-b)}
 .n,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}td.num{display:table-cell;text-align:right}
 '''
 doc = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الوفر المحقق 2026</title>
