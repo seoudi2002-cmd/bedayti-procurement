@@ -245,15 +245,19 @@ for i, s in enumerate(P['by_sup'][:15]):
     body(bc.cell(r, 9, f"=SUMIF('وفر أوامر الشراء'!C{r0}:C{rl},G{r},'وفر أوامر الشراء'!F{r0}:F{rl})"), NUM)
     body(bc.cell(r, 10, f"=SUMIF('وفر أوامر الشراء'!C{r0}:C{rl},G{r},'وفر أوامر الشراء'!K{r0}:K{rl})"), NUM, True)
 bc.conditional_formatting.add('J6:J20', DataBarRule(start_type='num', start_value=0, end_type='max', color=OR))
-pie = PieChart(); pie.title = 'الوفر حسب البند'
-pie.add_data(Reference(bc, min_col=4, min_row=6, max_row=5 + len(P['by_cat'])), titles_from_data=False)
-pie.set_categories(Reference(bc, min_col=1, min_row=6, max_row=5 + len(P['by_cat'])))
-pie.dataLabels = DataLabelList(); pie.dataLabels.showPercent = True; pie.dataLabels.showVal = False; pie.dataLabels.showCatName = False; pie.dataLabels.showSerName = False; pie.dataLabels.showLegendKey = False
-from openpyxl.chart.series import DataPoint
-for j, col in enumerate(['DF5C16', '53565A', 'E8813F', '7A7D81', 'FFC845', '00C389', 'C4C5C7']):
-    pt = DataPoint(idx=j); pt.graphicalProperties.solidFill = col; pie.series[0].dPt.append(pt)
-pie.height = 8; pie.width = 12
-bc.add_chart(pie, 'A16')
+nb = len(P['by_cat'])
+cb = BarChart(); cb.type = 'bar'; cb.style = 10; cb.title = 'الوفر حسب البند (جنيه)'
+cb.add_data(Reference(bc, min_col=4, min_row=6, max_row=5 + nb), titles_from_data=False)
+cb.set_categories(Reference(bc, min_col=1, min_row=6, max_row=5 + nb))
+cb.legend = None; cb.gapWidth = 45
+cb.x_axis.scaling.orientation = 'maxMin'      # largest item on top
+cb.y_axis.scaling.orientation = 'maxMin'      # bars grow right-to-left (RTL)
+cb.y_axis.delete = True; cb.y_axis.majorGridlines = None; cb.x_axis.delete = False
+cb.series[0].graphicalProperties.solidFill = OR; cb.series[0].graphicalProperties.line.solidFill = OR
+cb.dataLabels = DataLabelList(); cb.dataLabels.showVal = True; cb.dataLabels.numFmt = '#,##0'
+cb.dataLabels.showCatName = False; cb.dataLabels.showSerName = False; cb.dataLabels.showLegendKey = False
+cb.height = 9; cb.width = 15
+bc.add_chart(cb, f'A{8 + nb}')
 
 # ======================= 2025 comparison
 cm = sheet('مقارنة 2025', [40, 18, 18, 14], tab=GR)

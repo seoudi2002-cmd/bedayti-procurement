@@ -34,6 +34,11 @@ x['amt'] = x.amt.astype(float)
 x['date'] = pd.to_datetime(x.date)
 x['sup'] = x.sup.astype(str).str.strip()
 x['desc'] = x.desc.astype(str).str.strip()
+# Category corrections confirmed by the procurement manager (2026-12-04):
+# Digitek supplies photocopy paper (its own item, not office supplies); Al-Tawfik is advertising & printing.
+CAT_FIX = {'ديجيتك': 'ورق تصوير', 'التوفيق': 'دعاية وإعلان'}
+for key, cat in CAT_FIX.items():
+    x.loc[x.sup.str.contains(key), 'cat'] = cat
 assert len(x) == D['po']['issued'] and abs(x.amt.sum() - D['po']['issued_value']) < 0.01
 
 def first_word(s):

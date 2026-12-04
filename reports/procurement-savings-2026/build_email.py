@@ -89,7 +89,7 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
  {top_rows}</table></td></tr>
 {section("العقود والخدمات")}
 <tr><td style="padding:4px 18px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>
- {card("أرامكس", f0(ar_tot), [f"تثبيت الأسعار الأساسية طوال 2026: {f0(L['ar_inc']['v'])}", f"خفض الرسوم الإضافية من {P['r_q1']*100:.1f}% إلى {P['r_last']*100:.1f}%: {f0(L['ar_sur']['v'])}", f"متوسط الشحنة {P['ar_per_q1']:.0f} ← {P['ar_per_after']:.0f} جنيه"])}
+ {card("أرامكس", f0(ar_tot), [f"تثبيت الأسعار الأساسية طوال 2026: {f0(L['ar_inc']['v'])}", f"خفض الرسوم الإضافية: {f0(L['ar_sur']['v'])}", f"(نسبة الرسوم من {P['r_q1']*100:.1f}% إلى {P['r_last']*100:.1f}%)", f"متوسط الشحنة {P['ar_per_q1']:.0f} ← {P['ar_per_after']:.0f} جنيه"])}
  {card("حورس (ماكينات التصوير)", f0(HO["oct_dec"]), ["عقد جديد 5 سنوات من 01/10/2026 بأسعار 2026", f"وفر {f0(HO['year'])} جنيه في السنة", f"أثر العقد على 5 سنوات {f0(HO['five'])} جنيه"])}
  {card("أجورا (المشروبات)", f0(AG["saved"]), ["إنهاء العقد بعد فاتورة سبتمبر", f"متوسط الفاتورة {f0(AG['avg'])} جنيه شهريًا", f"وفر {f0(AG['year'])} جنيه في السنة"])}
 </tr></table></td></tr>
@@ -103,6 +103,9 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 مرفق ملف Excel بالتفاصيل الكاملة ونسخة الطباعة A3.</td></tr>
 <tr><td style="{FF}padding:12px 24px 22px;font-size:14px;line-height:24px;color:#333" align="right">وتفضلوا بقبول وافر الاحترام،<br><b>إدارة المشتريات</b><br>بدايتي للتمويل متناهي الصغر</td></tr>
 </table></body></html>'''
+# Outlook ignores CSS bidi isolation: pin each percentage left-to-right with LRM marks (text only, not style values)
+import re as _re
+body = _re.sub(r'(?<=[\s>(])(\d[\d,.]*%)', '\u200e\\1\u200e\u200f', body)
 open('out/email.html', 'w', encoding='utf-8').write(body)
 
 msg = EmailMessage()

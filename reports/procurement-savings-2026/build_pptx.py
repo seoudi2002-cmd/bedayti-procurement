@@ -1,7 +1,7 @@
 import math
 """Board deck (PowerPoint) for the 2026 procurement savings report, built from pack.json."""
 import json, pathlib, copy, re
-bidi = lambda t: re.sub(r'(\d[\d,.]*%)', '\u200e\\1\u200e', str(t))  # keep 5.8% left-to-right in RTL text
+bidi = lambda t: re.sub(r'(\d[\d,.]*%)', '\u200e\\1\u200e\u200f', str(t))  # keep 5.8% left-to-right in RTL text
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -260,6 +260,25 @@ text(s, 3.0, 5.05, 9.8, 0.4, 'الفترة: ' + P['period'] + '  ·  تاريخ 
 strip(s, 7.38, 0.12)
 notes(s, f'الرسالة الأساسية: إدارة المشتريات وفّرت {f0(T)} جنيه خلال {P["period"]}، أي {pc(T, P["spend"])} من إجمالي المدفوعات اللي مرت على الإدارة.')
 
+# ======================================================== agenda
+s = frame('محتوى العرض', rich('ستة محاور في 13 شريحة'), 'ترتيب العرض: الخلاصة أولًا، ثم التفاصيل، وفي الآخر طريقة الاحتساب لمن يريد التحقق.')
+AG_ITEMS = [('الخلاصة التنفيذية', 'الأرقام الأربعة الأهم وأبرز النتائج', 3),
+            ('مصادر الوفر', 'سبعة بنود، الوفر الشهري والتراكمي', 4),
+            ('وفر أوامر الشراء', 'المنافسة والتفاوض، البنود والموردين، أكبر 10 أوامر', 6),
+            ('وفر العقود والخدمات', 'أرامكس وحورس وأجورا بالتفصيل الشهري', 8),
+            ('المقارنة بـ 2025 والأثر الممتد', 'نفس الشهور في السنتين، والوفر السنوي المتكرر', 10),
+            ('طريقة الاحتساب', 'مصدر كل بند ومعادلته', 12)]
+for i, (t, d, pg) in enumerate(AG_ITEMS):
+    col, row = i % 2, i // 2
+    x = SW - 0.45 - (col + 1) * 6.1 - col * 0.23
+    y = 1.8 + row * 1.68
+    rect(s, x, y, 6.1, 1.45, WHITE, LINE)
+    rect(s, x + 6.1 - 0.08, y, 0.08, 1.45, OR if i < 4 else GR)
+    text(s, x + 4.85, y + 0.2, 1.05, 1.05, f'{i + 1:02d}', 40, OR if i < 4 else GR, True, align='c', anchor='m')
+    text(s, x + 0.9, y + 0.28, 3.95, 0.45, t, 19, INK, True)
+    text(s, x + 0.9, y + 0.78, 3.95, 0.4, d, 12, MUTE)
+    text(s, x + 0.2, y + 0.5, 0.65, 0.45, f'ص {pg}', 11, MUTE, align='l', anchor='m')
+
 # ======================================================== 2. executive summary
 s = frame('الخلاصة التنفيذية', rich('وفّرنا ', f0(T), ' جنيه في 2026، تعادل ', pc(T, P['spend']), ' من المدفوعات'),
           'أربعة أرقام تلخص السنة. الوفر جاي من مصدرين: المنافسة والتفاوض على أوامر الشراء، وإعادة ترتيب عقود الخدمات.')
@@ -430,6 +449,35 @@ for l in P['lines']:
     rows.append([l['k'], f0(l['v']), l['how'], l['proof']])
 rows.append(['الإجمالي', f0(T), '', ''])
 table(s, 0.45, 1.7, 12.43, rows, [3.0, 1.2, 4.83, 3.4], size=11, total=True, num_cols=(1,), rh=0.55)
+
+# ======================================================== closing
+s = prs.slides.add_slide(BLANK)
+page[0] += 1
+rect(s, 0, 0, SW, 7.5, GR)
+s.shapes.add_picture(str(H / 'src' / 'emblem-white.png'), Inches(8.2), Inches(-0.8), height=Inches(9))
+ov = rect(s, 0, 0, SW, 7.5, GR)
+etree.SubElement(ov.fill._xPr.find(qn('a:solidFill'))[0], qn('a:alpha')).set('val', '90000')
+s.shapes.add_picture(str(H / 'src' / 'logo-ar-vertical-white.png'), Inches(0.6), Inches(0.55), height=Inches(1.2))
+text(s, 1.0, 1.0, 11.8, 0.45, 'الخلاصة', 18, YE, True)
+text(s, 1.0, 1.5, 11.8, 1.0, rich('', f0(T), ' جنيه وفر محقق في 2026', size=40)[0:1], 40)
+for i, (lab, v, sb) in enumerate([('من أوامر الشراء', P['g_po'], f'{P["po_sav_n"]} أمر بالمنافسة والتفاوض'),
+                                  ('من العقود والخدمات', P['g_ct'], 'أرامكس · حورس · أجورا'),
+                                  ('وفر سنوي متكرر', HO['year'] + AG['year'], 'من عقدي حورس وأجورا كل سنة')]):
+    x = SW - 1.0 - (i + 1) * 3.75 - i * 0.28
+    rect(s, x + 3.75 - 0.07, 3.0, 0.07, 1.6, [OR, YE, GN][i])
+    text(s, x, 3.0, 3.55, 0.35, lab, 14, RGBColor(0xDD, 0xDD, 0xDD), True)
+    text(s, x, 3.4, 3.55, 0.75, f0(v), 34, WHITE, True, anchor='m')
+    text(s, x, 4.2, 3.55, 0.35, sb, 12, RGBColor(0xC8, 0xC8, 0xC8))
+text(s, 1.0, 5.4, 11.8, 0.7, 'شكرًا', 36, WHITE, True)
+text(s, 1.0, 6.15, 11.8, 0.4, 'إدارة المشتريات · بدايتي للتمويل متناهي الصغر', 14, RGBColor(0xDD, 0xDD, 0xDD))
+strip(s, 7.38, 0.12)
+notes(s, 'الختام: الوفر محقق وموثق، وجزء منه متكرر في السنين الجاية. التفاصيل الكاملة في ملف Excel واللوحة التفاعلية.')
+
+# subtle fade between slides
+for sl in prs.slides:
+    tr = etree.SubElement(sl._element, qn('p:transition'))
+    tr.set('spd', 'med')
+    etree.SubElement(tr, qn('p:fade'))
 
 out = H / 'out' / 'عرض مجلس الإدارة - وفر المشتريات 2026.pptx'
 prs.save(out)

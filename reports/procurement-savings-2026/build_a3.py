@@ -112,13 +112,13 @@ page2 = f'''
   <div class="card"><h3>نيكست دايمنشن أكبر مورد في الوفر بـ <b>{f0(P["by_sup"][0]["sav"])}</b> جنيه</h3>
    <div class="sub">أعلى 10 موردين في وفر أوامر الشراء (جنيه)</div>
    {hbars(sup_items, label_w=230, fmt=lambda v: f'<span class="n">{f0(v)}</span>')}</div>
-  <div class="card"><h3>التفاوض مع أوجيدا خفّض الصفقة <b>6.4%</b></h3>
+  <div class="card"><h3>التفاوض مع أوجيدا خفّض الصفقة <b>{pc(og["sav"], og["first"])}</b></h3>
    <div class="sub">أمر {og["po"]} · {E(og["desc"][:60])}</div>
    <table><tr><td>أول عرض من المورد</td><td class="num">{f0(og["first"])}</td></tr><tr><td>السعر بعد التفاوض</td><td class="num">{f0(og["v"])}</td></tr>
    <tr><td><b>الوفر</b></td><td class="num"><b style="color:{G}">{f0(og["sav"])}</b></td></tr></table>
    <div class="note" style="margin-top:10px">مورد وحيد (الوكيل)، فالتفاوض المباشر كان الطريق للوفر.</div>
    <h3 style="margin-top:16px">17 أمر بنفس نسبة المنافسة = <b>{f0(L["rate"]["v"])}</b></h3>
-   <div class="note">قيمتها {short(2271058)} جنيه × <span class="n">{P["rate"]*100:.2f}%</span> نسبة وفر المنافسة المحققة في 2026. أكبرها حلوى المولد (سدرة) <span class="n">{f0(rate_rows[0]["v"])}</span> جنيه.</div></div>
+   <div class="note">قيمتها {short(sum(p["v"] for p in rate_rows))} جنيه × <span class="n">{P["rate"]*100:.2f}%</span> نسبة وفر المنافسة المحققة في 2026. أكبرها حلوى المولد (سدرة) <span class="n">{f0(rate_rows[0]["v"])}</span> جنيه.</div></div>
  </div>
  <div class="card"><h3>أعلى 11 أمر في وفر المنافسة = <b>{f0(sum(p["sav"] for p in top12))}</b> جنيه</h3>
   <div class="sub">العرض المعتمد مقابل تاني أقل عرض كامل في كشف المقارنة (جنيه)</div>
@@ -256,7 +256,7 @@ EXTRA = '''
 ul.ul{margin:8px 0 0;padding-right:18px;font-size:13px;line-height:21px;color:var(--ink)}
 .hb-l{white-space:nowrap}
 .mast,.strip,.foot{flex:none}.body{min-height:0;gap:12px;padding-top:16px}.kpi{padding:10px 14px}.kpi-v{line-height:38px}.card{padding:12px 16px}.foot{margin-top:8px}
-.n,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}td.num{display:table-cell}
+.n,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}td.num{display:table-cell}table:has(th) td.num{text-align:right}
 .reg td{padding:5px 6px;font-size:13.5px;line-height:19px}.reg th{font-size:13px}
 '''
 doc = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
