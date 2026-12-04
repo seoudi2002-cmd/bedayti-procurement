@@ -48,6 +48,7 @@ page('المشتريات 2026 بالأرقام', f'''
 {stat('أوامر حققت وفرًا', f'<span class="n">{P["po_sav_n"]}</span> <small>من</small> <span class="n">{P["po_n"]}</span>', f'بقيمة {short(P["po_sav_v"])} جنيه', 'gr')}
 {stat('شحنات أرامكس', N(P["ar_shpp"] if "ar_shpp" in P else P["ar_ship"]), f'متوسط الشحنة نزل من <span class="n">{P["ar_per_q1"]:.0f}</span> إلى <span class="n">{P["ar_per_after"]:.0f}</span> جنيه', 'gn')}</div>
 <div class="g2">{stat('متوسط العروض لكل أمر', f'<span class="n">{P["avg_quotes"]:.1f}</span> عرض', 'في الأوامر اللي ليها كشف مقارنة')}{stat('وفر سنوي متكرر من العقود', N(P["recurring"]), 'حورس + أجورا، من 2027', 'gn')}</div>
+<div class="callout" style="border-right-color:#53565a;background:#f6f6f6;margin-bottom:10px"><b>ترشيد الطلبات قبل الشراء:</b> من <span class="n">64</span> إشعار احتياج في <span class="n">2026</span>، اتلغى إشعاران لتوفر المطلوب في المخزن. مثال: إشعار <span class="n">38/2026</span> لشراء <span class="n">5</span> لابتوب للفروع الجديدة، وكانت تكلفته هتبقى حوالي <b><span class="n">144,500</span> جنيه</b> بسعر أمر <span class="n">30/2026</span> (<span class="n">28,900</span> للجهاز). المبلغ ده مش محسوب ضمن إجمالي الوفر.</div>
 <div class="callout">والنتيجة: <b>{N(T)} جنيه وفر محقق</b> = <b><span class="n">{T / P["spend"] * 100:.1f}%</span></b> من إجمالي المدفوعات المُدارة، محسوب من كشوف اللجنة والعقود والفواتير.</div>''')
 
 # ---------------------------------------------------------------- 3 process cycle
