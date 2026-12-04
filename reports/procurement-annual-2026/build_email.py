@@ -13,7 +13,9 @@ def sm(v):
     return f'{v/1e6:,.2f} مليون' if v >= 1e6 else f'{v/1e3:,.0f} ألف'
 
 imgs = []
-for i in (1, 2):
+import glob
+NP = len(glob.glob('out/page[0-9]@2x.png'))
+for i in range(1, NP + 1):
     im = Image.open(f'out/page{i}@2x.png').convert('RGB')
     im = im.resize((2000, round(im.height * 2000 / im.width)), Image.LANCZOS)
     p = f'out/email-page{i}.png'; im.save(p, optimize=True); imgs.append(p)
@@ -25,6 +27,7 @@ kp = [('إجمالي المدفوعات المُدارة', sm(rc['total'])), ('�
 kpi_cells = ''.join(f'''<td width="25%" valign="top" style="border-top:4px solid #df5c16;background:#f9f9f9;padding:10px 12px;{F}">
 <div style="font-size:12px;color:#666;{F}">{html.escape(a)}</div><div style="font-size:18px;font-weight:bold;color:#222;{F}">{html.escape(b)}</div></td>''' for a, b in kp)
 
+img_rows = ''.join(f'<tr><td style="padding:8px 24px" align="center"><img src="cid:{c[1:-1]}" width="952" style="display:block;width:952px;height:auto;border:1px solid #dddddd" alt="تقرير مجهودات المشتريات - صفحة {k+1}"></td></tr>' for k, c in enumerate(cids))
 body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <!--[if mso]><style>table,td,div,p{{font-family:Arial,sans-serif !important}}</style><![endif]--></head>
 <body dir="rtl" style="margin:0;padding:0;background:#ffffff">
@@ -35,10 +38,9 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <tr><td style="height:5px;line-height:5px;font-size:0;background:#df5c16">&nbsp;</td></tr>
 <tr><td style="padding:16px 24px 6px;font-size:14px;line-height:24px;color:#333;{F}" align="right">
 السادة الأفاضل،<br>تحية طيبة وبعد،<br>
-مرفق تقرير مجهودات إدارة المشتريات عن الفترة من يناير حتى نوفمبر 2026. التقرير بالكامل معروض أدناه، ونسخة الطباعة بحجم A3 مرفقة بصيغة PDF.</td></tr>
+مرفق تقرير مجهودات إدارة المشتريات عن الفترة من يناير حتى نوفمبر 2026. التقرير بالكامل معروض أدناه (ومعه مقارنة بسنة 2025)، ونسخة الطباعة بحجم A3 مرفقة بصيغة PDF.</td></tr>
 <tr><td style="padding:8px 24px"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>{kpi_cells}</tr></table></td></tr>
-<tr><td style="padding:8px 24px" align="center"><img src="cid:{cids[0][1:-1]}" width="952" style="display:block;width:952px;height:auto;border:1px solid #dddddd" alt="تقرير مجهودات المشتريات - صفحة 1"></td></tr>
-<tr><td style="padding:8px 24px" align="center"><img src="cid:{cids[1][1:-1]}" width="952" style="display:block;width:952px;height:auto;border:1px solid #dddddd" alt="تقرير مجهودات المشتريات - صفحة 2"></td></tr>
+{img_rows}
 <tr><td style="padding:12px 24px 20px;font-size:14px;line-height:24px;color:#333;{F}" align="right">وتفضلوا بقبول وافر الاحترام،<br><b>إدارة المشتريات</b><br>بدايتي للتمويل متناهي الصغر</td></tr>
 </table></body></html>'''
 
@@ -52,5 +54,7 @@ for p, cid in zip(imgs, cids):
     html_part.add_related(open(p, 'rb').read(), 'image', 'png', cid=cid, filename=p.split('/')[-1])
 msg.add_attachment(open('out/report-A3.pdf', 'rb').read(), maintype='application', subtype='pdf', filename='تقرير مجهودات المشتريات 2026 - A3.pdf')
 open('out/email-outlook.eml', 'wb').write(bytes(msg))
-open('out/email-outlook.html', 'w', encoding='utf-8').write(body.replace(f'cid:{cids[0][1:-1]}', 'email-page1.png').replace(f'cid:{cids[1][1:-1]}', 'email-page2.png'))
+_b = body
+for k, c in enumerate(cids): _b = _b.replace(f'cid:{c[1:-1]}', f'email-page{k+1}.png')
+open('out/email-outlook.html', 'w', encoding='utf-8').write(_b)
 import os; print({f: os.path.getsize('out/'+f) for f in os.listdir('out')})

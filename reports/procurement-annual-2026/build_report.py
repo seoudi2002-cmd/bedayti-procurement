@@ -86,6 +86,34 @@ def cols_stacked(series, W=700, H=230, colors=('#df5c16', '#53565a'), names=('ب
     leg = ''.join(f'<span class="lg"><i style="background:{c}"></i>{n_}</span>' for c, n_ in zip(colors, names))
     return '<div class="legend">' + leg + '</div>' + ''.join(out)
 
+
+def cols_pair(series, W=700, H=220, colors=('#c4c5c7', '#df5c16'), names=('2025', '2026'), step=None, unit='م', div=1e6, dec=1):
+    # series: (label, v2025 or None, v2026 or None); RTL first month on the right
+    pad_l, pad_r, pad_t, pad_b = 42, 10, 22, 30
+    n = len(series)
+    maxv = max(max(a or 0, b or 0) for _, a, b in series)
+    step = step or (1e6 if maxv > 2e6 else 25e3)
+    top = (int(maxv / step) + 1) * step
+    cw = (W - pad_l - pad_r) / n
+    bw = cw * 0.34
+    out = [f'<svg viewBox="0 0 {W} {H}" width="100%" class="chart" role="img">']
+    for k in range(0, int(top / step) + 1):
+        y = pad_t + (H - pad_t - pad_b) * (1 - k * step / top)
+        out.append(f'<line x1="{pad_l}" x2="{W-pad_r}" y1="{y:.1f}" y2="{y:.1f}" stroke="#eee"/>')
+        out.append(f'<text x="{pad_l-6}" y="{y+4:.1f}" class="ax" text-anchor="end">{k*step/div:.0f}{unit}</text>')
+    for idx, (lab, a, b) in enumerate(series):
+        xc = W - pad_r - cw * (idx + 0.5)
+        for j, (v, c) in enumerate(((a, colors[0]), (b, colors[1]))):
+            if v is None: continue
+            x = xc + (0 if j == 0 else -bw) - (0 if j else 0)
+            x = xc - bw if j == 1 else xc
+            h = (H - pad_t - pad_b) * v / top
+            out.append(f'<rect x="{x:.1f}" y="{H-pad_b-h:.1f}" width="{bw-1:.1f}" height="{h:.1f}" fill="{c}"/>')
+        out.append(f'<text x="{xc:.1f}" y="{H-10}" class="ax" text-anchor="middle">{lab}</text>')
+    out.append('</svg>')
+    leg = ''.join(f'<span class="lg"><i style="background:{c}"></i>{n_}</span>' for c, n_ in zip(colors, names))
+    return '<div class="legend">' + leg + '</div>' + ''.join(out)
+
 def cols(series, W=700, H=200, color='#df5c16', fmtv=lambda v: f'{v/1e3:.0f}', unit='ألف', hl=None):
     pad_l, pad_r, pad_t, pad_b = 40, 10, 22, 30
     n = len(series)
@@ -314,10 +342,12 @@ logo_w = 'data:image/svg+xml;base64,' + b64('assets/logo-ar-vertical-white.svg')
 
 strip = '<div class="strip"><i style="background:#df5c16"></i><i style="background:#ffc845"></i><i style="background:#00c389"></i><i style="background:#53565a"></i></div>'
 
+NPAGES = 3 if os.path.exists('compare_2025.json') else 2
+
 def masthead(kicker, title, lede, pg):
     return f'''<header class="mast"><img class="logo" src="{logo_w}" alt="بدايتي للتمويل متناهي الصغر">
 <div class="t"><div class="kick">{kicker}</div><h1>{title}</h1><p>{lede}</p></div>
-<div class="meta"><b>إدارة المشتريات</b>الفترة: يناير – نوفمبر <span class="n">2026</span><br>صفحة <span class="n">{pg}</span> من <span class="n">2</span></div></header>{strip}'''
+<div class="meta"><b>إدارة المشتريات</b>الفترة: يناير – نوفمبر <span class="n">2026</span><br>صفحة <span class="n">{pg}</span> من <span class="n">{NPAGES}</span></div></header>{strip}'''
 
 nopo_share = rc['nopo_v'] / rc['total']
 po_share = rc['po_v'] / rc['total']
@@ -365,6 +395,73 @@ page1 = f'''
  </div>
 </div>
 <div class="foot"><span>المصدر: ملف «إدارة المشتريات» (سجل الموردين، إشعارات الاحتياج، أوامر الشراء، استلامات المالية). المبالغ بالجنيه المصري.</span><span>بدايتي للتمويل متناهي الصغر · إدارة المشتريات</span></div>
+</section>'''
+
+C25 = json.load(open('compare_2025.json', encoding='utf-8')) if NPAGES == 3 else None
+page3 = ''
+if C25:
+    cov25, cov26 = C25['memo_po_v'] / C25['memo_v'], rc['po_v'] / rc['total']
+    a25, a26 = {int(k): v for k, v in C25['aramex25'].items()}, {int(k): v for k, v in C25['aramex26'].items()}
+    cm = C25['common']; ar25c, ar26c = sum(a25[m] for m in cm), sum(a26[m] for m in cm)
+    bm25 = {int(k): v for k, v in C25['by_month'].items()}
+    bm26 = {MONTHS.index(l) + 1: a + b for l, a, b in rc_series}
+    ag_ch = 1 - C25['agora26_avg'] / C25['agora25_avg']
+    def chg(a, b, inv=False):
+        d = (b - a) / a * 100
+        if abs(d) < 0.5: return '<span class="n">0%</span>'
+        good = (d < 0) if inv else (d > 0)
+        return f'<span class="n" style="color:{"#007a55" if good else "#666"}">{d:+.0f}%</span>'
+    cmp_rows = [
+        ('أوامر شراء صادرة', f'{C25["po_n"]}', f'{po["issued"]}', chg(C25['po_n'], po['issued'])),
+        ('قيمة أوامر الشراء', short(C25['po_v']), short(po['issued_value']), chg(C25['po_v'], po['issued_value'])),
+        ('متوسط قيمة الأمر', short(C25['po_v'] / C25['po_n']), short(po['issued_value'] / po['issued']), chg(C25['po_v'] / C25['po_n'], po['issued_value'] / po['issued'])),
+        ('مذكرات مدفوعات للمالية', f'{C25["memo_n"]}', f'{rc["n"]}', chg(C25['memo_n'], rc['n'])),
+        ('إجمالي المدفوعات', short(C25['memo_v']), short(rc['total']), chg(C25['memo_v'], rc['total'])),
+        ('متوسط المدفوعات الشهري', short(C25['memo_v'] / 12), short(rc['total'] / 11), chg(C25['memo_v'] / 12, rc['total'] / 11)),
+        ('المدفوعات المغطاة بأوامر شراء', f'{cov25*100:.0f}%', f'{cov26*100:.0f}%', f'<span class="n" style="color:#007a55">+{(cov26-cov25)*100:.0f} نقطة</span>'),
+        ('موردون متعامل معهم', f'{C25["sup"]}', f'{reg["used"]}', '<span class="n">0%</span>'),
+    ]
+    cmp_tbl = ''.join(f'<tr><td>{a}</td><td class="num">{b}</td><td class="num"><b>{c}</b></td><td class="num">{d}</td></tr>' for a, b, c, d in cmp_rows)
+    pay_series = [(MONTHS[m - 1], bm25.get(m), bm26.get(m)) for m in range(1, 13)]
+    ar_series = [(MONTHS[m - 1], a25.get(m), a26.get(m)) for m in range(1, 12)]
+    price_rows = [
+        ('ورق تصوير A4 80 جرام (كرتونة 5 رزم)', 'ديجيتك · بروجيكتا ثم مالتي أوفيس', '620', 'نوفمبر 2025، أمر 428', '675', 'يناير 2026، أمر 2', chg(620, 675, True)),
+        ('رخصة مضاد فيروسات Kaspersky (للجهاز/سنة)', 'نيكست دايمنشن', '887.5', '600 رخصة، أمر 367', '887', '1000 رخصة، أمر 4', chg(887.5, 887, True)),
+        ('خزينة حديد للفروع (للوحدة)', 'أوجيدا', '13,515', '14 خزينة، أمر 407', '14,200', '4 خزائن، أمر 43', chg(13515, 14200, True)),
+    ]
+    price_tbl = ''.join(f'<tr><td>{a}<div class="basis">{b}</div></td><td class="num">{c}<div class="basis">{d}</div></td><td class="num"><b>{e}</b><div class="basis">{f}</div></td><td class="num">{g}</td></tr>' for a, b, c, d, e, f, g in price_rows)
+    page3 = f'''
+<section class="page">
+{masthead('مقارنة 2026 مقابل 2025',
+  f'المدفوعات المغطاة بأوامر شراء ارتفعت من <b>{cov25*100:.0f}%</b> إلى <b>{cov26*100:.0f}%</b>، وشحن أرامكس أقل <b>{(1-ar26c/ar25c)*100:.0f}%</b>',
+  f'مقارنة بيان أوامر الشراء ومذكرات الشيكات لسنة 2025 (12 شهر) ببيانات 2026 (11 شهر). المتوسطات الشهرية تعادل اختلاف عدد الشهور، والعقود المتكررة مقارنة بنفس الشهور في السنتين.', 3)}
+<div class="body">
+ <div class="grid" style="grid-template-columns:0.95fr 1.05fr">
+  <div class="card"><h3>مؤشرات النشاط: تغطية أعلى بأوامر الشراء وأوامر أصغر</h3>
+   <div class="sub">2025 من بيان أوامر الشراء ومذكرات الشيكات · 2026 من شيت إدارة المشتريات (يناير–نوفمبر)</div>
+   <table><tr><th>المؤشر</th><th style="text-align:left">2025</th><th style="text-align:left">2026</th><th style="text-align:left">التغير</th></tr>{cmp_tbl}</table>
+   <div class="note" style="margin-top:10px">مدفوعات 2025 فيها مذكرة أجورا بتاريخ 26/05/2025 بقيمة <span class="n">{f0(C25["agora_outlier"])}</span> جنيه («مشروبات المركز الرئيسي») وهي حوالي 60 ضعف الفاتورة الشهرية المعتادة. لو اتشالت يبقى متوسط 2025 الشهري <span class="n">{short((C25["memo_v"]-C25["agora_outlier"])/12)}</span>.</div></div>
+  <div class="card"><h3>المدفوعات الشهرية: 2025 مقابل 2026</h3>
+   <div class="sub">قيمة المذكرات المسلّمة للمالية حسب الشهر (مليون جنيه)</div>
+   {cols_pair(pay_series, W=780, H=270)}
+   <div class="note">2025 كانت سنة افتتاح فروع جديدة (أجهزة كمبيوتر لـ 13 فرع وتجهيزات وخزائن)، فارتفعت المدفوعات من أبريل لأكتوبر. وفي 2026 مارس كان الأعلى بتجهيزات الفروع الجديدة.</div></div>
+ </div>
+ <div class="grid" style="grid-template-columns:1.05fr 0.75fr 1.2fr">
+  <div class="card"><h3>أرامكس: <b>{short(ar25c-ar26c)}</b> أقل في نفس الـ<span class="n">{len(cm)}</span> شهور</h3>
+   <div class="sub">فاتورة الشحن الشهرية (ألف جنيه). يوليو 2025 مش موجود في المذكرات فمستبعد من المقارنة</div>
+   {cols_pair(ar_series, W=720, H=230, step=25e3, unit='', div=1e3)}
+   <div class="note">نفس الشهور: <span class="n">{f0(ar25c)}</span> في 2025 مقابل <span class="n">{f0(ar26c)}</span> في 2026. الانخفاض الأكبر بعد عقد 15/06/2025، واتحافظ عليه في 2026 من غير زيادة يناير.</div></div>
+  <div class="card"><h3>مشروبات أجورا: أقل <b>{ag_ch*100:.0f}%</b> ثم إلغاء</h3>
+   <div class="sub">متوسط الفاتورة الشهرية (جنيه)</div>
+   {hbars([dict(k='2025 (ماكينتين)', v=C25['agora25_avg'], c='#c4c5c7'), dict(k='2026 (ماكينة واحدة)', v=C25['agora26_avg']), dict(k='من أكتوبر 2026', v=0.0001, c='#00c389')], label_w=130, fmt=lambda v: f0(v) if v > 1 else '0')}
+   <div class="note" style="margin-top:10px">تخفيض الماكينات من اتنين لواحدة في أكتوبر 2025، ثم إلغاء العقد بعد فاتورة سبتمبر 2026.</div></div>
+  <div class="card"><h3>أسعار نفس الأصناف</h3>
+   <div class="sub">سعر الوحدة شامل الضريبة من أوامر الشراء في السنتين</div>
+   <table><tr><th>الصنف</th><th style="text-align:left">2025</th><th style="text-align:left">2026</th><th style="text-align:left">التغير</th></tr>{price_tbl}</table>
+   <div class="note" style="margin-top:10px">رخص Kaspersky بنفس السعر مع زيادة العدد من 600 لـ 1000. ملاحظات على بيانات 2025: مذكرة ديجيتك بـ <span class="n">{f0(C25["digitek_dup"])}</span> متسجلة مرتين (26/05/2025)، وإجمالي البيان <span class="n">{f0(C25["memo_v"])}</span> بينما تقرير 2025 ذكر <span class="n">{f0(C25["report_total"])}</span>.</div></div>
+ </div>
+</div>
+<div class="foot"><span>المصدر: بيان أرقام أوامر الشراء 2025، بيان مذكرات إصدار الشيكات 2025، وملف إدارة المشتريات 2026. المبالغ بالجنيه المصري.</span><span>بدايتي للتمويل متناهي الصغر · إدارة المشتريات</span></div>
 </section>'''
 
 reg_bars = [dict(k=f['k'], v=f['filled'], c=('#00c389' if f['filled'] / reg['n'] >= .95 else '#ffc845' if f['filled'] / reg['n'] >= .8 else '#df5c16')) for f in reg_fields]
@@ -416,7 +513,7 @@ page2 = f'''
 </section>'''
 
 doc = f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تقرير مجهودات المشتريات 2026</title><style>{css}</style></head><body>{page1}{page2}</body></html>'''
+<title>تقرير مجهودات المشتريات 2026</title><style>{css}</style></head><body>{page1}{page2}{page3}</body></html>'''
 open('report.html', 'w', encoding='utf-8').write(doc)
 os.makedirs('out', exist_ok=True)
 json.dump({'total': sav_total, 'rows': sav_rows}, open('out/savings_total.json', 'w'), ensure_ascii=False)
