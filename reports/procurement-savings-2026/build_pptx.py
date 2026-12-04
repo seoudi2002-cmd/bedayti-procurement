@@ -570,8 +570,38 @@ for i, (q, a) in enumerate(QA):
     text(s, x + 0.2, y + 0.06, 5.7, 0.35, q, 13, INK, True)
     text(s, x + 0.2, y + 0.42, 5.7, 0.8, a, 10.5, INK2, spacing=1.0)
 tag('qa')
+# ======================================================== regulations + cost-reduction campaign
+RG = P['reg']
+s = frame('الحوكمة وحملة الترشيد', rich('', f'{RG["q3_sav"] / T * 100:.0f}%', ' من الوفر جه من أوامر بثلاث عروض أو أكتر'),
+          'الوفر ده اتحقق بالإجراءات المعتمدة في لائحة المشتريات والأعمال (نوفمبر 2024)، ويخدم مباشرة التعليمات التنظيمية الأخيرة لترشيد المصروفات.')
+# right half: regulations
+xr, wr = 6.78, 6.1
+card_title(s, xr, 1.6, wr, ['الالتزام بـ', 'لائحة المشتريات والأعمال', ' (نوفمبر 2024)'])
+kpi(s, xr + wr / 2 + 0.08, 2.1, wr / 2 - 0.08, 1.3, 'أوامر بثلاث عروض أو أكتر', f'{RG["q3_n"]} أمر', f'وفّرت {f0(RG["q3_sav"])} جنيه', True)
+kpi(s, xr, 2.1, wr / 2 - 0.08, 1.3, 'أوامر فوق 100 ألف (مادة 9)', f'{RG["big_n"]} أمر', f'{RG["big_sh"] * 100:.0f}% من قيمة الأوامر', False)
+for i, a in enumerate(RG['arts']):
+    y = 3.6 + i * 0.82
+    rect(s, xr, y, wr, 0.72, WHITE, LINE)
+    rect(s, xr + wr - 0.08, y, 0.08, 0.72, OR)
+    text(s, xr + 0.15, y + 0.04, wr - 0.35, 0.3, [[(a['t'] + '  ', {'bold': True}), (a['a'], {'color': OR, 'bold': True, 'size': 11})]], 13, INK, True)
+    text(s, xr + 0.15, y + 0.34, wr - 0.35, 0.36, a['d'], 10.5, INK2)
+# left half: campaign
+xl, wl = 0.45, 6.1
+card_title(s, xl, 1.6, wl, ['يدعم ', 'حملة ترشيد المصروفات'], None)
+rect(s, xl, 2.1, wl, 1.3, GNB, LINE)
+rect(s, xl + wl - 0.08, 2.1, 0.08, 1.3, GN)
+text(s, xl + 0.2, 2.18, wl - 0.4, 0.35, 'وفر سنوي متكرر من عقدي حورس وأجورا', 12, INK2, True)
+text(s, xl + 0.2, 2.52, wl - 0.4, 0.5, f0(P['recurring']) + ' جنيه', 26, GD, True, anchor='m')
+text(s, xl + 0.2, 3.02, wl - 0.4, 0.32, 'بيتكرر كل سنة، ومتسق مع بنود ورق التصوير والبوفيه في التعليمات', 10.5, MUTE)
+for i, c in enumerate(RG['campaign']):
+    y = 3.6 + i * 0.82
+    rect(s, xl, y, wl, 0.72, WHITE, LINE)
+    rect(s, xl + wl - 0.08, y, 0.08, 0.72, GN)
+    text(s, xl + 0.15, y + 0.04, wl - 0.35, 0.3, c['t'], 13, INK, True)
+    text(s, xl + 0.15, y + 0.34, wl - 0.35, 0.36, c['d'], 10.5, INK2)
+tag('reg')
 # ======================================================== next steps
-s = frame('الخطوات القادمة', rich('أربع خطوات لزيادة الوفر في 2027'),
+s = frame('الخطوات القادمة', rich('المطلوب: اعتماد ', 'أربع خطوات', ' ترفع الوفر في 2027'),
           'الخطوات دي مبنية على نتائج 2026: توسيع المنافسة، ورفع التغطية، وتجديد العقود بالمنافسة، وتقليل الاعتماد على موردين قليلين.')
 for i, n in enumerate(P['next']):
     y = 1.65 + i * 1.02
@@ -609,7 +639,7 @@ notes(s, 'الختام: الوفر محسوب من كشوف اللجنة وال�
 tag('closing')
 
 # ---------- final order: 9-slide main deck, then appendix; drop agenda and the separate impact slide
-ORDER = ['cover', 'summary', 'waterfall', 'story1', 'story2', 'story3', 'monthly', 'vs2025', 'next', 'closing',
+ORDER = ['cover', 'summary', 'waterfall', 'story1', 'story2', 'story3', 'reg', 'monthly', 'vs2025', 'next', 'closing',
          'appendix', 'po', 'top10', 'contracts', 'aramex', 'method', 'qa']
 lst = prs.slides._sldIdLst
 by_id = {int(e.get('id')): e for e in lst}
@@ -624,7 +654,7 @@ assert len(lst) == len(ORDER)
 for i, sl in enumerate(prs.slides, 1):
     if sl.slide_id in FOOT:
         r = FOOT[sl.slide_id].text_frame.paragraphs[0].add_run()
-        r.text = str(i) if i <= 10 else f'ملحق · {i}'
+        r.text = str(i) if i <= 11 else f'ملحق · {i}'
         _font(r, 10, False, MUTE)
 qa = prs.slides[len(ORDER) - 1]
 qa._element.set('show', '0')

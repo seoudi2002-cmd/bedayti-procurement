@@ -82,12 +82,21 @@ def cycle(S=290):
         o.append(f'<text x="{x:.1f}" y="{y+5:.1f}" text-anchor="middle" class="cn" fill="{"#fff" if hl else "#333"}">{i+1:02d}</text>')
     o.append(f'<text x="{c}" y="{c-8}" text-anchor="middle" class="cc1">13</text><text x="{c}" y="{c+20}" text-anchor="middle" class="cc2">خطوة لكل أمر شراء</text></svg>')
     return ''.join(o)
+RG = P['reg']
+def rgrid(items, key_t, key_a=None, c='or'):
+    return '<div class="rgd">' + ''.join(f'<div class="rgi {c}"><b>{E(i[key_t])}{(" <em>" + E(i[key_a]) + "</em>") if key_a else ""}</b><span>{E(i["d"])}</span></div>' for i in items) + '</div>'
+REG_BLOCK = f'''<div class="sec rgs"><h3>الدورة دي تطبيق لـ لائحة المشتريات والأعمال المعتمدة (نوفمبر 2024)</h3>
+
+{rgrid(RG['arts'], 't', 'a')}</div>'''
+CAMP_BLOCK = f'''<div class="card rgs"><h3>الوفر ده يدعم <b>حملة ترشيد المصروفات</b></h3><div class="sub">التعليمات التنظيمية الأخيرة من نائب رئيس القطاع، ومساهمة المشتريات فيها</div>
+<div class="mini3">{stat('وفر سنوي متكرر', N(P["recurring"]), 'من عقدي حورس وأجورا كل سنة', 'gn')}{stat('وفر 2026 المحقق', N(T), f'<span class="n">{T / P["spend"] * 100:.1f}%</span> من المدفوعات', 'or')}</div>
+{rgrid(RG['campaign'], 't', None, 'gn')}</div>'''
 lst = ''.join(f'<li class="{"svs" if i + 1 in SAV else ""}"><b class="sn n">{i+1:02d}</b><div><b>{t}</b><span>{d}</span><em>{w}</em></div></li>' for i, (t, d, w) in enumerate(STEPS))
 page('دليل إجراءات عمل إنشاء أوامر الشراء', f'''
 <div class="cyc">{cycle()}<div class="cyl"><div class="legend"><span class="lg"><i style="background:#df5c16"></i>خطوات بيتحقق فيها الوفر</span></div>
 <p class="lead">الوفر مش صدفة: بيتحقق في الخطوات <b>02</b> و<b>03</b> و<b>05</b>، لما نطلب أكتر من عرض، ونقارنهم في كشف معتمد، واللجنة تعتمد الأفضل سعرًا والمطابق للمواصفات.</p>
-<div class="mini">{stat('أوامر بكشوف مقارنة', '<span class="n">27</span>', 'أساس احتساب نسبة المنافسة')}{stat('نسبة وفر المنافسة', f'<span class="n">{P["rate"]*100:.2f}%</span>', 'عن متوسط العروض المنافسة', 'gn')}</div></div></div>
-<ol class="steps">{lst}</ol>''')
+<div class="mini">{stat('أوامر بثلاث عروض أو أكتر', f'<span class="n">{RG["q3_n"]}</span>', f'وفّرت <span class="n">\u200e{RG["q3_sav"] / T * 100:.0f}%\u200e</span> من إجمالي الوفر', 'gn')}{stat('أوامر فوق 100 ألف (مادة 9)', f'<span class="n">{RG["big_n"]}</span>', f'<span class="n">\u200e{RG["big_sh"] * 100:.0f}%\u200e</span> من قيمة الأوامر')}</div></div></div>
+<ol class="steps">{lst}</ol>{REG_BLOCK}''')
 
 # ---------------------------------------------------------------- 4 achieved-savings report
 def item(l, en):
@@ -124,7 +133,7 @@ page(f'تمن مصادر بنت الـ {f0(T)} جنيه', f'''
 <div class="sav-total"><span>إجمالي الوفر 2026</span><span class="n">{f0(T)}</span></div></div>
 <div class="g2"><div class="card"><h3>أوامر الشراء <b>{pc(GP, T, 0)}</b> من الوفر</h3><div class="sub">توزيع الوفر على المصدرين</div>
 <div class="split">{donut([dict(v=GP, c='#df5c16'), dict(v=GC, c='#53565a')], size=130, stroke=26)}<div class="dl"><div><i style="background:#df5c16"></i>أوامر الشراء</div><div class="bn">{N(GP)}</div><div><i style="background:#53565a"></i>العقود والخدمات</div><div class="bn">{N(GC)}</div></div></div></div>
-<div class="card"><h3>{mx[0]} الأعلى بـ <b>{short(mx[1])}</b> جنيه</h3><div class="sub">الوفر الشهري (ألف جنيه) · رقم الشهر</div>{mbars(cum, W=360, H=170)}</div></div>''')
+<div class="card"><h3>{P['months'][int(mx[0]) - 1]} الأعلى بـ <b>{short(mx[1])}</b> جنيه</h3><div class="sub">الوفر الشهري (ألف جنيه) · رقم الشهر</div>{mbars(cum, W=360, H=170)}</div></div>{CAMP_BLOCK}''')
 
 # ---------------------------------------------------------------- 6 stories
 def story(n, kick, h, before, after, res):
@@ -255,6 +264,10 @@ ul.src{margin:0;padding-right:20px;font-size:13px;line-height:21px;color:var(--i
 ul.ul{margin:4px 0 0;padding-right:18px;font-size:12.5px;line-height:21px;color:var(--ink)}
 .close{background:var(--gray);color:#fff;padding:16px 20px;text-align:center}.cl1{color:var(--yellow);font-size:14px}.cl2{font-size:26px;font-weight:700;line-height:38px}.cl3{font-size:13.5px;line-height:22px;color:#eee}
 .sig{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;font-size:11.5px;line-height:16px;color:var(--ink)}.sig b{display:block;color:#b5470e;font-size:12.5px}.sig .nm{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:20px}.sig i{display:block;border-bottom:1px solid #999;height:26px}
+
+.rgs{margin-top:10px}.mini3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+.rgd{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rgi{border:1px solid var(--border);border-right:4px solid #b5470e;padding:6px 9px;background:#fff}.rgi.gn{border-right-color:#007a55}
+.rgi b{display:block;font-size:12.5px;color:var(--ink)}.rgi b em{font-style:normal;color:#b5470e;font-size:11px;margin-right:4px}.rgi span{display:block;font-size:11px;line-height:16px;color:var(--ink-b)}
 ol.nx{margin:0;padding-right:20px;font-size:12px;line-height:18px;color:var(--ink)}ol.nx li{margin-bottom:4px}ol.nx b{display:block;font-size:13px}ol.nx span{color:var(--ink-b)}
 .n,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}td.num{display:table-cell;text-align:right}
 '''

@@ -108,6 +108,11 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 • شحن أرامكس في نفس الـ{X["aramex_months"]} شهور: <b>{f0(X["aramex25"])}</b> في 2025 مقابل <b>{f0(X["aramex26"])}</b> في 2026 (أقل <b style="color:{GN}">{(1-X["aramex26"]/X["aramex25"])*100:.0f}%</b>).<br>
 • متوسط فاتورة المشروبات الشهرية: <b>{f0(X["agora25"])}</b> ← <b>{f0(X["agora26"])}</b> جنيه (أقل <b style="color:{GN}">{(1-X["agora26"]/X["agora25"])*100:.0f}%</b>).<br>
 • المدفوعات المغطاة بأوامر شراء: <b>{X["cov25"]*100:.0f}%</b> ← <b>{X["cov26"]*100:.0f}%</b>.</td></tr>
+{section("الالتزام باللائحة وحملة ترشيد المصروفات")}
+<tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:23px;color:#333" align="right">
+• <b>{P["reg"]["q3_n"]}</b> أمر شراء بثلاث عروض أو أكتر حسب لائحة المشتريات والأعمال (نوفمبر 2024) وفّروا <b>{f0(P["reg"]["q3_sav"])}</b> جنيه، <b style="color:{GN}">{P["reg"]["q3_sav"]/P["total"]*100:.0f}%</b> من الوفر.<br>
+• <b>{P["reg"]["big_n"]}</b> أمر فوق 100 ألف جنيه (<b>{P["reg"]["big_sh"]*100:.0f}%</b> من قيمة الأوامر) خاضعة لاعتماد الرئيس التنفيذي حسب المادة 9.<br>
+• الوفر يدعم التعليمات التنظيمية الأخيرة لترشيد المصروفات: ورق التصوير وعدادات الماكينات (عقد حورس)، والبوفيه (إنهاء عقد أجورا).</td></tr>
 {section("الخطوات القادمة 2027")}
 <tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:23px;color:#333" align="right">
 • وفر سنوي متكرر من عقدي حورس وأجورا: <b>{f0(P["recurring"])}</b> جنيه كل سنة من 2027.<br>

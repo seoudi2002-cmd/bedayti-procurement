@@ -100,8 +100,8 @@ for i, a in enumerate(P['aramex']):
     body(ct.cell(r, 7, a['tax']), NUM)
     body(ct.cell(r, 8, a['tot']), NUM)
     body(ct.cell(r, 9, f'=H{r}/C{r}'), '#,##0.0')
-    body(ct.cell(r, 10, f'=H{r}*10%'), NUM, True)
-    body(ct.cell(r, 11, 0 if a['m'] <= 3 else f'=(D{r}*$C$20-E{r})*1.14'), NUM, True)
+    body(ct.cell(r, 10, f'=H{r}*$C$22'), NUM, True)
+    body(ct.cell(r, 11, 0 if a['m'] <= 3 else f'=(D{r}*$C$20-E{r})*(1+$G$22)'), NUM, True)
 al_ = a0 + len(P['aramex']) - 1
 at = al_ + 1
 ct.cell(at, 1, 'الإجمالي')
@@ -114,6 +114,10 @@ ct['A20'] = 'نسبة الرسوم الإضافية يناير–مارس'; ct.m
 ct['C20'] = f'=SUM(E{a0}:E{a0+2})/SUM(D{a0}:D{a0+2})'; ct['C20'].number_format = PCT; ct['C20'].font = F(11, True, OR)
 ct['D20'] = 'خفض الرسوم = (الأجرة الأساسية × نسبة يناير–مارس − الرسوم الفعلية) × 1.14 ضريبة، من أبريل'; ct['D20'].font = F(9, False, '6B6B6B'); ct.merge_cells('D20:K20'); ct['D20'].alignment = R
 ct['A21'] = 'تثبيت الأسعار = زيادة 10% السنوية في عقد 15/06/2025 لم تُطبق على فواتير 2026'; ct.merge_cells('A21:K21'); ct['A21'].font = F(9, False, '6B6B6B'); ct['A21'].alignment = R
+ct['A22'] = 'افتراضات الحساب: الزيادة السنوية المتجنبة'; ct.merge_cells('A22:B22'); ct['A22'].font = F(10, True); ct['A22'].alignment = R
+ct['C22'] = 0.10; ct['C22'].number_format = '0%'; ct['C22'].font = F(11, True, OR)
+ct['E22'] = 'ضريبة القيمة المضافة'; ct.merge_cells('E22:F22'); ct['E22'].font = F(10, True); ct['E22'].alignment = R
+ct['G22'] = 0.14; ct['G22'].number_format = '0%'; ct['G22'].font = F(11, True, OR)
 ct.conditional_formatting.add(f'K{a0+3}:K{al_}', DataBarRule(start_type='num', start_value=0, end_type='max', color=GN))
 
 ct['A24'] = 'حورس: عقد ماكينات التصوير الجديد (27/09/2026)'; ct['A24'].font = F(12, True, OR); ct['A24'].alignment = R
@@ -331,6 +335,18 @@ for i, n in enumerate(P['next']):
     r = r0 + 2 + i
     body(nx.cell(r, 1, i + 1), al=C); body(nx.cell(r, 2, n['t']), bold=True); body(nx.cell(r, 3, n['d']))
     nx.row_dimensions[r].height = 30
+
+rg0 = r0 + 3 + len(P['next'])
+nx.cell(rg0, 2, 'الالتزام بلائحة المشتريات والأعمال (نوفمبر 2024) وحملة ترشيد المصروفات').font = F(12, True, OR)
+RG = P['reg']
+rgi = [('أوامر بثلاث عروض أو أكتر', RG['q3_n'], '0'), ('وفر هذه الأوامر (جنيه)', round(RG['q3_sav'], 2), NUM), ('نسبتها من إجمالي الوفر', RG['q3_sav'] / P['total'], PCT),
+       ('أوامر فوق 100,000 جنيه (مادة 9: اعتماد الرئيس التنفيذي)', RG['big_n'], '0'), ('نسبتها من قيمة الأوامر', RG['big_sh'], PCT)]
+for i, (k, v, fm) in enumerate(rgi):
+    body(nx.cell(rg0 + 1 + i, 2, k), bold=True); body(nx.cell(rg0 + 1 + i, 3, v), fm, al=R)
+header(nx, rg0 + 7, ['م', 'المرجع', 'المضمون'])
+for i, a in enumerate([(x['a'] + ' · ' + x['t'], x['d']) for x in RG['arts']] + [('حملة الترشيد · ' + x['t'], x['d']) for x in RG['campaign']]):
+    r = rg0 + 8 + i
+    body(nx.cell(r, 1, i + 1), al=C); body(nx.cell(r, 2, a[0]), bold=True); body(nx.cell(r, 3, a[1]))
 
 wb.move_sheet('ملخص الوفر', offset=-wb.index(wb['ملخص الوفر']))
 for ws in wb:
