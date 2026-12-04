@@ -96,6 +96,14 @@ def notes(slide, t):
 
 
 page = [0]
+KEYS, FOOT = {}, {}
+
+
+def tag(key):
+    KEYS[key] = prs.slides[-1].slide_id
+
+
+MEMO = f'كل 100 جنيه عدّت على المشتريات وفّرت {T / P["spend"] * 100:.1f} جنيه'
 
 
 def frame(kick, title, note=''):
@@ -107,7 +115,7 @@ def frame(kick, title, note=''):
     text(s, 2.2, 0.2, 10.7, 0.35, kick, 13, YE, True)
     text(s, 2.2, 0.52, 10.7, 0.75, title, 26, WHITE, True, anchor='m')
     strip(s, 1.38)
-    text(s, 0.45, 7.05, 6, 0.3, f'{page[0]}', 10, MUTE, align='l')
+    FOOT[s.slide_id] = text(s, 0.45, 7.05, 6, 0.3, '', 10, MUTE, align='l')
     text(s, 6.5, 7.05, 6.4, 0.3, 'إدارة المشتريات · تقرير وفر 2026 · ' + P['period'], 10, MUTE)
     if note:
         notes(s, note)
@@ -260,6 +268,7 @@ text(s, 3.0, 5.05, 9.8, 0.4, 'الفترة: ' + P['period'] + '  ·  تاريخ 
 strip(s, 7.38, 0.12)
 notes(s, f'الرسالة الأساسية: إدارة المشتريات وفّرت {f0(T)} جنيه خلال {P["period"]}، أي {pc(T, P["spend"])} من إجمالي المدفوعات اللي مرت على الإدارة.')
 
+tag('cover')
 # ======================================================== agenda
 s = frame('محتوى العرض', rich('ستة محاور في 13 شريحة'), 'ترتيب العرض: الخلاصة أولًا، ثم التفاصيل، وفي الآخر طريقة الاحتساب لمن يريد التحقق.')
 AG_ITEMS = [('الخلاصة التنفيذية', 'الأرقام الأربعة الأهم وأبرز النتائج', 3),
@@ -279,6 +288,7 @@ for i, (t, d, pg) in enumerate(AG_ITEMS):
     text(s, x + 0.9, y + 0.78, 3.95, 0.4, d, 12, MUTE)
     text(s, x + 0.2, y + 0.5, 0.65, 0.45, f'ص {pg}', 11, MUTE, align='l', anchor='m')
 
+tag('agenda')
 # ======================================================== 2. executive summary
 s = frame('الخلاصة التنفيذية', rich('وفّرنا ', f0(T), ' جنيه في 2026، تعادل ', pc(T, P['spend']), ' من المدفوعات'),
           'أربعة أرقام تلخص السنة. الوفر جاي من مصدرين: المنافسة والتفاوض على أوامر الشراء، وإعادة ترتيب عقود الخدمات.')
@@ -289,7 +299,10 @@ ks = [('إجمالي الوفر 2026', f0(T), f'{pc(T, P["spend"])} من {short(
       ('نسبة وفر المنافسة', f'{P["rate"] * 100:.2f}%', '28 أمر بكشوف مقارنة معتمدة', False)]
 for i, (l, v, sb, hl) in enumerate(ks):
     kpi(s, SW - x0 - (i + 1) * kw - i * gap, 1.75, kw, 1.45, l, v, sb, hl)
-text(s, 0.45, 3.55, 12.43, 0.4, 'أبرز النتائج', 18, INK, True)
+rect(s, 0.45, 3.38, 12.43, 0.62, GR)
+rect(s, SW - 0.45 - 0.1, 3.38, 0.1, 0.62, YE)
+memo_runs = [(t, {'bold': True, 'color': YE if i % 2 else WHITE}) for i, t in enumerate(re.split(r'(100|\d+\.\d)', MEMO))]
+text(s, 0.8, 3.38, 11.7, 0.62, [memo_runs], 20, WHITE, True, anchor='m')
 pts = [
     [('المنافسة بين عروض الموردين ', {}), (f'أكبر مصدر للوفر بـ {f0(L["comp"]["v"])} جنيه', {'bold': True, 'color': OR}), (' على 28 أمر شراء، بمتوسط وفر ' + f'{P["rate"] * 100:.2f}%' + ' من قيمة العروض البديلة.', {})],
     [('أكبر وفر في أمر واحد ', {}), (f'{f0(max(p["sav"] for p in P["po_rows"]))} جنيه', {'bold': True, 'color': OR}), (' على تجديد رخص Kaspersky لـ 1,000 مستخدم.', {})],
@@ -298,31 +311,47 @@ pts = [
     [('شحن أرامكس أقل ', {}), (f'{(1 - P["cmp25"]["aramex26"] / P["cmp25"]["aramex25"]) * 100:.0f}%', {'bold': True, 'color': OR}), (' من نفس شهور 2025، والمدفوعات المغطاة بأوامر شراء ارتفعت من ' + f'{P["cmp25"]["cov25"] * 100:.0f}% إلى {P["cmp25"]["cov26"] * 100:.0f}%.', {})],
 ]
 for i, para in enumerate(pts):
-    y = 4.05 + i * 0.58
+    y = 4.18 + i * 0.55
     rect(s, SW - 0.45 - 0.09, y + 0.1, 0.09, 0.34, OR if i < 2 else GR)
     text(s, 0.45, y, 12.2, 0.55, [para], 15, INK, anchor='m')
 
+tag('summary')
 # ======================================================== 3. savings by line
-s = frame('مصادر الوفر', rich('المنافسة بين العروض أكبر مصدر للوفر بـ ', f0(L['comp']['v']), ' جنيه'),
-          'سبعة بنود: ثلاثة من أوامر الشراء (برتقالي) وأربعة من العقود (رمادي). كل بند له طريقة احتساب موثقة في آخر شريحة.')
-lines = sorted(P['lines'], key=lambda l: -l['v'])
-bar_chart(s, 0.35, 1.65, 8.9, 5.3, [l['k'] for l in lines], [('الوفر', [hu(l['v']) for l in lines])], [OR],
-          horizontal=True, gap=45, label_size=12, point_colors=[OR if l['grp'] == 'po' else GR for l in lines])
-x = 9.55
-rect(s, x, 1.75, 3.33, 1.45, GNB, LINE)
-rect(s, x + 3.33 - 0.07, 1.75, 0.07, 1.45, GN)
-text(s, x + 0.15, 1.85, 3.0, 0.3, 'إجمالي الوفر 2026', 13, INK2, True)
-text(s, x + 0.15, 2.2, 3.0, 0.6, f0(T), 32, INK, True)
-text(s, x + 0.15, 2.8, 3.0, 0.3, 'جنيه', 12, MUTE)
-for i, (lab, v, c) in enumerate([('أوامر الشراء', P['g_po'], OR), ('العقود والخدمات', P['g_ct'], GR)]):
-    yy = 3.5 + i * 1.35
-    rect(s, x + 3.33 - 0.07, yy, 0.07, 1.1, c)
-    text(s, x + 0.15, yy, 3.0, 0.3, lab, 13, INK2, True)
-    text(s, x + 0.15, yy + 0.32, 3.0, 0.5, f0(v), 24, INK, True)
-    text(s, x + 0.15, yy + 0.8, 3.0, 0.3, f'{pc(v, T, 0)} من إجمالي الوفر', 11, MUTE)
+s = frame('مصادر الوفر', rich('سبعة مصادر بنت الـ ', f0(T), ' جنيه'),
+          'اقرأ من اليمين: كل عمود بيضيف بند لحد ما نوصل للإجمالي. البرتقالي أوامر شراء، والرمادي عقود وخدمات.')
+WF = [('comp', 'المنافسة بين العروض'), ('rate', 'بنفس نسبة المنافسة'), ('nego', 'تفاوض أوجيدا'),
+      ('ar_inc', 'تثبيت أسعار أرامكس'), ('ar_sur', 'خفض رسوم أرامكس'), ('horus', 'عقد حورس الجديد'), ('agora', 'إنهاء عقد أجورا')]
+X0, X1, YB, YT = 0.55, 12.78, 6.05, 2.45
+n = len(WF) + 1
+slot = (X1 - X0) / n
+bw = slot * 0.62
+sc = (YB - YT) / T
+cum = 0.0
+for i, (k, lab) in enumerate(WF + [('total', 'إجمالي الوفر 2026')]):
+    xr = X1 - i * slot                       # RTL: first column on the right
+    xl = xr - (slot + bw) / 2
+    v = T if k == 'total' else L[k]['v']
+    lo = 0 if k == 'total' else cum
+    top, bot = YB - (lo + v) * sc, YB - lo * sc
+    col = GN if k == 'total' else (OR if L[k]['grp'] == 'po' else GR)
+    rect(s, xl, top, bw, max(bot - top, 0.03), col)
+    text(s, xl - 0.25, top - 0.36, bw + 0.5, 0.32, f0(v), 13 if k != 'total' else 15, INK, True, align='c')
+    text(s, xl - 0.2, YB + 0.08, bw + 0.4, 0.62, lab, 11, INK2 if k != 'total' else INK, k == 'total', align='c')
+    if k != 'total':
+        cum += v
+        nxt = xl - (slot - bw)               # dashed connector to the next column
+        ln = s.shapes.add_connector(1, Inches(xl), Inches(YB - cum * sc), Inches(nxt), Inches(YB - cum * sc))
+        ln.line.color.rgb = GREY_LT; ln.line.width = Pt(1); ln.line.dash_style = 4
+rect(s, X0, YB, X1 - X0, 0.02, LINE)
+# group brackets
+for (a, b, lab, v, c) in [(0, 3, 'أوامر الشراء', P['g_po'], OR), (3, 7, 'العقود والخدمات', P['g_ct'], GR)]:
+    xr, xl = X1 - a * slot - 0.1, X1 - b * slot + 0.1
+    rect(s, xl, 1.72, xr - xl, 0.05, c)
+    text(s, xl, 1.8, xr - xl, 0.35, [[(lab + '  ', {'color': INK2, 'bold': True}), (f0(v), {'color': c, 'bold': True})]], 13, align='c')
 
+tag('waterfall')
 # ======================================================== 4. monthly
-s = frame('الوفر على مدار السنة', rich('يناير الأعلى وفرًا بـ ', short(P['monthly'][0]['po'] + P['monthly'][0]['ct']), ' جنيه، والوفر مستمر كل شهر'),
+s = frame('الوفر على مدار السنة', rich('وفر في كل شهور السنة، ويناير الأعلى بـ ', short(P['monthly'][0]['po'] + P['monthly'][0]['ct'])),
           'الأوامر محسوبة بتاريخ أمر الشراء، والعقود بشهر الخدمة. يناير عالي بسبب تجديد رخص Kaspersky. ديسمبر يشمل وفر العقود فقط حتى الآن.')
 mo = P['monthly']
 card_title(s, 0.45, 1.6, 12.43, ['الوفر الشهري (ألف جنيه)'], 'أوامر الشراء + العقود والخدمات')
@@ -331,6 +360,9 @@ bar_chart(s, 0.35, 2.3, 12.6, 3.3, M, [('أوامر الشراء', [round(m['po'
 ch = s.shapes[-1].chart
 for ser in ch.plots[0].series:
     ser.data_labels.font.color.rgb = WHITE
+kas = max(P['po_rows'], key=lambda p: p['sav'])
+rect(s, 9.05, 2.75, 0.06, 0.62, OR)
+text(s, 6.6, 2.72, 2.4, 0.7, [[('يناير: تجديد رخص Kaspersky', {'bold': True, 'color': INK})], [(f'وحده وفّر {f0(kas["sav"])} جنيه', {'color': OR, 'bold': True})]], 11)
 # cumulative strip
 cum = [m['cum'] for m in mo]
 cw = 12.43 / 12
@@ -341,10 +373,11 @@ for i, v in enumerate(cum):
     text(s, xx + 0.04, 6.08, cw - 0.08, 0.3, M[i], 10, MUTE, align='c')
     text(s, xx + 0.04, 6.38, cw - 0.08, 0.45, f0(v / 1e3), 16, INK if i < 11 else RGBColor(0x00, 0x7A, 0x55), True, align='c')
 
+tag('monthly')
 # ======================================================== 5. purchase orders
 rate_rows = [p for p in P['po_rows'] if p['kind'] == 'rate']
 nego = next(p for p in P['po_rows'] if p['kind'] == 'nego')
-s = frame('وفر أوامر الشراء', rich('أوامر الشراء وفّرت ', f0(P['g_po']), ' جنيه، ', pc(P['g_po'], P['po_value']), ' من قيمتها'),
+s = frame('ملحق · وفر أوامر الشراء', rich('أوامر الشراء وفّرت ', f0(P['g_po']), ' جنيه، ', pc(P['g_po'], P['po_value']), ' من قيمتها'),
           f'المنافسة: الفرق بين العرض المعتمد وتاني أقل عرض كامل في كشف المقارنة. نفس نسبة المنافسة ({P["rate"] * 100:.2f}%) طُبقت على 17 أمر بقيمة {f0(sum(p["v"] for p in rate_rows))} جنيه. التفاوض: خصم أوجيدا من أول عرض.')
 kw = 4.0
 for i, (l, v, sb) in enumerate([('المنافسة بين العروض', f0(L['comp']['v']), '28 أمر بكشوف مقارنة'),
@@ -358,9 +391,10 @@ sup = P['by_sup'][:7]
 card_title(s, 0.45, 3.3, 6.0, [sup[0]['k'] + ' أكبر مورد في الوفر بـ ', f0(sup[0]['sav'])], 'أعلى 7 موردين (جنيه)')
 bar_chart(s, 0.35, 4.0, 6.2, 2.95, [c['k'] for c in sup], [('الوفر', [hu(c['sav']) for c in sup])], [GR], horizontal=True, gap=40, label_size=11)
 
+tag('po')
 # ======================================================== 6. top 10 POs
 top = sorted(P['po_rows'], key=lambda p: -p['sav'])[:10]
-s = frame('أكبر أوامر الشراء وفرًا', rich('أكبر 10 أوامر وفّرت ', f0(sum(p['sav'] for p in top)), ' جنيه، ', pc(sum(p['sav'] for p in top), P['g_po'], 0), ' من وفر الأوامر'),
+s = frame('ملحق · أكبر أوامر الشراء وفرًا', rich('أكبر 10 أوامر وفّرت ', f0(sum(p['sav'] for p in top)), ' جنيه، ', pc(sum(p['sav'] for p in top), P['g_po'], 0), ' من وفر الأوامر'),
           'الوفر = العرض البديل − العرض المعتمد، أو بنفس نسبة المنافسة للأوامر اللي مالهاش كشف مقارنة محفوظ.')
 KIND = {'comp': 'المنافسة', 'rate': 'نفس النسبة', 'nego': 'تفاوض'}
 def clip(t, n):
@@ -371,10 +405,11 @@ for p in top:
 rows.append(['الإجمالي', '', '', '', f0(sum(p['v'] for p in top)), '', f0(sum(p['sav'] for p in top))])
 table(s, 0.45, 1.7, 12.43, rows, [0.85, 2.6, 4.68, 1.0, 1.1, 1.1, 1.1], size=11, total=True, num_cols=(0, 4, 5, 6), rh=0.42)
 
+tag('top10')
 # ======================================================== 7. contracts
 HO, AG = P['horus'], P['agora']
 ar = L['ar_inc']['v'] + L['ar_sur']['v']
-s = frame('وفر العقود والخدمات', rich('عقود الخدمات وفّرت ', f0(P['g_ct']), ' جنيه، منها ', f0(ar), ' من أرامكس'),
+s = frame('ملحق · وفر العقود والخدمات', rich('عقود الخدمات وفّرت ', f0(P['g_ct']), ' جنيه، منها ', f0(ar), ' من أرامكس'),
           'أرامكس: الزيادة السنوية 10% لم تُطبق طوال 2026، والرسوم الإضافية انخفضت من أبريل. حورس: عقد جديد لخمس سنوات من أكتوبر. أجورا: إنهاء عقد ماكينة المشروبات من أكتوبر.')
 kw = 2.95
 for i, (l, v, sb) in enumerate([('تثبيت أسعار أرامكس', f0(L['ar_inc']['v']), 'زيادة 10% لم تُطبق'),
@@ -397,9 +432,10 @@ for x, t, bl in cols:
     text(s, x + 0.18, 3.48, 3.5, 0.4, t, 16, INK, True)
     text(s, x + 0.18, 3.95, 3.5, 2.9, [[('•  ', {'color': OR, 'bold': True}), (b, {})] for b in bl], 13, INK2, spacing=1.15)
 
+tag('contracts')
 # ======================================================== 8. aramex
 A = P['aramex']
-s = frame('أرامكس', rich('', f0(ar), ' جنيه وفر على ', f0(P['ar_ship']), ' شحنة في 2026'),
+s = frame('ملحق · أرامكس', rich('', f0(ar), ' جنيه وفر على ', f0(P['ar_ship']), ' شحنة في 2026'),
           'تثبيت الأسعار = 10% من كل فاتورة شهرية (الزيادة اللي كانت هتتطبق). خفض الرسوم = (الأجرة الأساسية × نسبة يناير–مارس − الرسوم الفعلية) × 1.14 من أبريل.')
 rows = [['الشهر', 'الشحنات', 'الأجرة الأساسية', 'الرسوم الإضافية', 'النسبة', 'الفاتورة', 'تثبيت الأسعار', 'خفض الرسوم', 'الوفر']]
 for a in A:
@@ -407,6 +443,7 @@ for a in A:
 rows.append(['الإجمالي', f0(P['ar_ship']), f0(sum(a['base'] for a in A)), f0(sum(a['other'] for a in A)), '', f0(P['ar_total']), f0(L['ar_inc']['v']), f0(L['ar_sur']['v']), f0(ar)])
 table(s, 0.45, 1.65, 12.43, rows, [1.25, 1.1, 1.5, 1.5, 1.0, 1.5, 1.5, 1.5, 1.58], size=11, total=True, num_cols=tuple(range(1, 9)), rh=0.4)
 
+tag('aramex')
 # ======================================================== 9. vs 2025
 X = P['cmp25']
 am = [a for a in X['aramex_by_m'] if a['y25']]
@@ -421,6 +458,7 @@ card_title(s, 0.45, 3.3, 12.43, ['فواتير أرامكس الشهرية (أل
 bar_chart(s, 0.35, 3.75, 12.6, 3.2, [M[a['m'] - 1] for a in am], [('2025', [round(a['y25'] / 1e3) for a in am]), ('2026', [round((a['y26'] or 0) / 1e3) for a in am])],
           [GREY_LT, OR], gap=70, overlap=-5, label_size=10, legend=True)
 
+tag('vs2025')
 # ======================================================== 10. lasting impact
 s = frame('أثر ممتد بعد 2026', rich('', f0(HO['year'] + AG['year']), ' جنيه وفر سنوي متكرر من عقدي حورس وأجورا'),
           'وفر 2026 من العقدين صغير لأنهما بدآ في أكتوبر، لكن الوفر يتكرر كل سنة. عقد حورس ممتد حتى 30/09/2031.')
@@ -441,8 +479,9 @@ text(s, 3.0, 4.65, 9.6, 0.4, 'عقد حورس على 5 سنوات', 16, YE, True
 text(s, 3.0, 5.1, 9.6, 0.9, rich('', f0(HO['five']), ' جنيه أثر العقد الجديد حتى 30/09/2031', size=30, hl=WHITE, color=WHITE), 30)
 text(s, 3.0, 6.0, 9.6, 0.6, 'مقارنة بتجديد العقد القديم بشروطه: زيادة سنوية 10% وسعر النسخة الزيادة 3.00 جنيه.', 13, RGBColor(0xE0, 0xE0, 0xE0))
 
+tag('lasting')
 # ======================================================== 11. method
-s = frame('طريقة الاحتساب', rich('كل جنيه في الوفر له طريقة احتساب ومصدر موثق'),
+s = frame('ملحق · طريقة الاحتساب', rich('كل جنيه في الوفر له طريقة احتساب ومصدر موثق'),
           'كل الأرقام في العرض مطابقة لملف Excel المرفق (معادلات حية) وللوحة التفاعلية.')
 rows = [['البند', 'الوفر', 'الطريقة', 'المصدر']]
 for l in P['lines']:
@@ -450,6 +489,81 @@ for l in P['lines']:
 rows.append(['الإجمالي', f0(T), '', ''])
 table(s, 0.45, 1.7, 12.43, rows, [3.0, 1.2, 4.83, 3.4], size=11, total=True, num_cols=(1,), rh=0.55)
 
+tag('method')
+# ======================================================== success stories (before / after)
+def story(kick, title, before_t, before, after_t, after, big, big_sub, note):
+    s = frame(kick, title, note)
+    for j, (hd, items, fill, edge) in enumerate([(before_t, before, SOFT, GREY_LT), (after_t, after, GNB, GN)]):
+        x = 7.13 if j == 0 else 0.45
+        rect(s, x, 1.7, 5.75, 3.6, fill, LINE)
+        rect(s, x + 5.75 - 0.08, 1.7, 0.08, 3.6, edge)
+        text(s, x + 0.25, 1.85, 5.3, 0.4, hd, 16, INK2 if j == 0 else RGBColor(0x00, 0x7A, 0x55), True)
+        paras = []
+        for lab, val in items:
+            paras.append([(lab, {'size': 12, 'color': MUTE})])
+            paras.append([(val, {'size': 20, 'bold': True, 'color': INK})])
+        text(s, x + 0.25, 2.35, 5.3, 2.9, paras, 12, spacing=1.05)
+    ar = s.shapes.add_shape(MSO_SHAPE.LEFT_ARROW, Inches(6.27), Inches(3.15), Inches(0.8), Inches(0.6))
+    ar.fill.solid(); ar.fill.fore_color.rgb = OR; ar.line.fill.background()
+    rect(s, 0.45, 5.5, 12.43, 1.35, GR)
+    rect(s, SW - 0.45 - 0.1, 5.5, 0.1, 1.35, YE)
+    text(s, 0.8, 5.55, 11.7, 0.7, big, 30, WHITE, True, anchor='m')
+    text(s, 0.8, 6.25, 11.7, 0.5, big_sub, 14, RGBColor(0xDD, 0xDD, 0xDD))
+    return s
+
+kas = max(P['po_rows'], key=lambda p: p['sav'])
+story('قصة نجاح 1 · المنافسة', rich('أمر واحد وفّر ', f0(kas['sav']), ' جنيه: رخص Kaspersky'),
+      'قبل: تاني أقل عرض كامل', [('المورد', kas['alt']), ('قيمة العرض', f'{f0(kas["alt_v"])} جنيه'), ('كشف المقارنة', f'{kas["n"]} عروض لنفس المواصفات')],
+      'بعد: العرض المعتمد', [('المورد', kas['sup']), ('قيمة الأمر', f'{f0(kas["win_v"])} جنيه'), ('سعر الرخصة', f'{f0(P["cmp25"]["kaspersky26"])} جنيه، نفس سعر 2025 تقريبًا ({P["cmp25"]["kaspersky25"]:,.1f})')],
+      rich('وفر ', f0(kas['sav']), ' جنيه = ', pc(kas['sav'], kas['alt_v']), ' من العرض البديل', size=28, color=WHITE),
+      'تجديد 1,000 رخصة Kaspersky Endpoint Security Cloud Plus لمدة سنة · أمر ' + kas['po'],
+      'الرسالة: المنافسة بين 3 عروض لنفس المواصفات وفّرت 188 ألف في أمر واحد، وسعر الرخصة فضل زي 2025.')
+tag('story1')
+story('قصة نجاح 2 · إعادة التفاوض على عقد', rich('عقد حورس الجديد: ', short(HO['five']), ' جنيه على 5 سنوات'),
+      'قبل: تجديد العقد القديم بشروطه', [('الزيادة السنوية', '10%'), ('النسخة الزيادة (زيروكس A3)', '3.00 جنيه'), ('حق الإنهاء', 'غير متاح')],
+      'بعد: العقد الموقّع 27/09/2026', [('أسعار 2026 ثابتة للماكينة', '1,045 و1,870 جنيه'), ('الزيادة السنوية / النسخة الزيادة', '9% · 2.20 جنيه'), ('المدة وحق الإنهاء', 'حتى 30/09/2031 · إخطار 3 شهور')],
+      rich('', f0(HO['year']), ' جنيه وفر كل سنة · ', f0(HO['five']), ' على 5 سنوات', size=28, color=WHITE),
+      f'وفر 2026 (أكتوبر–ديسمبر): {f0(HO["oct_dec"])} جنيه، محسوب على أسطول ماكينات 2026.',
+      'الرسالة: عقد واحد اتفاوض عليه صح بيوفّر قيمة متكررة لخمس سنين، مع مرونة إنهاء بإخطار 3 شهور.')
+tag('story2')
+story('قصة نجاح 3 · خفض تكلفة الخدمة', rich('أرامكس: الشحنة من ', f0(P['ar_per_q1']), ' إلى ', f0(P['ar_per_after']), ' جنيه'),
+      'قبل: يناير – مارس 2026', [('الرسوم الإضافية من الأجرة', pc(P['r_q1'], 1)), ('متوسط تكلفة الشحنة', f'{f0(P["ar_per_q1"])} جنيه'), ('الزيادة السنوية في العقد', '10% مستحقة في يناير')],
+      'بعد: من أبريل 2026', [('الرسوم الإضافية من الأجرة', f'{pc(P["r_mid"], 1)} ثم {pc(P["r_last"], 1)} من أكتوبر'), ('متوسط تكلفة الشحنة', f'{f0(P["ar_per_after"])} جنيه'), ('الأسعار الأساسية', 'ثابتة على ملحق 15/06/2025')],
+      rich('', f0(L['ar_inc']['v'] + L['ar_sur']['v']), ' جنيه وفر على ', f0(P['ar_ship']), ' شحنة', size=28, color=WHITE),
+      f'تثبيت الأسعار {f0(L["ar_inc"]["v"])} + خفض الرسوم الإضافية {f0(L["ar_sur"]["v"])} جنيه.',
+      'الرسالة: نفس الخدمة بتكلفة أقل لكل شحنة، والزيادة السنوية ما اتطبقتش طول 2026.')
+tag('story3')
+
+# ======================================================== appendix divider
+s = prs.slides.add_slide(BLANK)
+rect(s, 0, 0, SW, 7.5, GR)
+s.shapes.add_picture(str(H / 'src' / 'logo-ar-vertical-white.png'), Inches(0.6), Inches(0.55), height=Inches(1.0))
+text(s, 1.0, 2.0, 11.8, 0.9, 'الملحق', 44, WHITE, True)
+text(s, 1.0, 2.9, 11.8, 0.45, 'التفاصيل الكاملة لمن يريد الرجوع لأي رقم', 18, YE, True)
+text(s, 1.0, 3.6, 11.8, 2.6, [[('•  ', {'color': OR, 'bold': True}), (t, {})] for t in
+     ['وفر أوامر الشراء حسب البند والمورد', 'أكبر 10 أوامر شراء وفرًا', 'تفاصيل عقود الخدمات', 'أرامكس شهرًا بشهر', 'طريقة احتساب كل بند ومصدره']], 16, RGBColor(0xEE, 0xEE, 0xEE), spacing=1.3)
+strip(s, 7.38, 0.12)
+tag('appendix')
+
+# ======================================================== likely questions (hidden, presenter only)
+s = frame('ملحق · للمتحدث فقط (شريحة مخفية)', rich('أسئلة متوقعة من المجلس وإجاباتها'),
+          'الشريحة دي مخفية: مش هتظهر في وضع العرض، لكنها موجودة لو احتجت ترجع لها.')
+rate_rows = [p for p in P['po_rows'] if p['kind'] == 'rate']
+QA = [('إزاي اتحسب وفر الـ 17 أمر (144,222)؟', f'الأوامر دي مالهاش كشف مقارنة محفوظ، فاتطبقت عليها نسبة الوفر الفعلية المحققة في الـ 28 أمر الموثقة ({P["rate"] * 100:.2f}% من العرض المعتمد) على قيمتها {f0(sum(p["v"] for p in rate_rows))} جنيه.'),
+      ('ليه 5.6% وعلى أي أساس؟', f'إجمالي الوفر ÷ كل المدفوعات اللي عدّت على المشتريات يناير–نوفمبر ({f0(P["spend"])} جنيه).'),
+      ('تثبيت أسعار أرامكس 79,542 جاي منين؟', 'العقد فيه زيادة سنوية 10% في يناير ما اتطبقتش طول 2026، فالوفر = 10% من كل فاتورة شهرية.'),
+      ('وخفض رسوم أرامكس 69,533؟', f'من أبريل: (الأجرة الأساسية × نسبة الرسوم في يناير–مارس {pc(P["r_q1"], 1)} − الرسوم الفعلية) × 1.14 ضريبة. الربع الأول مش محسوب فيه وفر.'),
+      ('أثر حورس 1.68 مليون محسوب إزاي؟', 'مقارنة 5 سنوات بالعقد الجديد مقابل تجديد القديم بشروطه (زيادة 10% سنويًا، النسخة الزيادة 3.00) على أسطول 2026.'),
+      ('ليه ديسمبر فيه وفر عقود بس؟', 'بيانات أوامر الشراء لحد نوفمبر. وفر العقود في ديسمبر مضمون بالتعاقد (حورس) فاتحسب.')]
+for i, (q, a) in enumerate(QA):
+    col, row = i % 2, i // 2
+    x = SW - 0.45 - (col + 1) * 6.1 - col * 0.23
+    y = 1.7 + row * 1.75
+    rect(s, x, y, 6.1, 1.6, WHITE, LINE)
+    rect(s, x + 6.1 - 0.08, y, 0.08, 1.6, OR)
+    text(s, x + 0.2, y + 0.1, 5.7, 0.4, q, 14, INK, True)
+    text(s, x + 0.2, y + 0.52, 5.7, 1.05, a, 11.5, INK2, spacing=1.05)
+tag('qa')
 # ======================================================== closing
 s = prs.slides.add_slide(BLANK)
 page[0] += 1
@@ -459,6 +573,7 @@ ov = rect(s, 0, 0, SW, 7.5, GR)
 etree.SubElement(ov.fill._xPr.find(qn('a:solidFill'))[0], qn('a:alpha')).set('val', '90000')
 s.shapes.add_picture(str(H / 'src' / 'logo-ar-vertical-white.png'), Inches(0.6), Inches(0.55), height=Inches(1.2))
 text(s, 1.0, 1.0, 11.8, 0.45, 'الخلاصة', 18, YE, True)
+text(s, 1.0, 2.4, 11.8, 0.45, MEMO, 18, RGBColor(0xEE, 0xEE, 0xEE), True)
 text(s, 1.0, 1.5, 11.8, 1.0, rich('', f0(T), ' جنيه وفر محقق في 2026', size=40)[0:1], 40)
 for i, (lab, v, sb) in enumerate([('من أوامر الشراء', P['g_po'], f'{P["po_sav_n"]} أمر بالمنافسة والتفاوض'),
                                   ('من العقود والخدمات', P['g_ct'], 'أرامكس · حورس · أجورا'),
@@ -472,6 +587,29 @@ text(s, 1.0, 5.4, 11.8, 0.7, 'شكرًا', 36, WHITE, True)
 text(s, 1.0, 6.15, 11.8, 0.4, 'إدارة المشتريات · بدايتي للتمويل متناهي الصغر', 14, RGBColor(0xDD, 0xDD, 0xDD))
 strip(s, 7.38, 0.12)
 notes(s, 'الختام: الوفر محقق وموثق، وجزء منه متكرر في السنين الجاية. التفاصيل الكاملة في ملف Excel واللوحة التفاعلية.')
+
+tag('closing')
+
+# ---------- final order: 9-slide main deck, then appendix; drop agenda and the separate impact slide
+ORDER = ['cover', 'summary', 'waterfall', 'story1', 'story2', 'story3', 'monthly', 'vs2025', 'closing',
+         'appendix', 'po', 'top10', 'contracts', 'aramex', 'method', 'qa']
+lst = prs.slides._sldIdLst
+by_id = {int(e.get('id')): e for e in lst}
+for k in ('agenda', 'lasting'):
+    e = by_id[KEYS[k]]
+    prs.part.drop_rel(e.get(qn('r:id')))
+    lst.remove(e)
+for k in ORDER:
+    e = by_id[KEYS[k]]
+    lst.remove(e); lst.append(e)
+assert len(lst) == len(ORDER)
+for i, sl in enumerate(prs.slides, 1):
+    if sl.slide_id in FOOT:
+        r = FOOT[sl.slide_id].text_frame.paragraphs[0].add_run()
+        r.text = str(i) if i <= 9 else f'ملحق · {i}'
+        _font(r, 10, False, MUTE)
+qa = prs.slides[len(ORDER) - 1]
+qa._element.set('show', '0')
 
 # subtle fade between slides
 for sl in prs.slides:

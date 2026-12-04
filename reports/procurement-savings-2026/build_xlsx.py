@@ -203,6 +203,22 @@ ch.dataLabels = DataLabelList(); ch.dataLabels.showVal = True; ch.dataLabels.sho
 ch.height = 9; ch.width = 22; ch.x_axis.delete = False; ch.y_axis.delete = False; ch.gapWidth = 60
 sm.add_chart(ch, 'B29')
 
+# memorable line + three success stories (formula-driven where possible)
+sm.merge_cells('B27:E27')
+c = sm['B27']; c.value = f'="كل 100 جنيه عدّت على المشتريات وفّرت "&TEXT(C{TOT}/C24*100,"0.0")&" جنيه"'
+c.font = F(14, True, 'FFFFFF'); c.fill = fill(GR); c.alignment = R; sm.row_dimensions[27].height = 30
+_k = max(P['po_rows'], key=lambda p: p['sav']); _H = P['horus']
+sm.cell(49, 2, 'قصص نجاح 2026 (قبل ← بعد)').font = F(12, True, OR); sm.cell(49, 2).alignment = R
+header(sm, 50, ['', 'القصة', 'الوفر', '', 'قبل ← بعد'])
+for i, (t, v, b, a2) in enumerate([
+    ('المنافسة: رخص Kaspersky (1,000 رخصة)', _k['sav'], f'{_k["alt"]}: {_k["alt_v"]:,.0f} جنيه (تاني أقل عرض كامل)', f'{_k["sup"]}: {_k["win_v"]:,.0f} جنيه · سعر الرخصة 887 زي 2025'),
+    ('إعادة التفاوض: عقد حورس الجديد (وفر سنوي)', _H['year'], 'تجديد القديم: زيادة 10% سنويًا، النسخة الزيادة 3.00', f'أسعار 2026 ثابتة، زيادة 9%، النسخة 2.20، إخطار 3 شهور · {_H["five"]:,.0f} على 5 سنوات'),
+    ('خفض تكلفة الخدمة: أرامكس', "=C15+C16", f'يناير–مارس: رسوم {P["r_q1"]*100:.1f}% من الأجرة، الشحنة {P["ar_per_q1"]:.0f} جنيه', f'من أبريل: رسوم {P["r_mid"]*100:.1f}% ثم {P["r_last"]*100:.1f}%، الشحنة {P["ar_per_after"]:.0f} جنيه')], 51):
+    for k, val in enumerate([i - 50, t, v, '', f'قبل: {b}\nبعد: {a2}'], 1):
+        body(sm.cell(i, k, val), NUM if k == 3 else None, k == 3, C if k == 1 else R)
+        sm.cell(i, k).alignment = R.__class__(horizontal='center' if k == 1 else 'right', vertical='center', wrap_text=True, readingOrder=2)
+    sm.row_dimensions[i].height = 48
+
 # ======================= monthly
 mo = sheet('الوفر الشهري', [14, 18, 18, 18, 4], tab=YE)
 band(mo, 'الوفر حسب الشهر', 'وفر الأوامر بتاريخ أمر الشراء · وفر العقود بشهر الخدمة', 4)

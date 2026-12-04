@@ -57,6 +57,12 @@ def card(title, big, rows):
             f'<div style="{FF}font-size:13px;font-weight:bold;color:#222">{title}</div>'
             f'<div style="{FF}font-size:22px;font-weight:bold;color:{OR};line-height:32px">{big}</div>{r}</td>')
 
+_k = max(P['po_rows'], key=lambda p: p['sav'])
+def _story(t, big, before, after):
+    return f'''<tr>{td(f'<b style="color:#222">{t}</b><br><span style="color:#888">قبل:</span> {before}<br><span style="color:#888">بعد:</span> {after}', "font-size:13px;line-height:22px;color:#444;padding:9px 8px;border-bottom:1px solid #e3e3e3", align="right")}{td(big, "font-size:16px;font-weight:bold;color:" + OR + ";padding:9px 8px;border-bottom:1px solid #e3e3e3;white-space:nowrap", align="left", valign="top")}</tr>'''
+story_rows = (_story('المنافسة: رخص Kaspersky (1,000 رخصة)', f0(_k['sav']), f"{_k['alt']} بـ {f0(_k['alt_v'])} جنيه (تاني أقل عرض كامل)", f"{_k['sup']} بـ {f0(_k['win_v'])} جنيه، وسعر الرخصة 887 زي 2025 · وفر {100*_k['sav']/_k['alt_v']:.1f}% من العرض البديل")
+  + _story('إعادة التفاوض: عقد حورس الجديد', f0(HO['year']) + '<br><span style="font-size:11px;color:#888;font-weight:normal">في السنة</span>', 'تجديد العقد القديم: زيادة 10% سنويًا والنسخة الزيادة 3.00 جنيه', f"أسعار 2026 ثابتة، زيادة 9%، النسخة 2.20، وحق إنهاء بإخطار 3 شهور · {f0(HO['five'])} جنيه على 5 سنوات")
+  + _story('خفض تكلفة الخدمة: أرامكس', f0(ar_tot), f"يناير–مارس: الرسوم الإضافية {P['r_q1']*100:.1f}% من الأجرة، والشحنة {P['ar_per_q1']:.0f} جنيه", f"من أبريل: الرسوم {P['r_mid']*100:.1f}% ثم {P['r_last']*100:.1f}%، والشحنة {P['ar_per_after']:.0f} جنيه على {f0(P['ar_ship'])} شحنة"))
 body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>وفر المشتريات 2026</title>
 <!--[if mso]><style>table,td,div,p{{font-family:Tahoma,Arial,sans-serif !important}}</style><![endif]--></head>
 <body dir="rtl" style="margin:0;padding:0;background:#ffffff">
@@ -64,7 +70,8 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <tr><td bgcolor="{GR}" style="{FF}background:{GR};padding:20px 24px 18px" align="right">
  <div style="{FF}font-size:13px;color:{YE}">بدايتي للتمويل متناهي الصغر · إدارة المشتريات · {P["period"]}</div>
  <div style="{FF}font-size:24px;font-weight:bold;color:#ffffff;line-height:36px;margin-top:4px">وفّرنا <span style="color:{YE}">{f0(T)}</span> جنيه في 2026</div>
- <div style="{FF}font-size:14px;color:#e6e6e6;line-height:22px">تعادل <b style="color:#ffffff">{100*T/P["spend"]:.1f}%</b> من إجمالي المدفوعات المُدارة ({P["spend"]/1e6:,.2f} مليون جنيه)</div></td></tr>
+ <div style="{FF}font-size:14px;color:#e6e6e6;line-height:22px">تعادل <b style="color:#ffffff">{100*T/P["spend"]:.1f}%</b> من إجمالي المدفوعات المُدارة ({P["spend"]/1e6:,.2f} مليون جنيه)</div>
+ <div style="{FF}font-size:16px;font-weight:bold;color:#ffffff;line-height:26px;margin-top:8px;border-right:4px solid {YE};padding-right:10px">كل <span style="color:{YE}">100</span> جنيه عدّت على المشتريات وفّرت <span style="color:{YE}">{100*T/P["spend"]:.1f}</span> جنيه</div></td></tr>
 <tr><td height="5" bgcolor="{OR}" style="background:{OR};font-size:0;line-height:0;height:5px">&nbsp;</td></tr>
 <tr><td style="{FF}padding:18px 24px 4px;font-size:14px;line-height:24px;color:#333" align="right">
 السادة الأفاضل،<br>تحية طيبة وبعد،<br>
@@ -87,6 +94,9 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
  <tr>{td("الأمر", "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR, bgcolor="#f7f7f7", align="right")}{td("المورد والطلب", "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR, bgcolor="#f7f7f7", align="right")}
  {td("قيمة الأمر", "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR, bgcolor="#f7f7f7", align="left")}{td("الوفر", "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR, bgcolor="#f7f7f7", align="left")}</tr>
  {top_rows}</table></td></tr>
+{section("ثلاث قصص نجاح")}
+<tr><td style="padding:4px 24px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">
+ {story_rows}</table></td></tr>
 {section("العقود والخدمات")}
 <tr><td style="padding:4px 18px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>
  {card("أرامكس", f0(ar_tot), [f"تثبيت الأسعار الأساسية طوال 2026: {f0(L['ar_inc']['v'])}", f"خفض الرسوم الإضافية: {f0(L['ar_sur']['v'])}", f"(نسبة الرسوم من {P['r_q1']*100:.1f}% إلى {P['r_last']*100:.1f}%)", f"متوسط الشحنة {P['ar_per_q1']:.0f} ← {P['ar_per_after']:.0f} جنيه"])}
