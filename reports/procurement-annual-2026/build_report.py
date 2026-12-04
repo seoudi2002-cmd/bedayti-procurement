@@ -30,6 +30,18 @@ def pct(a, b, d=0):
     return f'{100*a/b:.{d}f}%'
 
 po, rc, reg, ar, ag = D['po'], D['rc'], D['reg'], D['aramex_sum'], D['agora_sum']
+
+# Aramex: shipment-level monthly reports (Jan-Nov 2026) supersede the finance-memo estimate.
+AM = json.load(open('aramex_monthly.json', encoding='utf-8')) if os.path.exists('aramex_monthly.json') else None
+if AM:
+    q1 = [m for m in AM if m['m'] <= 3]; aft = [m for m in AM if m['m'] >= 4]
+    R1 = sum(m['other'] for m in q1) / sum(m['base'] for m in q1)
+    ar = dict(ar, total=sum(m['tot'] for m in AM), ship=sum(m['ship'] for m in AM),
+              base_rate=sum(m['tot'] for m in q1) / sum(m['ship'] for m in q1),
+              after_rate=sum(m['tot'] for m in aft) / sum(m['ship'] for m in aft),
+              after_ship=sum(m['ship'] for m in aft), saving=sum(m['saving'] for m in aft),
+              r_q1=R1, r_mid=sum(m['other'] for m in aft if m['m'] <= 9) / sum(m['base'] for m in aft if m['m'] <= 9),
+              r_last=sum(m['other'] for m in aft if m['m'] >= 10) / sum(m['base'] for m in aft if m['m'] >= 10))
 top5 = sum(s['v'] for s in D['po_by_sup'][:5])
 horus_total = sum(h['v'] for h in D['horus'])
 needs = D['needs']
@@ -143,11 +155,12 @@ def savings_block():
     if SAV:
         for s in SAV['items']:
             rows.append(s); total += s['v']
-    rows.append(dict(k='إعادة تسعير شحن أرامكس', v=ar['saving'], basis=f'(متوسط سعر الشحنة يناير–مارس {ar["base_rate"]:.2f} − متوسط أبريل–أكتوبر {ar["after_rate"]:.2f}) × {f0(ar["after_ship"])} شحنة', tag='محقق من الفواتير'))
+    rows.append(dict(k='إعادة تفاوض رسوم شحن أرامكس', v=ar['saving'], basis=f'الرسوم الإضافية من {ar["r_q1"]*100:.1f}% إلى {ar["r_last"]*100:.1f}% من السعر الأساسي، على {f0(ar["after_ship"])} شحنة (أبريل–نوفمبر)', tag='محقق من كشوف الشحنات'))
     total += ar['saving']
     return rows, total
 
 sav_rows, sav_total = savings_block()
+H5 = SAV['meta']['horus_year_avoid'] / 0.10 * (sum(1.1 ** k for k in range(1, 6)) - sum(1.09 ** k for k in range(5)))
 
 # ---------- page pieces
 cat_colors = ['#df5c16', '#e8813f', '#53565a', '#7a7d81', '#a3a5a8', '#c4c5c7', '#dcdcdc']
@@ -168,6 +181,8 @@ for a in D['aramex']:
     lab = a['month'].split()[0]
     lab = lab if not a['month'].endswith('2025') else 'ديسمبر 25'
     aramex_points.append((lab, a['v'] / a['ship'], a['ship']))
+if AM:
+    aramex_points = [(MONTHS[m['m'] - 1], m['per'], m['ship']) for m in AM]
 horus_series = [(MONTHS[int(h['date'][5:7]) - 1], h['v']) for h in D['horus']]
 
 reg_fields = sorted(reg['fields'], key=lambda f: -f['filled'])
@@ -176,7 +191,7 @@ flags = D['rec_flags']
 kpis = [
     ('إجمالي المدفوعات المُدارة', short(rc['total']), f'<span class="n">{rc["n"]}</span> مذكرة مسلّمة للمالية'),
     ('أوامر شراء صادرة', f'<span class="n">{po["issued"]}</span> أمر', f'بقيمة {short(po["issued_value"])}'),
-    ('وفر موثق', short(sav_total), 'تفاوض ومنافسة وإعادة تسعير'),
+    ('إجمالي الوفر', short(sav_total), 'تفاوض ومنافسة وعقود'),
     ('موردون بأوامر شراء', f'<span class="n">{po["suppliers"]}</span> مورد', f'<span class="n">{reg["used"]}</span> متعامل من <span class="n">{reg["n"]}</span> مسجل'),
     ('إشعارات احتياج', f'<span class="n">{needs["n"]}</span> إشعار', f'<span class="n">{pct(needs_to_po, needs["n"])}</span> تحولت لأوامر شراء'),
     ('اكتمال سجل الموردين', f'<span class="n">{pct(reg["complete"], reg["n"])}</span>', f'<span class="n">{reg["complete"]}</span> من <span class="n">{reg["n"]}</span> ببيانات كاملة'),
@@ -185,7 +200,7 @@ kpis = [
 def kpi_html():
     return ''.join(f'<div class="kpi"><div class="kpi-l">{a}</div><div class="kpi-v">{b}</div><div class="kpi-s">{c}</div></div>' for a, b, c in kpis)
 
-sav_table = ''.join(f'<tr><td>{E(s["k"])}<div class="basis">{E(s["basis"])}</div></td><td class="tag">{E(s["tag"])}</td><td class="num">{f0(s["v"])}</td></tr>' for s in sav_rows)
+sav_table = ''.join(f'<tr><td>{E(s["k"])} <span class="tag">· {E(s["tag"])}</span><div class="basis">{E(s["basis"])}</div></td><td class="num">{f0(s["v"])}</td></tr>' for s in sav_rows)
 pending_note = '' if SAV else '<div class="pending">وفر التفاوض على أوامر الشراء (أول عرض مقابل السعر بعد التفاوض) يُضاف هنا بعد استلام عروض الأسعار، لأن الشيت لا يحتوي على سعر العرض الأول.</div>'
 
 flags_rows = []
@@ -263,7 +278,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 th{background:var(--muted);color:var(--ink-h);font-weight:700;text-align:right;padding:6px 8px;border-bottom:2px solid var(--orange)}
 td{padding:4px 8px;border-bottom:1px solid #eee;color:var(--ink);vertical-align:top}
 td.num{text-align:left;white-space:nowrap;direction:ltr}
-td.tag{font-size:12px;color:#007a55;white-space:nowrap}
+td.tag,span.tag{font-size:11.5px;color:#007a55;white-space:nowrap}
 td.ok{color:#00a372;font-weight:700;text-align:center;font-family:"Century Gothic",sans-serif}
 .basis{font-size:11.5px;color:#888;line-height:17px}
 .sav-total{display:flex;justify-content:space-between;align-items:baseline;background:#f3fcf8;border-right:4px solid var(--green);padding:8px 12px;margin-top:8px;color:var(--ink);font-weight:700}
@@ -314,7 +329,7 @@ page1 = f'''
   f'خلال 11 شهرًا أصدرت الإدارة <span class="n">{po["issued"]}</span> أمر شراء بقيمة {short(po["issued_value"])} جنيه مع <span class="n">{po["suppliers"]}</span> موردًا، وأدارت عقود الخدمات المتكررة (ماكينات التصوير والشحن والمشروبات والصيانة) بقيمة {short(rc["nopo_v"])} جنيه، وحافظت على سجل يضم <span class="n">{reg["n"]}</span> موردًا معتمدًا.', 1)}
 <div class="body">
  <div class="kpis">{kpi_html()}</div>
- <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr">
+ <div class="grid" style="grid-template-columns:1fr 0.82fr 1.43fr">
   <div class="card"><h3>المدفوعات الشهرية: مارس الأعلى بـ <b>{short(max(a+b for _,a,b in rc_series))}</b></h3>
    <div class="sub">قيمة مذكرات الاستلام المسلّمة للمالية شهريًا (مليون جنيه)، بأوامر شراء وبدون</div>
    {cols_stacked(rc_series, W=720, H=250)}</div>
@@ -322,12 +337,12 @@ page1 = f'''
    <div class="sub">قيمة أوامر الشراء الصادرة حسب تصنيف الأمر ({pct(po_cat[0]["v"], po["issued_value"])} للبند الأول)</div>
    {hbars(po_cat, label_w=128, sub=lambda i: f'{i["n"]} أمر')}
    <div style="margin-top:12px" class="bands">{bands}</div></div>
-  <div class="card"><h3>الوفر الموثق: <b>{short(sav_total)}</b> جنيه</h3>
-   <div class="sub">من عروض الأسعار وكشوف المقارنة والفواتير. بدون مبالغ تقديرية.</div>
-   <table><tr><th>البند وطريقة الحساب</th><th>الحالة</th><th style="text-align:left">جنيه</th></tr>{sav_table}</table>
-   <div class="sav-total"><span>إجمالي الوفر الموثق</span><span class="n">{f0(sav_total)}</span></div>
+  <div class="card"><h3>إجمالي الوفر: <b>{short(sav_total)}</b> جنيه</h3>
+   <div class="sub">من عروض الأسعار وكشوف المقارنة والعقود وكشوف الشحن. طريقة الحساب تحت كل بند.</div>
+   <table><tr><th>البند وطريقة الحساب</th><th style="text-align:left">جنيه</th></tr>{sav_table}</table>
+   <div class="sav-total"><span>إجمالي الوفر 2026</span><span class="n">{f0(sav_total)}</span></div>
    {pending_note}
-   <div class="note" style="margin-top:10px"><b>تكلفة متجنبة (تقديرية):</b> إلغاء عقد ماكينة مشروبات أجورا. متوسط فاتورتها الشهرية في 2026 كان <span class="n">{f0(ag["monthly_avg_2026"])}</span> جنيه، أي حوالي <span class="n">{f0(ag["annual_avoided"])}</span> جنيه في السنة. آخر فاتورة كانت عن سبتمبر.</div>
+   <div class="note" style="margin-top:10px"><b>أثر ممتد:</b> عقد حورس الجديد يوفر <span class="n">{f0(H5)}</span> جنيه على 5 سنوات، وإلغاء أجورا <span class="n">{f0(ag["annual_avoided"])}</span> جنيه في السنة.</div>
   </div>
  </div>
  <div class="grid" style="grid-template-columns:1.05fr 1fr 0.95fr">
@@ -363,13 +378,13 @@ page2 = f'''
 <div class="body">
  <div class="grid" style="grid-template-columns:1.1fr 1fr 0.9fr">
   <div class="card"><h3>أرامكس: سعر الشحنة من <b>{ar["base_rate"]:.0f}</b> إلى <b>{ar["after_rate"]:.0f}</b> جنيه</h3>
-   <div class="sub">متوسط تكلفة الشحنة شهريًا (الخط البرتقالي)، الخط المتقطع الرمادي متوسط يناير–مارس والأخضر متوسط أبريل–أكتوبر، والأعمدة الفاتحة عدد الشحنات. إجمالي السنة {short(ar["total"])} جنيه لـ <span class="n">{f0(ar["ship"])}</span> شحنة</div>
+   <div class="sub">متوسط تكلفة الشحنة شهريًا (الخط البرتقالي)، الخط المتقطع الرمادي متوسط يناير–مارس والأخضر متوسط أبريل–نوفمبر، والأعمدة الفاتحة عدد الشحنات. يناير–نوفمبر {short(ar["total"])} جنيه لـ <span class="n">{f0(ar["ship"])}</span> شحنة</div>
    {line_rate(aramex_points, W=720, H=240, base=ar["base_rate"], after=ar["after_rate"])}
-   <div class="note">الوفر = (<span class="n">{ar["base_rate"]:.2f}</span> − <span class="n">{ar["after_rate"]:.2f}</span>) × <span class="n">{f0(ar["after_ship"])}</span> شحنة = <b class="n">{f0(ar["saving"])}</b> جنيه. ديسمبر 2025 كان <span class="n">{ar["dec_rate"]:.0f}</span> جنيه للشحنة.</div></div>
-  <div class="card"><h3>ماكينات التصوير (حورس): <b>{short(horus_total)}</b> في <span class="n">{len(D["horus"])}</span> فواتير</h3>
-   <div class="sub">قيمة فاتورة تأجير ماكينات التصوير للفروع والمركز الرئيسي حسب شهر التسليم للمالية (ألف جنيه)</div>
+   <div class="note">الأسعار الأساسية ثابتة (<span class="n">60–76</span> جنيه). الرسوم الإضافية نزلت من <span class="n">{ar["r_q1"]*100:.1f}%</span> إلى <span class="n">{ar["r_mid"]*100:.1f}%</span> في أبريل ثم <span class="n">{ar["r_last"]*100:.1f}%</span> في أكتوبر. الوفر <b class="n">{f0(ar["saving"])}</b> جنيه، وكل شهر مطابق لإجمالي فاتورته.</div></div>
+  <div class="card"><h3>حورس: عقد جديد <b>5 سنوات</b> بأسعار 2026 وزيادة <b>9%</b> بدل 10%</h3>
+   <div class="sub">فاتورة تأجير ماكينات التصوير حسب شهر التسليم للمالية (ألف جنيه)</div>
    {cols(horus_series, W=640, H=230, hl=lambda i, v: '#df5c16' if v == max(x for _, x in horus_series) else '#53565a')}
-   <div class="note">متوسط الفاتورة <span class="n">{f0(horus_total/len(D["horus"]))}</span> جنيه. أعلى فاتورة (سبتمبر) <span class="n">{f0(max(x for _, x in horus_series))}</span> جنيه. العقد انتهى 30/09/2026 ولا يوجد عقد تجديد في الملفات.</div></div>
+   <div class="note">إجمالي 2026 <span class="n">{f0(horus_total)}</span> جنيه في <span class="n">{len(D["horus"])}</span> فواتير. العقد الجديد (27/09/2026، من 01/10/2026 إلى 30/09/2031): ثبّت أسعار 2026 (<span class="n">1,045</span> و<span class="n">1,870</span> جنيه للماكينة)، وخفّض النسخة الزيادة لزيروكس A3 من <span class="n">3.00</span> إلى <span class="n">2.20</span>، والزيادة السنوية <span class="n">9%</span>، وحق إنهاء لبدايتي بإخطار 3 شهور. الأثر على 5 سنوات <b class="n">{f0(H5)}</b> جنيه.</div></div>
   <div class="card"><h3>سجل الموردين: <b>{reg["complete"]}</b> من <b>{reg["n"]}</b> ببيانات كاملة</h3>
    <div class="sub">عدد الموردين المسجل لهم كل حقل (من {reg["n"]})</div>
    {hbars(reg_bars, label_w=120, fmt=lambda v: f'<span class="n">{v}</span>', maxv=reg["n"])}
@@ -384,12 +399,13 @@ page2 = f'''
     <li>رقم الأمر <b class="n">36/2026</b> متكرر في الشيت: {dup_txt}. الأمر الورقي 36 لجلوبال، وأمر تكييفات العربي الورقي رقمه 28 وهو نفس رقم أمر ستائر شباب.</li>
     <li>الأمر <b class="n">41/2026</b> عليه مذكرتين بنفس المبلغ <span class="n">{f0(d41[0]["v"])}</span> ({adate(d41[0]["date"])} و{adate(d41[1]["date"])}) وفي الملف طلب تحويل واحد. يُراجع كشف البنك.</li>
     <li>الأمر <b class="n">29/2026</b> شروطه <span class="n">20/30/50%</span> واتصرف المقدم بس. الأمران <b class="n">24</b> و<b class="n">45</b> بالدولار ومسجلين بالجنيه. مذكرتين لمصرتك على نفس الفواتير (<span class="n">12,825</span>).</li>
+    <li>رسوم الوقود عند أرامكس في يناير–مارس كانت أعلى من نسبة العقد (<span class="n">38%</span>): <span class="n">27,263</span> جنيه قابلة للاسترداد.</li>
     <li>مذكرة بيتا تكنولوجي (<span class="n">{f0(D["receipt_po_type_no_number"][0]["v"])}</span>) نوعها «أمر شراء» بدون رقم أمر. و<span class="n">{rc["prior_po_n"]}</span> مذكرات بقيمة {short(rc["prior_po_v"])} على أوامر 2025.</li>
    </ol></div>
   <div class="card"><h3>طريقة الحساب وفحوص الدقة</h3>
    <table><tr><th>الفحص</th><th style="text-align:left">القيمة</th><th>النتيجة</th></tr>{checks}</table>
    <div class="note" style="margin-top:10px">
-   <b>الوفر:</b> التفاوض = أول عرض − السعر النهائي. المنافسة = تاني أقل عرض كامل − عرض الفائز (العروض الناقصة مستبعدة، {SAV["meta"]["files_po"]} أمر من 57 لها ملفات). وفر أرامكس = فرق متوسط سعر الشحنة قبل وبعد × عدد الشحنات بعد التغيير. مذكرة فبراير الإضافية (شحنة واحدة بـ <span class="n">168</span> جنيه) داخلة في المتوسط ومستبعدة من الرسم.<br>
+   <b>الوفر:</b> التفاوض = أول عرض − السعر النهائي. المنافسة = تاني أقل عرض كامل − عرض الفائز (العروض الناقصة مستبعدة، {SAV["meta"]["files_po"]} أمر من 57 لها ملفات). الأوامر بلا كشف مؤرشف = قيمتها × نسبة المنافسة المحققة. أرامكس = (الرسوم الإضافية بنسبة يناير–مارس − الفعلية) + الضريبة، من كشوف الشحنات. حورس = الفرق عن زيادة 10% في العقد السابق.<br>
    <b>الأوامر:</b> «صادرة» = حالة «تم إصدار أمر الشراء». الملغاة وقيد الإصدار خارج القيمة.<br>
    <b>المدفوعات:</b> مذكرة بلا رقم أمر = «بدون أمر شراء». قيمة واحدة كانت مسجلة كنص (<span class="n">72,443.93</span>) واتحولت لرقم.<br>
    <b>حدود:</b> تاريخ الإشعار يساوي تاريخ الأمر في <span class="n">{needs["same_day_share"]*100:.0f}%</span> من الحالات، فلا يُقاس زمن الدورة. فواتير أجورا لمارس ويوليو وأغسطس غير موجودة في الاستلامات.</div>

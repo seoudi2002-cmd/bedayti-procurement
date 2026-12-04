@@ -21,7 +21,7 @@ for i in (1, 2):
 cids = [make_msgid(domain='bedayti.local') for _ in imgs]
 F = 'font-family:Arial,Tahoma,sans-serif;'
 kp = [('إجمالي المدفوعات المُدارة', sm(rc['total'])), ('أوامر شراء صادرة', f'{po["issued"]} أمر · {sm(po["issued_value"])}'),
-      ('وفر موثق', f'{total_sav:,.0f} جنيه'), ('سجل الموردين', f'{reg["n"]} مورد · {reg["complete"]} مكتمل البيانات')]
+      ('إجمالي الوفر', f'{total_sav:,.0f} جنيه'), ('سجل الموردين', f'{reg["n"]} مورد · {reg["complete"]} مكتمل البيانات')]
 kpi_cells = ''.join(f'''<td width="25%" valign="top" style="border-top:4px solid #df5c16;background:#f9f9f9;padding:10px 12px;{F}">
 <div style="font-size:12px;color:#666;{F}">{html.escape(a)}</div><div style="font-size:18px;font-weight:bold;color:#222;{F}">{html.escape(b)}</div></td>''' for a, b in kp)
 
