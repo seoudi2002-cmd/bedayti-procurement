@@ -190,7 +190,7 @@ page('مقارنة بـ 2025 والخطوات القادمة', f'''
 <div class="g3">{stat('مدفوعات بأوامر شراء', f'<span class="n">{X["cov25"]*100:.0f}%</span> ← <span class="n">{X["cov26"]*100:.0f}%</span>', '2025 ← 2026')}
 {stat('شحن أرامكس', f'<span class="n">−{(1 - X["aramex26"]/X["aramex25"])*100:.0f}%</span>', f'{short(X["aramex25"])} ← {short(X["aramex26"])} ({X["aramex_months"]} شهور)', 'gn')}
 {stat('سعر رخصة Kaspersky', f'<span class="n">{X["kaspersky25"]:g}</span> ← <span class="n">{X["kaspersky26"]}</span>', 'جنيه · ثابت رغم التضخم', 'gr')}</div>
-<div class="sec"><h3>الخطوات القادمة 2027</h3><ol class="nx">{''.join(f'<li><b>{E(n["t"])}</b><span>{E(n["d"])}</span></li>' for n in P['next'])}</ol></div>
+<div class="sec"><h3>الخطوات القادمة 2027</h3><ol class="nx">{''.join(f'<li><b>{E(n["t"])}</b><span>{E(n["d"])}</span></li>' for n in P['next'])}</ol></div><div class="callout" style="border-right-color:#53565a;background:#f6f6f6;margin-top:8px"><b>قيمة مضافة من التفاوض:</b> طابعة زيروكس مع ورق تصوير هدية من ديجيتك، وشاشة عرض أصلية اتركبت لرئيس القطاع وأخرى. كلهم اتضافوا لأصول الشركة من غير تكلفة، ومش محسوبين ضمن إجمالي الوفر.</div>
 <div class="sec"><h3>الفرق بين تقرير 2025 وتقرير 2026</h3><table class="tb cmp"><tr><th></th><th>2025</th><th>2026</th></tr>
 <tr><td>طريقة الاحتساب</td><td>سيناريو افتراضي بنسب ثابتة على إجمالي الصرف</td><td>وفر محقق من كشوف المقارنة والعروض والعقود</td></tr>
 <tr><td>المرجع</td><td>نسبة <span class="n">12%</span> و<span class="n">8%</span> متوقعة</td><td>كشوف المقارنة وعروض الموردين والعقود والفواتير</td></tr>
