@@ -21,3 +21,4 @@ uploads/
 deploy/.env
 deploy/.env.production
 deploy/backups/
+reports/*/wb*.xlsx
