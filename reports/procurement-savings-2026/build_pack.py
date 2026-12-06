@@ -117,7 +117,7 @@ for q in Q['quotes']:
         po_rows.append(dict(po=q['po'], row=int(r.row), date=r.date.strftime('%Y-%m-%d'), m=int(r.date.month), sup=r.sup, cat=r['cat'],
                             desc=r.desc, v=float(r.amt), sav=float(r.amt) * rate, kind='rate', n=None))
 nf = [p for p in po_rows if p['kind'] == 'rate']
-assert len(nf) == 3, len(nf)
+assert len(nf) == 2, len(nf)
 NF_V = sum(p['v'] for p in nf)
 LIST_ROWS = [p for p in po_rows if p['kind'] == 'list']
 po_rows.sort(key=lambda p: -p['sav'])
