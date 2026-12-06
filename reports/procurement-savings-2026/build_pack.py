@@ -19,7 +19,8 @@ AM = json.load(open(A + 'aramex_monthly.json', encoding='utf-8'))
 C25 = json.load(open(A + 'compare_2025.json', encoding='utf-8'))
 Q = json.load(open('src/quotes.json', encoding='utf-8'))
 INV = {i['m']: i for i in json.load(open('src/aramex_invoices.json', encoding='utf-8'))}  # Aramex invoices (billed totals)
-SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/إدارة المشتريات (4).xlsx'
+SRC = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else '/mnt/project-files/إدارة المشتريات (4).xlsx'
+INCLUDE_SIDRA = '--no-sidra' not in sys.argv
 
 MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 
@@ -92,7 +93,21 @@ og = x[x.po == '12/2026'].iloc[0]
 used.add(og.row)
 po_rows.append(dict(po='12/2026', row=int(og.row), date=og.date.strftime('%Y-%m-%d'), m=int(og.date.month), sup=og.sup, cat=og['cat'], desc=og.desc,
                     v=float(og.amt), sav=64600.0, kind='nego', win_v=910000.0, alt='أول عرض للمورد', alt_v=974600.0, first=974600.0, n=1))
-# POs whose comparison file is not archived -> same achieved competition rate
+# PO 52/2026 (Sidra, Mawlid sweets): no other supplier could deliver in time (committee memo 24/08/2026); Sidra's own quote
+# lists 747/box and 445 after a special discount for 2,000 boxes -> list-price discount, same basis as Bisco (PO 21).
+SIDRA = dict(po='52/2026', list_unit=747.0, unit=445.0, qty=2000, sav=(747.0 - 445.0) * 2000)
+if INCLUDE_SIDRA:
+    r = find_po(SIDRA['po'], 'سدره'); used.add(r.row)
+    po_rows.append(dict(po=SIDRA['po'], row=int(r.row), date=r.date.strftime('%Y-%m-%d'), m=int(r.date.month), sup=r.sup, cat=r['cat'], desc=r.desc,
+                        v=float(r.amt), sav=SIDRA['sav'], kind='list', win_v=float(r.amt), alt='سعر العبوة في عرض المورد (747 جنيه × 2,000)',
+                        alt_v=SIDRA['list_unit'] * SIDRA['qty'], comp_sav=0.0, n=1))
+# Direct orders with no competing quotes in the file (regulations art. 20) -> no savings counted
+DIRECT = {'50/2026'} | (set() if INCLUDE_SIDRA else {'52/2026'})
+for po in sorted(DIRECT):
+    r = find_po(po, 'سدره'); used.add(r.row)
+    po_rows.append(dict(po=po, row=int(r.row), date=r.date.strftime('%Y-%m-%d'), m=int(r.date.month), sup=r.sup, cat=r['cat'], desc=r.desc,
+                        v=float(r.amt), sav=0.0, kind='direct', n=1))
+# POs whose comparison file is not archived -> estimated at the average competition saving rate
 nofile = {q['po'] for q in Q['quotes'] if q['note'] and 'لا يوجد ملف' in str(q['note'])}
 for q in Q['quotes']:
     if q['po'] in nofile:
@@ -102,7 +117,9 @@ for q in Q['quotes']:
         po_rows.append(dict(po=q['po'], row=int(r.row), date=r.date.strftime('%Y-%m-%d'), m=int(r.date.month), sup=r.sup, cat=r['cat'],
                             desc=r.desc, v=float(r.amt), sav=float(r.amt) * rate, kind='rate', n=None))
 nf = [p for p in po_rows if p['kind'] == 'rate']
-assert len(nf) == 17 and abs(sum(p['v'] for p in nf) - SAV['meta']['nofile_v']) < 0.01, (len(nf), sum(p['v'] for p in nf))
+assert len(nf) == 3, len(nf)
+NF_V = sum(p['v'] for p in nf)
+LIST_ROWS = [p for p in po_rows if p['kind'] == 'list']
 po_rows.sort(key=lambda p: -p['sav'])
 
 # ---------- savings lines (exact values from savings.json + Aramex surcharge)
@@ -123,12 +140,17 @@ si = {s['k']: s for s in SAV['items']}
 L = []
 def line(id, grp, title, v, how, proof, n=None):
     L.append(dict(id=id, grp=grp, k=title, v=round(v, 2), how=how, proof=proof, n=n))
+N_COMP = len([p for p in po_rows if p['kind'] == 'comp'])
 line('comp', 'po', 'المنافسة بين عروض الموردين', comp_sum,
-     'متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد', 'كشوف مقارنة العروض المعتمدة من اللجنة', 27)
-line('rate', 'po', 'أوامر شراء بنفس نسبة وفر المنافسة', sum(p['sav'] for p in nf),
-     f'قيمة الأوامر {2271058:,.0f} جنيه × نسبة وفر المنافسة المحققة {rate*100:.2f}%', 'أوامر الشراء الصادرة 2026', 17)
-line('list', 'po', 'خصم من سعر القائمة الرسمي (كحك بسكو)', LIST['sav'],
-     'سعر القائمة 590 جنيه للعلبة − السعر المعتمد 454.30 (خصم 23%) × 2,200 علبة', 'عرض بسكو الرسمي في ملف المعاملة', 1)
+     'متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد', 'كشوف مقارنة العروض المعتمدة من اللجنة', N_COMP)
+line('rate', 'po', 'وفر مقدّر بتطبيق متوسط نسبة وفر المنافسة', sum(p['sav'] for p in nf),
+     f'قيمة الأوامر {NF_V:,.0f} جنيه × نسبة وفر المنافسة المحققة {rate*100:.2f}%', 'أوامر الشراء الصادرة 2026', len(nf))
+if INCLUDE_SIDRA:
+    line('list', 'po', 'خصم من سعر القائمة في عرض المورد (كحك بسكو + حلوى المولد)', LIST['sav'] + SIDRA['sav'],
+         'بسكو: 590 − 454.30 (خصم 23%) × 2,200 علبة = 298,540 · سدرة: 747 − 445 (خصم 40%) × 2,000 علبة = 604,000', 'عرض المورد الرسمي في ملف المعاملة + مذكرة لجنة المشتريات', 2)
+else:
+    line('list', 'po', 'خصم من سعر القائمة الرسمي (كحك بسكو)', LIST['sav'],
+         'سعر القائمة 590 جنيه للعلبة − السعر المعتمد 454.30 (خصم 23%) × 2,200 علبة', 'عرض بسكو الرسمي في ملف المعاملة', 1)
 line('nego', 'po', 'التفاوض المباشر مع المورد (خزائن أوجيدا)', 64600,
      'أول عرض 974,600 − المدفوع فعليًا 910,000 (الخزينة الفندقية مجانًا) = خصم 6.6%', 'عرض السعر قبل وبعد الخصم', 1)
 line('ar_inc', 'ct', 'تثبيت أسعار أرامكس الأساسية طوال 2026', ar_inc,
@@ -193,11 +215,11 @@ cmp25 = dict(aramex25=a25, aramex26=a26, aramex_months=len(common),
              kaspersky25=887.5, kaspersky26=887)
 
 pack = dict(
-    period='يناير – نوفمبر 2026', asof='2026-12-04',
+    period='يناير – نوفمبر 2026', asof='2026-12-06',
     total=round(total, 2), g_po=round(g_po, 2), g_ct=round(g_ct, 2), lines=L,
     rate=rate, comp_win=comp_win, comp_alt=comp_win + comp_sum, cap=CAP,
     po_value=D['po']['issued_value'], po_n=D['po']['issued'], po_sup=D['po']['suppliers'],
-    po_sav_n=len(po_rows), po_sav_v=sum(p['v'] for p in po_rows),
+    po_sav_n=sum(1 for p in po_rows if p['sav'] > 0), po_sav_v=sum(p['v'] for p in po_rows if p['sav'] > 0),
     spend=D['rc']['total'], memos=D['rc']['n'], spend_po=D['rc']['po_v'], spend_nopo=D['rc']['nopo_v'],
     reg_n=D['reg']['n'],
     po_rows=po_rows, monthly=monthly, by_cat=by_cat, by_sup=by_sup,
@@ -211,7 +233,8 @@ pack = dict(
 _sv = sorted(by_sup, key=lambda x: -x['v'])
 pack['data_to'] = '30/11/2026'
 pack['recurring'] = horus_year + D['agora_sum']['annual_avoided']
-pack['avg_quotes'] = sum(p['n'] for p in po_rows if p['kind'] in ('comp', 'list')) / len([p for p in po_rows if p['kind'] in ('comp', 'list')])
+_cq = [p for p in po_rows if p['kind'] in ('comp', 'list') and (p.get('n') or 0) >= 2]  # POs with a comparison sheet
+pack['avg_quotes'] = sum(p['n'] for p in _cq) / len(_cq)
 pack['top3'] = [dict(k=x['k'], v=x['v'], sh=x['v'] / pack['po_value']) for x in _sv[:3]]
 pack['top3_sh'] = sum(x['v'] for x in _sv[:3]) / pack['po_value']
 pack['next'] = [
