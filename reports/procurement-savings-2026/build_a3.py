@@ -1,9 +1,10 @@
 """A3 landscape print dashboard of 2026 procurement savings (5 pages). Reads pack.json via theme."""
 from theme import *
+import ext
 
 L = {l['id']: l for l in P['lines']}
 T = P['total']
-NP = 5
+NP = 7
 G = '#007a55'
 
 def stack(series, W=700, H=230, colors=('#df5c16', '#53565a'), names=('أ', 'ب'), step=50e3, div=1e3, unit='ألف', labels=True):
@@ -43,6 +44,9 @@ def kpis(items):
 
 N = lambda v: f'<span class="n">{f0(v)}</span>'
 
+TOPL = max(P['lines'], key=lambda l: l['v'])
+TOPN = {'comp': 'المنافسة بين العروض', 'list': 'خصم سعر القائمة في عرض المورد'}.get(TOPL['id'], TOPL['k'])
+SU = P['sus']
 # ======================================================== page 1: summary
 line_items = [dict(k=l['k'], v=l['v'], c='#df5c16' if l['grp'] == 'po' else '#53565a') for l in sorted(P['lines'], key=lambda l: -l['v'])]
 mon = [(MONTHS[m['m'] - 1], m['po'], m['ct']) for m in P['monthly']]
@@ -55,14 +59,14 @@ page1 = f'''
   f'وفّرنا <b>{f0(T)}</b> جنيه في 2026، تعادل <b>{pc(T, P["spend"])}</b> من المدفوعات المُدارة',
   f'<b style="color:#ffc845">كل 100 جنيه عدّت على المشتريات وفّرت <span class="n">{T / P["spend"] * 100:.1f}</span> جنيه.</b> الوفر تحقق من مصدرين: المنافسة والخصومات والتفاوض على <span class="n">{P["po_sav_n"]}</span> أمر شراء ({short(gp)} جنيه، <span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة)، وإعادة ترتيب عقود الخدمات المتكررة مع أرامكس وحورس وأجورا ({short(gc)} جنيه). وعقد حورس الجديد يمد الوفر خمس سنوات بأثر {short(P["horus"]["five"])} جنيه.', 1)}
 <div class="body">
- {kpis([('إجمالي الوفر 2026', N(T) + ' <small>جنيه</small>', f'<span class="n">{pc(T, P["spend"])}</span> من {short(P["spend"])} جنيه مدفوعات مُدارة', True),
+ {kpis([('إجمالي الوفر 2026', N(T) + ' <small>جنيه</small>', f'<span class="n">{pc(T, P["spend"])}</span> من {short(P["spend"])} جنيه مدفوعات مُدارة<br>منها <span class="n">{f0(SU["est"])}</span> {E(SU["est_lbl"])} (<span class="n">{SU["est_sh"]*100:.1f}%</span>)', True),
         ('وفر أوامر الشراء', N(gp), f'<span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة', False),
         ('وفر العقود والخدمات', N(gc), 'أرامكس · حورس · أجورا', False),
-        ('نسبة وفر المنافسة', f'<span class="n">{P["rate"]*100:.2f}%</span>', '27 أمر بكشوف مقارنة معتمدة', False),
+        ('نسبة وفر المنافسة', f'<span class="n">{P["rate"]*100:.2f}%</span>', f'<span class="n">{L["comp"]["n"]}</span> أمر بكشوف مقارنة معتمدة', False),
         ('أوامر حققت وفرًا', f'<span class="n">{P["po_sav_n"]}</span> <small>من</small> <span class="n">{P["po_n"]}</span>', f'بقيمة {short(P["po_sav_v"])} جنيه', False),
         ('أثر عقد حورس الممتد', short(P['horus']['five']), 'على 5 سنوات حتى 30/09/2031', False)])}
  <div class="grid" style="grid-template-columns:1.25fr 0.75fr">
-  <div class="card"><h3>المنافسة بين العروض أكبر مصدر للوفر بـ <b>{f0(L["comp"]["v"])}</b> جنيه ({pc(L["comp"]["v"], T, 0)})</h3>
+  <div class="card"><h3>{TOPN} أكبر مصدر للوفر بـ <b>{f0(TOPL["v"])}</b> جنيه ({pc(TOPL["v"], T, 0)})</h3>
    <div class="sub">الوفر حسب البند (جنيه) · البرتقالي أوامر شراء، الرمادي عقود وخدمات</div>
    {hbars(line_items, label_w=330, fmt=lambda v: f'<span class="n">{f0(v)}</span>', sub=lambda i: f'<span class="n">{pc(i["v"], T, 1)}</span>')}
    <div class="sav-total"><span>إجمالي الوفر 2026</span><span class="n">{f0(T)}</span></div></div>
@@ -89,23 +93,25 @@ page1 = f'''
 comp_rows = [p for p in P['po_rows'] if p['kind'] == 'comp']
 rate_rows = [p for p in P['po_rows'] if p['kind'] == 'rate']
 og = [p for p in P['po_rows'] if p['kind'] == 'nego'][0]
-bis = [p for p in P['po_rows'] if p['kind'] == 'list'][0]
+bis = next(p for p in P['po_rows'] if p['po'] == '21/2026')
+sid = next((p for p in P['po_rows'] if p['po'] == '52/2026' and p['kind'] == 'list'), None)
+LISTN = 'كحك بسكو وحلوى المولد (سدرة)' if sid else 'كحك بسكو'
 kas = next(p for p in P['po_rows'] if p['po'] == '4/2026')
 SN = lambda k: 'هدايا المواسم' if k.startswith('أخرى') else k
 cat_items = [dict(k=c['k'], v=c['sav'], n=c['n']) for c in P['by_cat']]
 sup_items = [dict(k=s['k'][:34], v=s['sav'], n=s['n']) for s in P['by_sup'][:10]]
-top12 = comp_rows[:8]
+top12 = comp_rows[:5]
 t12 = ''.join(f'<tr><td class="num">{p["po"]}</td><td>{E(p["sup"][:30])}</td><td class="num">{f0(p["win_v"])}</td><td>{E(str(p["alt"])[:26])}</td><td class="num">{f0(p["alt_v"])}</td><td class="num"><b>{f0(p["sav"])}</b></td><td class="num">{pc(p["sav"], p["alt_v"], 1)}</td><td class="num">{p["n"]}</td></tr>' for p in top12)
 page2 = f'''
 <section class="page">
 {masthead('وفر أوامر الشراء',
   f'أوامر الشراء وفّرت <b>{f0(gp)}</b> جنيه في 2026',
-  f'كل أمر من الـ27 له كشف مقارنة معتمد من لجنة المشتريات، والوفر هو الفرق بين متوسط العروض المنافسة والعرض المعتمد (نسبة <span class="n">{P["rate"]*100:.2f}%</span>). نفس النسبة طُبقت على <span class="n">17</span> أمر بقيمة {short(sum(p["v"] for p in rate_rows))} جنيه ({short(L["rate"]["v"])} جنيه). وأضاف خصم سعر القائمة لكحك بسكو <span class="n">{f0(bis["sav"])}</span> جنيه، والتفاوض مع أوجيدا <span class="n">{f0(og["sav"])}</span> جنيه.', 2)}
+  f'كل أمر من الـ<span class="n">{L["comp"]["n"]}</span> له كشف مقارنة معتمد من لجنة المشتريات، والوفر هو الفرق بين متوسط العروض المنافسة والعرض المعتمد (نسبة <span class="n">{P["rate"]*100:.2f}%</span>). بعد المطابقة الكاملة مع فولدر المعاملات تبقّى <span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف وفرها مقدّر بنفس النسبة (<span class="n">{f0(L["rate"]["v"])}</span> جنيه). وأضاف خصم سعر القائمة في عرض المورد لـ{LISTN} <span class="n">{f0(L["list"]["v"])}</span> جنيه، والتفاوض مع أوجيدا <span class="n">{f0(og["sav"])}</span> جنيه.', 2)}
 <div class="body">
  {kpis([('وفر أوامر الشراء', N(gp), f'<span class="n">{pc(gp, P["po_value"])}</span> من {short(P["po_value"])} جنيه أوامر صادرة', True),
-        ('المنافسة بين العروض', N(L['comp']['v']), f'<span class="n">27</span> أمر · نسبة <span class="n">{P["rate"]*100:.2f}%</span>', False),
-        ('بنفس نسبة المنافسة', N(L['rate']['v']), f'<span class="n">17</span> أمر بقيمة {short(sum(p["v"] for p in rate_rows))}', False),
-        ('خصم سعر القائمة', N(bis['sav']), 'كحك بسكو · خصم <span class="n">23%</span>', False),
+        ('المنافسة بين العروض', N(L['comp']['v']), f'<span class="n">{L["comp"]["n"]}</span> أمر · نسبة <span class="n">{P["rate"]*100:.2f}%</span>', False),
+        ('وفر مقدّر (متوسط نسبة المنافسة)', N(L['rate']['v']), f'<span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف بقيمة {short(sum(p["v"] for p in rate_rows))}', False),
+        ('خصم سعر القائمة', N(L['list']['v']), LISTN, False),
         ('التفاوض المباشر', N(og['sav']), f'خزائن أوجيدا · خصم {pc(og["sav"], og["first"])}', False),
         ('أكبر وفر منافسة', N(kas['sav']), f'أمر {kas["po"]} · رخص Kaspersky', False)])}
  <div class="grid" style="grid-template-columns:0.9fr 1fr 0.8fr">
@@ -119,13 +125,13 @@ page2 = f'''
    <div class="sub">أمر {og["po"]} · {E(og["desc"][:60])}</div>
    <table><tr><td>أول عرض من المورد</td><td class="num">{f0(og["first"])}</td></tr><tr><td>المدفوع فعليًا (الخزينة الفندقية مجانًا)</td><td class="num">{f0(og["win_v"])}</td></tr>
    <tr><td><b>الوفر</b></td><td class="num"><b style="color:{G}">{f0(og["sav"])}</b></td></tr></table>
+   {(f'<h3 style="margin-top:14px">حلوى المولد (سدرة): خصم <b>{pc(sid["sav"], sid["alt_v"], 0)}</b> من سعر العرض</h3><table><tr><td>سعر العبوة في عرض المورد ({sid["alt_v"]/2000:,.0f} × 2,000)</td><td class="num">{f0(sid["alt_v"])}</td></tr><tr><td>السعر المعتمد ({sid["win_v"]/2000:,.0f} للعلبة)</td><td class="num">{f0(sid["win_v"])}</td></tr><tr><td><b>الوفر</b></td><td class="num"><b style="color:{G}">{f0(sid["sav"])}</b></td></tr></table>') if sid else ''}
    <h3 style="margin-top:14px">كحك بسكو: خصم <b>23%</b> من سعر القائمة</h3>
    <table><tr><td>سعر القائمة (590 × 2,200 علبة)</td><td class="num">{f0(bis["alt_v"])}</td></tr><tr><td>السعر المعتمد (454.30 للعلبة)</td><td class="num">{f0(bis["win_v"])}</td></tr>
    <tr><td><b>الوفر</b></td><td class="num"><b style="color:{G}">{f0(bis["sav"])}</b></td></tr></table>
-   <h3 style="margin-top:16px">17 أمر بنفس نسبة المنافسة = <b>{f0(L["rate"]["v"])}</b></h3>
-   <div class="note">قيمتها {short(sum(p["v"] for p in rate_rows))} جنيه × <span class="n">{P["rate"]*100:.2f}%</span> نسبة وفر المنافسة المحققة في 2026. أكبرها حلوى المولد (سدرة) <span class="n">{f0(rate_rows[0]["v"])}</span> جنيه.</div></div>
+</div>
  </div>
- <div class="card"><h3>أعلى 8 أوامر في وفر المنافسة = <b>{f0(sum(p["sav"] for p in top12))}</b> جنيه</h3>
+ <div class="card"><h3>أعلى 5 أوامر في وفر المنافسة = <b>{f0(sum(p["sav"] for p in top12))}</b> جنيه</h3>
   <div class="sub">العرض المعتمد مقابل متوسط العروض المنافسة في كشف المقارنة (جنيه)</div>
   <table class="tight"><tr><th>الأمر</th><th>المورد الفائز</th><th>العرض المعتمد</th><th>العروض المنافسة</th><th>متوسطها</th><th>الوفر</th><th>النسبة</th><th>العروض</th></tr>{t12}</table></div>
 </div>
@@ -134,7 +140,7 @@ page2 = f'''
 
 # ======================================================== page 3: full register
 rows = P['po_rows']
-KIND = {'comp': 'منافسة', 'rate': 'بنفس النسبة', 'list': 'خصم القائمة', 'nego': 'تفاوض'}
+KIND = {'comp': 'منافسة', 'rate': 'مقدّر', 'list': 'خصم القائمة', 'nego': 'تفاوض', 'direct': 'أمر مباشر'}
 def reg_tbl(rs, start):
     return '<table class="tight reg"><tr><th>#</th><th>الأمر</th><th>المورد</th><th>البند</th><th>قيمة الأمر</th><th>الطريقة</th><th>الوفر</th></tr>' + ''.join(
         f'<tr><td class="num">{start+i}</td><td class="num">{p["po"]}</td><td>{E(p["sup"][:28])}</td><td>{E(p["cat"])}</td><td class="num">{f0(p["v"])}</td><td>{KIND[p["kind"]]}</td><td class="num"><b>{f0(p["sav"])}</b></td></tr>' for i, p in enumerate(rs)) + '</table>'
@@ -152,7 +158,7 @@ page3 = f'''
  </div>
  <div class="note" style="margin-top:8px;border-right:4px solid #007a55;padding:6px 12px;background:#f3fcf8"><b>حسب لائحة المشتريات والأعمال (نوفمبر 2024):</b> <span class="n">{P["reg"]["q3_n"]}</span> أمر بثلاث عروض أو أكتر وفّرت <b class="n">{f0(P["reg"]["q3_sav"])}</b> جنيه (<span class="n">{P["reg"]["q3_sav"]/T*100:.0f}%</span> من الوفر) · <span class="n">{P["reg"]["big_n"]}</span> أمر فوق 100 ألف (<span class="n">{P["reg"]["big_sh"]*100:.0f}%</span> من القيمة) خاضعة لاعتماد الرئيس التنفيذي (مادة 9).</div>
 </div>
-{foot('منافسة = متوسط العروض المنافسة − العرض المعتمد · خصم القائمة = سعر القائمة − المعتمد · بنفس النسبة = قيمة الأمر × ' + f'<span class="n">{P["rate"]*100:.2f}%</span>' + ' · تفاوض = أول عرض − السعر النهائي')}
+{foot('منافسة = متوسط العروض المنافسة − العرض المعتمد · خصم القائمة = سعر القائمة في عرض المورد − المعتمد · مقدّر = قيمة الأمر × ' + f'<span class="n">{P["rate"]*100:.2f}%</span>' + ' · تفاوض = أول عرض − السعر النهائي')}
 </section>'''
 
 # ======================================================== page 4: contracts
@@ -225,12 +231,7 @@ page5 = f'''
   f'شحن أرامكس أقل <b><span class="n">{(1-X["aramex26"]/X["aramex25"])*100:.0f}%</span></b> من 2025، والمدفوعات بأوامر شراء <b><span class="n">{X["cov26"]*100:.0f}%</span></b>',
   f'المقارنة بنفس الشهور في السنتين للعقود المتكررة. الأرقام من بيان أوامر الشراء ومذكرات الشيكات لسنة 2025 وشيت إدارة المشتريات 2026.', 5)}
 <div class="body">
- {kpis([('شحن أرامكس (نفس 10 شهور)', f'<span class="n">−{(1-X["aramex26"]/X["aramex25"])*100:.0f}%</span>', f'{short(X["aramex25"])} ← {short(X["aramex26"])} جنيه', True),
-        ('فرق أرامكس عن 2025', N(X['aramex25'] - X['aramex26']), 'جنيه أقل في نفس الشهور', False),
-        ('فاتورة المشروبات الشهرية', f'<span class="n">−{(1-X["agora26"]/X["agora25"])*100:.0f}%</span>', f'<span class="n">{f0(X["agora25"])}</span> ← <span class="n">{f0(X["agora26"])}</span> جنيه', False),
-        ('المدفوعات بأوامر شراء', f'<span class="n">{X["cov25"]*100:.0f}%</span> ← <span class="n">{X["cov26"]*100:.0f}%</span>', f'<span class="n">+{(X["cov26"]-X["cov25"])*100:.0f}</span> نقطة', False),
-        ('رخصة Kaspersky للجهاز', f'<span class="n">{X["kaspersky25"]}</span> ← <span class="n">{X["kaspersky26"]}</span>', 'نفس السعر مع زيادة الرخص من 600 إلى 1000', False),
-        ('إجمالي الوفر 2026', N(T), 'جنيه', False)])}
+ {ext.kpi_strip()}
  <div class="grid" style="grid-template-columns:1fr 1fr">
   <div class="card"><h3>أرامكس أقل بـ <b>{short(X["aramex25"]-X["aramex26"])}</b> جنيه عن نفس شهور 2025</h3>
    <div class="sub">فواتير أرامكس الشهرية (ألف جنيه) · 2025 رمادي، 2026 برتقالي · الشهور المشتركة</div>
@@ -267,7 +268,30 @@ ul.ul{margin:8px 0 0;padding-right:18px;font-size:13px;line-height:21px;color:va
 .n,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}td.num{display:table-cell}table:has(th) td.num{text-align:right}
 .reg td{padding:5px 6px;font-size:13.5px;line-height:19px}.reg th{font-size:13px}
 '''
+page6 = f'''
+<section class="page">
+{masthead('استدامة الوفر وأولويات 2027',
+  f'تحليل SWOT · <b><span class="n">{SU["doc_sh"]*100:.1f}%</span></b> من الوفر بمستند مباشر',
+  ext.SUS_INTRO, 6)}
+<div class="body">
+ <div class="grid" style="grid-template-columns:1.15fr 0.85fr;align-items:start">{ext.swot_grid(full=False)}<div style="display:flex;flex-direction:column;gap:10px">{ext.basis_table()}<div class="xmn" style="grid-template-columns:1fr">{''.join(f'<div class="xmi"><b>{E(m["h"])}</b><p>{E(m["t"])}</p></div>' for m in P['method_notes'])}</div></div></div>
+ <div class="xfoot">{ext.SWOT_FOOT}</div>
+</div>
+{foot('الفئات غير متداخلة ومجموعها = الإجمالي')}
+</section>'''
+page7 = f'''
+<section class="page">
+{masthead('أولويات المشتريات 2027',
+  'أولويتان تدمجان الخطوات الأربع: <b>وفر بمستندات مباشرة</b> و<b>حماية وفر العقود</b>',
+  ext.PRIO_INTRO, 7)}
+<div class="body">
+ {ext.tows_row()}
+ <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">{ext.prio_blocks()}</div>
+ {ext.prio_foot()}
+</div>
+{foot('المسؤول والتوقيت والمستهدف موسومة «مقترح» لحين الاعتماد')}
+</section>'''
 doc = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>تقرير وفر المشتريات 2026</title><style>{css}{EXTRA}</style></head><body>{page1}{page2}{page3}{page4}{page5}</body></html>'''
+<title>تقرير وفر المشتريات 2026</title><style>{css}{EXTRA}{ext.CSS}.xsi p{{font-size:10.5px;line-height:15px}}.xmi p{{font-size:11px;line-height:16px}}.xbasis .tb td{{padding:3px 6px}}</style></head><body>{page1}{page2}{page3}{page4}{page5}{page6}{page7}</body></html>'''
 open('a3.html', 'w', encoding='utf-8').write(doc)
 print('ok', len(doc))

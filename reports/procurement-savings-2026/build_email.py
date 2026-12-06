@@ -49,6 +49,23 @@ top_rows = ''.join(
     f'{td(f0(p["sav"]), "font-size:12px;font-weight:bold;color:" + GN + ";padding:6px 8px;border-bottom:1px solid #eeeeee", align="left")}</tr>' for p in top)
 
 X = P['cmp25']; HO, AG = P['horus'], P['agora']
+SU, SW = P['sus'], P['swot']
+TH = "font-size:12px;font-weight:bold;color:#444;padding:6px 8px;border-bottom:2px solid " + OR
+TC = "font-size:12px;color:#222;padding:6px 8px;border-bottom:1px solid #eeeeee;vertical-align:top"
+def tbl(head, rows, aligns):
+    h = ''.join(td(x, TH, bgcolor="#f7f7f7", align=a) for x, a in zip(head, aligns))
+    r = ''.join('<tr>' + ''.join(td(c, TC, align=a) for c, a in zip(row, aligns)) + '</tr>' for row in rows)
+    return f'<tr><td style="padding:4px 24px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>{h}</tr>{r}</table></td></tr>'
+def kcell(k):
+    if k['_c']:
+        lab, val, chg, good = k['_c']; c = GN if good else '#b5470e'
+        return f'{lab}: {val} · <b style="color:{c}">{"زيادة" if "+" in chg else "انخفاض"} {chg.replace("+", "").replace("−", "")}</b>'
+    return E(k.get('sub') or '')
+kpi_rows = [[f'<b>{E(k["k"])}</b><div style="font-size:11px;color:#6b6b6b">{E(k["note"])}</div>', f'<b>{k["_v"]}</b> {E(k["_u"])}', kcell(k), k['_t'] or '—'] for k in P['kpi']]
+QN = {'S': ('نقاط القوة', GN), 'W': ('نقاط الضعف', '#b5470e'), 'O': ('الفرص', GN), 'T': ('التهديدات', '#b5470e')}
+swot_rows = [[f'<b style="color:{QN[q][1]}">{QN[q][0]}</b>', f'<b>{E(x["h"])}</b> ({E(x["fig"])} {E(x["figs"])})<div style="font-size:11px;color:#555">{E(x["why"])}</div>'] for q in 'SWOT' for x in SW[q]]
+tows_rows = [[f'<b>{t["code"]}</b> {E(t["name"])}', E(t['act']), f'أولوية {t["prio"]}'] for t in P['tows']]
+prio_html = ''.join(f'<b>{p["id"]}. {E(p["t"])}</b><br>' + '<br>'.join('• ' + E(a) for a in p['acts']) + f'<br><span style="color:#6b6b6b">المسؤول: {E(p["owner"])} · التوقيت: {E(p["timing"])} (مقترح)</span><br>' + '<br>'.join(f'– {E(k["k"])}: الحالي {E(k["now"])} ← المستهدف {E(k["tgt"])} (مقترح)' for k in p['kpis']) + '<br><br>' for p in P['prio'])
 ar_tot = L['ar_inc']['v'] + L['ar_sur']['v']
 
 def card(title, big, rows):
@@ -77,10 +94,10 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 السادة الأفاضل،<br>تحية طيبة وبعد،<br>
 يسعدنا عرض نتائج وفر إدارة المشتريات عن الفترة {P["period"]}. تحقق الوفر من مصدرين: المنافسة والخصومات والتفاوض على <b>{P["po_sav_n"]}</b> أمر شراء، وإعادة ترتيب عقود الخدمات المتكررة مع أرامكس وحورس وأجورا.</td></tr>
 <tr><td style="padding:10px 18px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>
- {kpi("إجمالي الوفر", f0(T), "جنيه", GN, "#effaf5")}
+ {kpi("إجمالي الوفر", f0(T), f"جنيه · منها {f0(SU['est'])} وفر مقدّر ({SU['est_sh']*100:.1f}%)", GN, "#effaf5")}
  {kpi("وفر أوامر الشراء", f0(gp), f"{100*gp/P['po_value']:.1f}% من قيمة الأوامر")}
  {kpi("وفر العقود والخدمات", f0(gc), "أرامكس · حورس · أجورا")}
- {kpi("نسبة وفر المنافسة", f"{P['rate']*100:.2f}%", "27 أمر بكشوف مقارنة")}
+ {kpi("نسبة وفر المنافسة", f"{P['rate']*100:.2f}%", f"{L['comp']['n']} أمر بكشوف مقارنة")}
 </tr></table></td></tr>
 {section("الوفر حسب البند")}
 <tr><td style="padding:4px 24px 0"><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">
@@ -112,12 +129,20 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:23px;color:#333" align="right">
 • <b>{P["reg"]["q3_n"]}</b> أمر شراء بثلاث عروض أو أكتر حسب لائحة المشتريات والأعمال (نوفمبر 2024) وفّروا <b>{f0(P["reg"]["q3_sav"])}</b> جنيه، <b style="color:{GN}">{P["reg"]["q3_sav"]/P["total"]*100:.0f}%</b> من الوفر.<br>
 • <b>{P["reg"]["big_n"]}</b> أمر فوق 100 ألف جنيه (<b>{P["reg"]["big_sh"]*100:.0f}%</b> من قيمة الأوامر) خاضعة لاعتماد الرئيس التنفيذي حسب المادة 9.</td></tr>
-{section("الخطوات القادمة 2027")}
-<tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:23px;color:#333" align="right">
-• وفر سنوي متكرر من عقدي حورس وأجورا: <b>{f0(P["recurring"])}</b> جنيه كل سنة من 2027.<br>
-{"<br>".join(f"{i+1}. <b>{n['t']}</b>: {n['d']}" for i, n in enumerate(P["next"]))}</td></tr>
+{section("مؤشرات أداء المشتريات 2026")}
+{tbl(["المؤشر", "2026", "المقارنة", "مستهدف 2027"], kpi_rows, ["right", "left", "right", "left"])}
+<tr><td style="{FF}padding:4px 24px 0;font-size:11px;color:#6b6b6b" align="right">المستهدف مكتوب بس للمؤشرات اللي خطوات 2027 حددت لها رقم.</td></tr>
+{section("أساس قياس الوفر")}
+{tbl(["أساس القياس", "الوفر", "النسبة", "الإثبات"], [[f"<b>{E(b['k'])}</b>", f0(b['v']), f"{b['v']/T*100:.1f}%", E(b['ev'])] for b in P['basis']], ["right", "left", "left", "right"])}
+<tr><td style="{FF}padding:4px 24px 0;font-size:12px;color:#333" align="right">مدعوم بمستند مباشر <b style="color:{GN}">{f0(SU["doc"])}</b> ({SU["doc_sh"]*100:.1f}%) · {E(SU["est_lbl"])} <b>{f0(SU["est"])}</b> ({SU["est_sh"]*100:.1f}%) على {SU["est_n"]} أوامر ليس لها ملف في فولدر المعاملات.</td></tr>
+{section("تحليل SWOT للمشتريات 2026")}
+{tbl(["", "البند ولماذا يهم"], swot_rows, ["right", "right"])}
+{section("مصفوفة TOWS: من التحليل إلى الإجراء")}
+{tbl(["التقاطع", "الإجراء", "الأولوية"], tows_rows, ["right", "right", "right"])}
+{section("أولويات المشتريات 2027")}
+<tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:22px;color:#333" align="right">{prio_html}الأثر السنوي المتوقع للعقود من 2027: <b>{f0(SU["recur_year"])}</b> جنيه (حورس + أجورا)، منفصل عن إجمالي 2026.</td></tr>
 <tr><td style="{FF}padding:18px 24px 6px;font-size:11px;line-height:18px;color:#6b6b6b" align="right">
-طريقة الاحتساب: المنافسة = متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد (بدون العروض الناقصة أو الأعلى من المعتمد بأكتر من مرة ونص) · خصم القائمة = سعر القائمة الرسمي في عرض بسكو − السعر المعتمد · الأوامر الأخرى = قيمتها × نسبة وفر المنافسة المحققة {P["rate"]*100:.2f}% · التفاوض = أول عرض − السعر النهائي · أرامكس من تقارير الشحن الشهرية · حورس وأجورا من العقود والفواتير.<br>
+طريقة الاحتساب: المنافسة = متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد (بدون العروض الناقصة أو الأعلى من المعتمد بأكتر من مرة ونص) · خصم القائمة = سعر القائمة في عرض المورد − السعر المعتمد (بسكو وسدرة) · الأوامر بلا ملف = قيمتها × نسبة وفر المنافسة المحققة {P["rate"]*100:.2f}% · الأوامر المباشرة (مادة 20) بدون وفر · التفاوض = أول عرض − السعر النهائي · أرامكس من تقارير الشحن الشهرية · حورس وأجورا من العقود والفواتير.<br>
 مرفق ملف Excel بالتفاصيل الكاملة ونسخة الطباعة A3.</td></tr>
 <tr><td style="{FF}padding:12px 24px 22px;font-size:14px;line-height:24px;color:#333" align="right">وتفضلوا بقبول وافر الاحترام،<br><b>إدارة المشتريات</b><br>بدايتي للتمويل متناهي الصغر</td></tr>
 </table></body></html>'''

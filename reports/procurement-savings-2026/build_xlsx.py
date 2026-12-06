@@ -1,6 +1,6 @@
 """Excel savings workbook (Bedayti identity). Every total is a live formula over the detail rows,
 so the file reconciles itself. Reads pack.json only."""
-import json
+import json, math
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.chart import BarChart, Reference, PieChart
@@ -53,16 +53,17 @@ def body(c, fmt=None, bold=False, al=R):
     c.font = F(10, bold); c.alignment = al; c.border = BOX
     if fmt: c.number_format = fmt
 
+lines_ = {l['id']: l for l in P['lines']}
 # ======================= detail: PO savings
 po = sheet('وفر أوامر الشراء', [11, 12, 30, 16, 46, 15, 20, 15, 22, 15, 15, 10])
 band(po, 'وفر أوامر الشراء 2026', f'{P["po_sav_n"]} أمر شراء · يناير – نوفمبر 2026 · مرتبة من الأعلى وفرًا', 12)
 po['A4'] = 'نسبة وفر المنافسة المحققة'; po['A4'].font = F(10, True); po['A4'].alignment = R
 po.merge_cells('A4:C4')
 po['D4'] = P['rate']; po['D4'].number_format = '0.00%'; po['D4'].font = F(11, True, OR)
-po['E4'] = 'وفر المنافسة على 27 أمر (متوسط العروض المنافسة − المعتمد) ÷ قيمة العروض المعتمدة فيها'; po['E4'].font = F(9, False, '6B6B6B'); po['E4'].alignment = R
+po['E4'] = f'وفر المنافسة على {lines_["comp"]["n"]} أمر (متوسط العروض المنافسة − المعتمد) ÷ قيمة العروض المعتمدة فيها'; po['E4'].font = F(9, False, '6B6B6B'); po['E4'].alignment = R
 cols = ['رقم الأمر', 'التاريخ', 'المورد', 'البند', 'تفاصيل الطلب', 'قيمة الأمر', 'طريقة الوفر', 'العرض المعتمد', 'أساس المقارنة', 'قيمة الأساس', 'الوفر', 'نسبة الوفر']
 header(po, 6, cols)
-KIND = {'comp': 'المنافسة بين العروض', 'rate': 'بنفس نسبة المنافسة', 'list': 'خصم من سعر القائمة', 'nego': 'تفاوض مباشر'}
+KIND = {'comp': 'المنافسة بين العروض', 'rate': 'وفر مقدّر (متوسط نسبة المنافسة)', 'list': 'خصم من سعر القائمة', 'nego': 'تفاوض مباشر', 'direct': 'أمر مباشر (مادة 20) بدون وفر'}
 r0 = 7
 for i, p in enumerate(P['po_rows']):
     r = r0 + i
@@ -70,7 +71,7 @@ for i, p in enumerate(P['po_rows']):
     vals = [p['po'], _dt.datetime.strptime(p['date'], '%Y-%m-%d'), p['sup'], p['cat'], p['desc'], p['v'], KIND[p['kind']], p.get('win_v'), (('متوسط: ' if p.get('alt_k', 1) > 1 else '') + p['alt']) if p.get('alt') else None, p.get('alt_v')]
     for k, v in enumerate(vals, 1):
         c = po.cell(r, k, v); body(c, NUM if k in (6, 8, 10) else ('yyyy/mm/dd' if k == 2 else None), al=C if k in (1, 2) else R)
-    f = f'=F{r}*$D$4' if p['kind'] == 'rate' else f'=J{r}-H{r}'
+    f = f'=F{r}*$D$4' if p['kind'] == 'rate' else (0 if p['kind'] == 'direct' else f'=J{r}-H{r}')
     body(po.cell(r, 11, f), NUM, True)
     body(po.cell(r, 12, f'=IF(H{r}="",K{r}/(F{r}+K{r}),K{r}/J{r})'), PCT, al=C)
     if i % 2: [setattr(po.cell(r, k), 'fill', fill('FAFAFA')) for k in range(1, 13)]
@@ -171,7 +172,7 @@ sumif = lambda kind: f'=SUMIF({POS}!G{r0}:G{rl},"{kind}",{POS}!K{r0}:K{rl})'
 sm.row_dimensions[9].height = 4
 grow(10, 'وفر أوامر الشراء', '=SUM(C11:C14)')
 lrow(11, 1, 'comp', sumif('المنافسة بين العروض'))
-lrow(12, 2, 'rate', sumif('بنفس نسبة المنافسة'))
+lrow(12, 2, 'rate', sumif('وفر مقدّر (متوسط نسبة المنافسة)'))
 lrow(13, 3, 'list', sumif('خصم من سعر القائمة'))
 lrow(14, 4, 'nego', sumif('تفاوض مباشر'))
 grow(15, 'وفر العقود والخدمات', '=SUM(C16:C19)')
@@ -323,7 +324,7 @@ me.cell(r, 2, 'شيت إدارة المشتريات 2026 (أوامر الشرا�
 nx = sheet('الخطوات القادمة', [6, 34, 90], tab=OR)
 band(nx, 'الخطوات القادمة 2027 ومؤشرات الإدارة', 'البيانات حتى ' + P['data_to'], 3)
 ind = [('وفر سنوي متكرر من عقدي حورس وأجورا (جنيه)', round(P['recurring'], 2), NUM),
-       ('متوسط عدد العروض لكل أمر في كشوف المقارنة', round(P['avg_quotes'], 1), '0.0'),
+       ('متوسط عدد العروض لكل أمر في كشوف المقارنة', math.floor(P['avg_quotes'] * 10 + 0.5) / 10, '0.0'),
        ('نصيب أكبر 3 موردين من قيمة الأوامر', P['top3_sh'], PCT)] + [(f'   {t["k"]}', t['sh'], PCT) for t in P['top3']]
 nx.cell(5, 2, 'مؤشرات').font = F(12, True, OR)
 for i, (k, v, fm) in enumerate(ind):
@@ -348,6 +349,9 @@ for i, a in enumerate([(x['a'] + ' · ' + x['t'], x['d']) for x in RG['arts']]):
     r = rg0 + 8 + i
     body(nx.cell(r, 1, i + 1), al=C); body(nx.cell(r, 2, a[0]), bold=True); body(nx.cell(r, 3, a[1]))
 
+exec(open('xlsx_ext.py', encoding='utf-8').read())
+wb.move_sheet('تحليل SWOT وأولويات 2027', offset=-wb.index(wb['تحليل SWOT وأولويات 2027']))
+wb.move_sheet('مؤشرات الأداء', offset=-wb.index(wb['مؤشرات الأداء']))
 wb.move_sheet('ملخص الوفر', offset=-wb.index(wb['ملخص الوفر']))
 for ws in wb:
     ws.page_setup.orientation = 'landscape'; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
