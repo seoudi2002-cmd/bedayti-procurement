@@ -134,7 +134,7 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <tr><td style="{FF}padding:4px 24px 0;font-size:11px;color:#6b6b6b" align="right">المستهدف مكتوب بس للمؤشرات اللي خطوات 2027 حددت لها رقم.</td></tr>
 {section("أساس قياس الوفر")}
 {tbl(["أساس القياس", "الوفر", "النسبة", "الإثبات"], [[f"<b>{E(b['k'])}</b>", f0(b['v']), f"{b['v']/T*100:.1f}%", E(b['ev'])] for b in P['basis']], ["right", "left", "left", "right"])}
-<tr><td style="{FF}padding:4px 24px 0;font-size:12px;color:#333" align="right">مدعوم بمستند مباشر <b style="color:{GN}">{f0(SU["doc"])}</b> ({SU["doc_sh"]*100:.1f}%) · {E(SU["est_lbl"])} <b>{f0(SU["est"])}</b> ({SU["est_sh"]*100:.1f}%) على {SU["est_n"]} أوامر ليس لها ملف في فولدر المعاملات.</td></tr>
+<tr><td style="{FF}padding:4px 24px 0;font-size:12px;color:#333" align="right">مدعوم بمستند مباشر <b style="color:{GN}">{f0(SU["doc"])}</b> ({SU["doc_sh"]*100:.1f}%) · {E(SU["est_lbl"])} <b>{f0(SU["est"])}</b> ({SU["est_sh"]*100:.1f}%) {"على أمر واحد ليس له ملف" if SU["est_n"] == 1 else f'على {SU["est_n"]} أوامر ليس لها ملف'} في فولدر المعاملات.</td></tr>
 {section("تحليل SWOT للمشتريات 2026")}
 {tbl(["", "البند ولماذا يهم"], swot_rows, ["right", "right"])}
 {section("مصفوفة TOWS: من التحليل إلى الإجراء")}

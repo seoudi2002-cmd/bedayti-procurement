@@ -106,11 +106,11 @@ page2 = f'''
 <section class="page">
 {masthead('وفر أوامر الشراء',
   f'أوامر الشراء وفّرت <b>{f0(gp)}</b> جنيه في 2026',
-  f'كل أمر من الـ<span class="n">{L["comp"]["n"]}</span> له كشف مقارنة معتمد من لجنة المشتريات، والوفر هو الفرق بين متوسط العروض المنافسة والعرض المعتمد (نسبة <span class="n">{P["rate"]*100:.2f}%</span>). بعد المطابقة الكاملة مع فولدر المعاملات تبقّى <span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف وفرها مقدّر بنفس النسبة (<span class="n">{f0(L["rate"]["v"])}</span> جنيه). وأضاف خصم سعر القائمة في عرض المورد لـ{LISTN} <span class="n">{f0(L["list"]["v"])}</span> جنيه، والتفاوض مع أوجيدا <span class="n">{f0(og["sav"])}</span> جنيه.', 2)}
+  f'كل أمر من الـ<span class="n">{L["comp"]["n"]}</span> له كشف مقارنة معتمد من لجنة المشتريات، والوفر هو الفرق بين متوسط العروض المنافسة والعرض المعتمد (نسبة <span class="n">{P["rate"]*100:.2f}%</span>). بعد المطابقة الكاملة مع فولدر المعاملات تبقّى {"أمر واحد بلا ملف وفره مقدّر" if L["rate"]["n"] == 1 else f'<span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف وفرها مقدّر'} بنفس النسبة (<span class="n">{f0(L["rate"]["v"])}</span> جنيه). وأضاف خصم سعر القائمة في عرض المورد لـ{LISTN} <span class="n">{f0(L["list"]["v"])}</span> جنيه، والتفاوض مع أوجيدا <span class="n">{f0(og["sav"])}</span> جنيه.', 2)}
 <div class="body">
  {kpis([('وفر أوامر الشراء', N(gp), f'<span class="n">{pc(gp, P["po_value"])}</span> من {short(P["po_value"])} جنيه أوامر صادرة', True),
         ('المنافسة بين العروض', N(L['comp']['v']), f'<span class="n">{L["comp"]["n"]}</span> أمر · نسبة <span class="n">{P["rate"]*100:.2f}%</span>', False),
-        ('وفر مقدّر (متوسط نسبة المنافسة)', N(L['rate']['v']), f'<span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف بقيمة {short(sum(p["v"] for p in rate_rows))}', False),
+        ('وفر مقدّر (متوسط نسبة المنافسة)', N(L['rate']['v']), ('أمر واحد بلا ملف' if L["rate"]["n"] == 1 else f'<span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف') + f' بقيمة {short(sum(p["v"] for p in rate_rows))}', False),
         ('خصم سعر القائمة', N(L['list']['v']), LISTN, False),
         ('التفاوض المباشر', N(og['sav']), f'خزائن أوجيدا · خصم {pc(og["sav"], og["first"])}', False),
         ('أكبر وفر منافسة', N(kas['sav']), f'أمر {kas["po"]} · رخص Kaspersky', False)])}
