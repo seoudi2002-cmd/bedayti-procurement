@@ -353,6 +353,7 @@ exec(open('xlsx_ext.py', encoding='utf-8').read())
 wb.move_sheet('تحليل SWOT وأولويات 2027', offset=-wb.index(wb['تحليل SWOT وأولويات 2027']))
 wb.move_sheet('مؤشرات الأداء', offset=-wb.index(wb['مؤشرات الأداء']))
 wb.move_sheet('ملخص الوفر', offset=-wb.index(wb['ملخص الوفر']))
+wb.move_sheet('سجل عقود الموردين', offset=3 - wb.index(wb['سجل عقود الموردين']))
 for ws in wb:
     ws.page_setup.orientation = 'landscape'; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True; ws.print_options.horizontalCentered = True

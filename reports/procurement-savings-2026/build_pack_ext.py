@@ -98,7 +98,27 @@ prio = OLD['prio']
 k = prio[0]['kpis']
 k[0]['now'] = pc(q3 / P['po_n']); k[1]['now'] = f'{est/T*100:.1f}%'; k[2]['now'] = pc(cmp25['cov26'])
 prio[1]['kpis'][1]['now'] = f'{P["ar_per_after"]:.0f} جنيه'; prio[1]['kpis'][2]['now'] = pc(P['top3_sh'])
+# VP request (06/12/2026): supplier compliance KPI under priority B (target set after a baseline, marked «مقترح»)
+if not any('في الموعد' in x['k'] for x in prio[1]['kpis']):
+    prio[1]['acts'].append('تسجيل تاريخ الاستلام الفعلي لكل أمر شراء مقابل مدة التوريد المحددة فيه، وتطبيق غرامة التأخير عند استحقاقها (مادة 16).')
+    prio[1]['kpis'].append(dict(k='أوامر الشراء المسلّمة في الموعد المحدد بالأمر', now='يبدأ القياس 2027', tgt='يُحدد بعد قياس خط الأساس',
+                                den='البسط: أوامر سُلّمت في موعدها · المقام: كل أوامر الشراء المستلمة خلال الفترة'))
 P['prio'] = prio
+# VP request (06/12/2026): supplier contracts register, supplier compliance, net savings after exit costs
+HO, AG = P['horus'], P['agora']
+P['contracts_reg'] = [
+    dict(sup='أرامكس مصر', svc='الشحن والبريد', status='ساري', term='أسعار 15/06/2025 ثابتة طوال 2026 (لم تُطبق زيادة يناير 10%)',
+         paid=P['ar_total'], paid_lbl='يناير–نوفمبر', sav=L['ar_inc']['v'] + L['ar_sur']['v'], nxt='مراجعة بالمنافسة قبل التجديد بـ90 يومًا'),
+    dict(sup='سنتر حورس', svc='ماكينات التصوير', status='عقد جديد', term='موقّع 27/09/2026 لخمس سنوات من 01/10/2026 · زيادة سنوية 9%',
+         paid=HO['total'], paid_lbl='يناير–أكتوبر', sav=L['horus']['v'], nxt='مراجعة قبل الزيادة السنوية في أكتوبر 2027'),
+    dict(sup='أجورا', svc='ماكينة المشروبات', status='منتهي', term='انتهى في أكتوبر 2026 بدون تكلفة إنهاء',
+         paid=AG['total'], paid_lbl='المدفوع في 2026', sav=L['agora']['v'], nxt='لا يوجد'),
+    dict(sup='مصرتك لتكنولوجيا المعلومات', svc='صيانة أجهزة الحاسب', status='بدون عقد', term=f'{P["sus"]["mt_n"]} دفعة متفرقة خارج أوامر الشراء',
+         paid=P['sus']['mt_v'], paid_lbl='المدفوع في 2026', sav=0.0, nxt='طرح عقد صيانة إطاري بالمنافسة (الأولوية أ)'),
+]
+P['compliance'] = dict(fines=0, t='لم تُطبق غرامة تأخير على أي مورد خلال 2026.', reg='مادة 16 من اللائحة: غرامة 1% أسبوعيًا من قيمة الجزء المتأخر بحد أقصى 5%.',
+                       kpi='أوامر الشراء المسلّمة في الموعد المحدد بالأمر', kpi_now='يبدأ القياس 2027')
+P['net'] = dict(gross=T, exit=0.0, net=T, t='إنهاء عقد أجورا والتحويل لعقد حورس الجديد تمّا بدون أي تكلفة خروج (غرامة إنهاء أو نقل أجهزة)، فصافي الوفر = إجمالي الوفر.')
 P['next'][0]['d'] = f'كل أمر خاضع للممارسة يكون له كشف معتمد بحد أدنى 3 عروض (في 2026: {q3} من {P["po_n"]} أمر).'
 P['est_lbl'] = SUS['est_lbl']
 json.dump(P, open('pack.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -79,3 +79,25 @@ for p_ in P['prio']:
 r += 1
 body(sw.cell(r, 1, 'الأثر السنوي المتوقع للعقود من 2027'), bold=True); body(sw.cell(r, 3, round(P['sus']['recur_year'], 2)), NUM, True)
 body(sw.cell(r, 4, 'حورس + أجورا · رقم مستقبلي منفصل عن إجمالي 2026'))
+
+# VP request (06/12/2026): supplier contracts register, supplier compliance, net savings after exit costs
+cr = sheet('سجل عقود الموردين', [28, 18, 14, 50, 16, 14, 42], tab=GN)
+band(cr, 'سجل عقود الموردين والتزامهم', 'عقود الخدمات المتكررة وحالتها في 2026 (جنيه شامل الضريبة) · التزام الموردين · صافي الوفر بعد تكاليف الخروج', 7)
+header(cr, 5, ['المورد', 'الخدمة', 'الحالة', 'المدة والشروط', 'المدفوع 2026', 'وفر 2026', 'الإجراء القادم'])
+for i, c_ in enumerate(P['contracts_reg']):
+    r = 6 + i
+    vals = [c_['sup'], c_['svc'], c_['status'], c_['term'], round(c_['paid'], 2), round(c_['sav'], 2) if c_['sav'] else '—',
+            c_['nxt'] + ('' if c_['nxt'] == 'لا يوجد' else ' (مقترح)')]
+    for k, v in enumerate(vals, 1):
+        body(cr.cell(r, k, v), NUM if k in (5, 6) and v != '—' else None, k in (1, 6))
+    cr.row_dimensions[r].height = 34
+r = 6 + len(P['contracts_reg']) + 1
+cr.cell(r, 1, 'التزام الموردين').font = F(12, True, OR)
+for t in [P['compliance']['t'], P['compliance']['reg'], f"مؤشر 2027 (مقترح): {P['compliance']['kpi']}، {P['compliance']['kpi_now']}، والمستهدف يُحدد بعد قياس خط الأساس."]:
+    r += 1; cr.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7); body(cr.cell(r, 1, t)); cr.row_dimensions[r].height = 24
+r += 2
+cr.cell(r, 1, 'صافي الوفر بعد خصم تكاليف الخروج').font = F(12, True, OR)
+for lab, v in [('إجمالي وفر 2026', "='ملخص الوفر'!C21"), ('تكاليف الخروج من العقود', 0), ('صافي الوفر', None)]:
+    r += 1; body(cr.cell(r, 1, lab), bold=True)
+    body(cr.cell(r, 5, v if v is not None else f'=E{r-2}-E{r-1}'), NUM, lab == 'صافي الوفر')
+r += 1; cr.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7); body(cr.cell(r, 1, P['net']['t']))

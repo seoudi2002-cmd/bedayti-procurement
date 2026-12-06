@@ -181,6 +181,10 @@ page(f'عقود الخدمات وفّرت {f0(GC)} جنيه', f'''
 <div class="g2"><div class="card"><h3>حورس (ماكينات التصوير)</h3><ul class="ul"><li>عقد موقّع <span class="n">27/09/2026</span> لخمس سنوات.</li><li>أسعار 2026 ثابتة للماكينة والنسخة.</li><li>زيادة سنوية <span class="n">9%</span> بدل <span class="n">10%</span>، وحق إنهاء بإخطار 3 شهور.</li><li>الأثر الممتد: <b>{short(HO["five"])}</b> جنيه حتى 2031.</li></ul></div>
 <div class="card"><h3>أجورا (ماكينة المشروبات)</h3><ul class="ul"><li>إنهاء العقد من أكتوبر <span class="n">2026</span>.</li><li>متوسط الفاتورة الشهرية: {N(AG["avg"])} جنيه.</li><li>وفر 2026 (أكتوبر ونوفمبر): <b>{N(AG["saved"])}</b> جنيه.</li><li>وفر سنوي: <b>{N(AG["year"])}</b> جنيه.</li></ul></div></div>''')
 
+# ---------------------------------------------------------------- 7b supplier contracts register (VP request 06/12/2026)
+page('سجل عقود الموردين والتزامهم', f'''<p class="xintro">العقود المتكررة مع حالتها والمدفوع والوفر في 2026، ومدى <b>التزام الموردين</b>، و<b>صافي الوفر</b> بعد أي تكاليف خروج من العقود.</p>{ext.vendor_section()}
+<div class="xfoot">حصة أكبر <span class="n">3</span> موردين من قيمة أوامر الشراء <span class="n">{P["top3_sh"]*100:.0f}%</span>، ومراجعة كل عقد قبل تجديده بـ<span class="n">90</span> يومًا جزء من أولويات <span class="n">2027</span> (الأولوية ب).</div>''')
+
 # ---------------------------------------------------------------- 8 suppliers
 sup_rows = ''.join(f'<tr><td class="num">{i+1}</td><td>{E(s["k"])}</td><td class="num">{s["n"]}</td><td class="num">{f0(s["v"])}</td><td class="num"><b>{f0(s["sav"])}</b></td></tr>' for i, s in enumerate(P['by_sup']))
 page('قائمة الموردين والوفر المحقق', f'''

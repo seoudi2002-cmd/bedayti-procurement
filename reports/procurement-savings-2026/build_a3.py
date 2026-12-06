@@ -288,10 +288,11 @@ page7 = f'''
  {ext.tows_row()}
  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">{ext.prio_blocks()}</div>
  {ext.prio_foot()}
+ <div class="grid" style="grid-template-columns:1.25fr 1fr;align-items:start"><div>{ext.vendor_section(compact=True).split('<div class="xvc">')[0]}</div><div class="xvc" style="grid-template-columns:1fr">{ext.vendor_section(compact=True).split('<div class="xvc">')[1]}</div>
 </div>
 {foot('المسؤول والتوقيت والمستهدف موسومة «مقترح» لحين الاعتماد')}
 </section>'''
 doc = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>تقرير وفر المشتريات 2026</title><style>{css}{EXTRA}{ext.CSS}.xsi p{{font-size:10.5px;line-height:15px}}.xmi p{{font-size:11px;line-height:16px}}.xbasis .tb td{{padding:3px 6px}}</style></head><body>{page1}{page2}{page3}{page4}{page5}{page6}{page7}</body></html>'''
+<title>تقرير وفر المشتريات 2026</title><style>{css}{EXTRA}{ext.CSS}.xsi p{{font-size:10.5px;line-height:15px}}.xmi p{{font-size:11px;line-height:16px}}.xbasis .tb td{{padding:3px 6px}}.xvb>b{{font-size:19px;line-height:26px}}.xvc .xvb{{padding:6px 12px}}</style></head><body>{page1}{page2}{page3}{page4}{page5}{page6}{page7}</body></html>'''
 open('a3.html', 'w', encoding='utf-8').write(doc)
 print('ok', len(doc))

@@ -659,9 +659,9 @@ for i, p_ in enumerate(P['prio']):
     text(s, x + 0.15, 2.9, pw - 0.8, 0.45, p_['t'], 15, INK, True, anchor='m')
     paras = [[('•  ', {'color': OR, 'bold': True}), (a, {})] for a in p_['acts']]
     paras.append([('المسؤول: ', {'bold': True, 'color': OR}), (p_['owner'] + ' (مقترح)', {'color': INK2})])
-    text(s, x + 0.15, 3.42, pw - 0.3, 1.9, paras, 10.5, INK, spacing=1.0)
+    text(s, x + 0.15, 3.42, pw - 0.3, 1.75, paras, 10, INK, spacing=1.0)
     rows = [['مؤشر القياس', 'الحالي', 'المستهدف (مقترح)']] + [[k['k'], k['now'], k['tgt']] for k in p_['kpis']]
-    table(s, x + 0.12, 5.38, pw - 0.24, rows, [3.2, 1.1, pw - 0.24 - 4.3], size=9.5, rh=0.36)
+    table(s, x + 0.12, 5.2, pw - 0.24, rows, [3.2, 1.1, pw - 0.24 - 4.3], size=9, rh=0.31)
 tag('prio')
 # ======================================================== closing
 s = prs.slides.add_slide(BLANK)
@@ -689,9 +689,26 @@ notes(s, 'الختام: الوفر محسوب من كشوف اللجنة وال�
 
 tag('closing')
 
+# ======================================================== supplier contracts register (VP request 06/12/2026)
+CR, CP, NT = P['contracts_reg'], P['compliance'], P['net']
+s = frame('ملحق · سجل عقود الموردين', rich('صفر غرامات تأخير، وصافي الوفر بعد تكاليف الخروج ', f0(NT['net']), ' جنيه'),
+          'سجل العقود المتكررة من فواتير 2026. تكاليف الخروج من أجورا والتحويل لحورس صفر، فالصافي = الإجمالي. مؤشر التوريد في الموعد يبدأ قياسه 2027.')
+rows = [['المورد', 'الخدمة', 'الحالة', 'المدة والشروط', 'المدفوع 2026', 'وفر 2026', 'الإجراء القادم']]
+for r_ in CR:
+    rows.append([r_['sup'], r_['svc'], r_['status'], r_['term'], f0(r_['paid']), f0(r_['sav']) if r_['sav'] else '—', r_['nxt'] + ('' if r_['nxt'] == 'لا يوجد' else ' (مقترح)')])
+table(s, 0.45, 1.65, 12.43, rows, [2.0, 1.55, 0.95, 3.3, 1.15, 1.0, 2.48], size=11, num_cols=(4, 5), rh=0.55)
+for x, t, big, body_, col in [(6.75, 'التزام الموردين', 'صفر غرامات تأخير', f"{CP['t']} {CP['reg']} مؤشر 2027 (مقترح): {CP['kpi']}، والمستهدف يُحدد بعد قياس خط الأساس.", OR),
+                               (0.45, 'صافي الوفر بعد خصم تكاليف الخروج', f"{f0(NT['net'])} جنيه", f"تكاليف الخروج 0 جنيه. {NT['t']}", GN)]:
+    rect(s, x, 4.75, 6.13, 2.15, WHITE, LINE)
+    rect(s, x, 4.75, 6.13, 0.07, col)
+    text(s, x + 0.18, 4.9, 5.8, 0.3, t, 12, INK2, True)
+    text(s, x + 0.18, 5.2, 5.8, 0.5, big, 24, col if col == GN else INK, True, anchor='m')
+    text(s, x + 0.18, 5.75, 5.8, 1.1, body_, 12, INK2, spacing=1.1)
+tag('vendors')
+
 # ---------- final order: 9-slide main deck, then appendix; drop agenda and the separate impact slide
 ORDER = ['cover', 'summary', 'waterfall', 'story1', 'story2', 'story3', 'reg', 'kpi', 'monthly', 'vs2025', 'swot', 'prio', 'closing',
-         'appendix', 'po', 'top10', 'contracts', 'aramex', 'method', 'qa']
+         'appendix', 'po', 'top10', 'contracts', 'vendors', 'aramex', 'method', 'qa']
 lst = prs.slides._sldIdLst
 by_id = {int(e.get('id')): e for e in lst}
 for k in ('agenda', 'lasting', 'next'):

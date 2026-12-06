@@ -37,6 +37,21 @@ import re as _re
 # singular wording when only one order is left without a file
 s = _re.sub(r"\$\{(L\.rate\.n|P\.sus\.est_n)\} أمر ليس لها ملف", lambda m: "${" + m.group(1) + " === 1 ? 'أمر واحد ليس له ملف' : " + m.group(1) + " + ' أمر ليس لها ملف'}", s)
 s = s.replace("فاضل ${L.rate.n} أمر مالهاش ملف اتطبق عليها", "فاضل ${L.rate.n === 1 ? 'أمر واحد ملهوش ملف اتطبق عليه' : L.rate.n + ' أمر مالهاش ملف اتطبق عليها'}")
+# VP request (06/12/2026): supplier contracts register, supplier compliance and net savings on the contracts page + assistant answers
+_A = 'جنيه في 2026.</p></div>\n  </div></div>`,'
+assert s.count(_A) == 1, 'contracts anchor'
+s = s.replace(_A, 'جنيه في 2026.</p></div>\n  </div>' + """
+  <div class="card"><h3>سجل عقود الموردين</h3><div class="sub">عقود الخدمات المتكررة وحالتها (جنيه شامل الضريبة)</div><div class="scroll"><table class="rc"><tr><th>المورد</th><th>الحالة</th><th>المدة والشروط</th><th>المدفوع 2026</th><th>وفر 2026</th><th>الإجراء القادم</th></tr>${P.contracts_reg.map(r => `<tr><td><b>${esc(r.sup)}</b><div class="note" style="margin:0">${esc(r.svc)}</div></td><td>${esc(r.status)}</td><td>${esc(r.term)}</td><td class="num">${N(r.paid)}<div class="note" style="margin:0">${esc(r.paid_lbl)}</div></td><td class="num"><b>${r.sav ? N(r.sav) : '—'}</b></td><td>${esc(r.nxt)}${r.nxt === 'لا يوجد' ? '' : ' <span class="note">(مقترح)</span>'}</td></tr>`).join('')}</table></div></div>
+  <div class="grid g2"><div class="card"><h3>التزام الموردين: <b>صفر</b> غرامات تأخير</h3><p class="note">${esc(P.compliance.t)} ${esc(P.compliance.reg)}</p><p class="note">مؤشر 2027 (مقترح): ${esc(P.compliance.kpi)}، والمستهدف يُحدد بعد قياس خط الأساس.</p></div>
+  <div class="card"><h3>صافي الوفر بعد تكاليف الخروج: <b class="n">${f0(P.net.net)}</b> جنيه</h3><p class="note">تكاليف الخروج <span class="n">0</span> جنيه. ${esc(P.net.t)}</p></div></div>
+  </div>`,""")
+s = s.replace("contracts: 'أرامكس وحورس وأجورا'", "contracts: 'أرامكس وحورس وأجورا وسجل عقود الموردين'")
+_Q = "  if (has('كاسبر', 'kasper')) {"
+assert s.count(_Q) == 1, 'intent anchor'
+s = s.replace(_Q, """  if (has('غرام', 'تأخير', 'التزام الموردين', 'التزام المورد')) return {t: `${esc(P.compliance.t)} ${esc(P.compliance.reg)} ومؤشر التوريد في الموعد يبدأ قياسه 2027.`, o: 'ct', pg: 'contracts'};
+  if (has('تكاليف الخروج', 'صافي', 'تكلفة الخروج')) return {t: `صافي الوفر بعد خصم تكاليف الخروج ${N(P.net.net)} جنيه. ${esc(P.net.t)}`, o: 'ct', pg: 'contracts'};
+  if (has('سجل العقود', 'عقود الموردين', 'تجديد')) return {t: `سجل عقود الموردين: ${P.contracts_reg.map(r => `${esc(r.sup)} (${esc(r.status)})`).join('، ')}.`, o: 'ct', pg: 'contracts'};
+""" + _Q)
 for bad in ['لحين', 'مبدئي', '17 أمر', '27 أمر', '10.38']:
     if bad in s: print('LEFT:', bad, s.count(bad))
 d = json.dumps(json.load(open(pack, encoding='utf-8')), ensure_ascii=False).replace('</', '<\\/')

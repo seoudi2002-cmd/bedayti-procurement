@@ -120,6 +120,9 @@ body = f'''<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
  {card("حورس (ماكينات التصوير)", f0(HO["oct_dec"]), ["عقد جديد 5 سنوات من 01/10/2026 بأسعار 2026", f"وفر {f0(HO['year'])} جنيه في السنة", f"أثر العقد على 5 سنوات {f0(HO['five'])} جنيه"])}
  {card("أجورا (المشروبات)", f0(AG["saved"]), ["إنهاء العقد بعد فاتورة سبتمبر", f"متوسط الفاتورة {f0(AG['avg'])} جنيه شهريًا", f"وفر {f0(AG['year'])} جنيه في السنة"])}
 </tr></table></td></tr>
+{section("سجل عقود الموردين والتزامهم")}
+{tbl(["المورد", "الحالة", "المدفوع 2026", "وفر 2026", "الإجراء القادم"], [[f"<b>{E(r['sup'])}</b><br><span style='font-size:11px;color:#6b6b6b'>{E(r['svc'])} · {E(r['term'])}</span>", E(r['status']), f0(r['paid']), f0(r['sav']) if r['sav'] else '—', E(r['nxt']) + ('' if r['nxt'] == 'لا يوجد' else ' (مقترح)')] for r in P['contracts_reg']], ["right", "right", "left", "left", "right"])}
+<tr><td style="{FF}padding:8px 24px 0;font-size:13px;line-height:22px;color:#333" align="right"><b>التزام الموردين:</b> {E(P['compliance']['t'])} {E(P['compliance']['reg'])} ومؤشر 2027 المقترح: {E(P['compliance']['kpi'])}، والمستهدف يُحدد بعد قياس خط الأساس.<br><b>صافي الوفر بعد خصم تكاليف الخروج:</b> <b style="color:{GN}">{f0(P['net']['net'])}</b> جنيه. تكاليف الخروج 0 جنيه: {E(P['net']['t'])}</td></tr>
 {section("مقارنة بسنة 2025")}
 <tr><td style="{FF}padding:4px 24px 0;font-size:13px;line-height:23px;color:#333" align="right">
 • شحن أرامكس في نفس الـ{X["aramex_months"]} شهور: <b>{f0(X["aramex25"])}</b> في 2025 مقابل <b>{f0(X["aramex26"])}</b> في 2026 (أقل <b style="color:{GN}">{(1-X["aramex26"]/X["aramex25"])*100:.0f}%</b>).<br>

@@ -115,7 +115,25 @@ def prio_foot():
 <div class="tot2"><span>وفر 2026 المعلن</span><b><span class="n">{f0(T)}</span> جنيه</b><em>منه <span class="n">{f0(SU["doc"])}</span> مدعوم بمستند مباشر (<span class="n">{SU["doc_sh"] * 100:.1f}%</span>)</em></div></div>'''
 
 
+
+def vendor_section(compact=False):
+    """VP request: supplier contracts register + supplier compliance + net savings after exit costs."""
+    R, C, N_ = P['contracts_reg'], P['compliance'], P['net']
+    st = {'ساري': 'xev', 'عقد جديد': 'xev', 'منتهي': '', 'بدون عقد': 'xes'}
+    rows = ''.join(
+        f'<tr><td><b>{E(r["sup"])}</b><div class="xbs">{E(r["svc"])}</div></td><td class="{st.get(r["status"], "")}" style="white-space:nowrap">{E(r["status"])}</td>'
+        + ('' if compact else f'<td class="xbs" style="color:var(--ink)">{E(r["term"])}</td>')
+        + f'<td class="num">{f0(r["paid"])}' + ('' if compact else f'<div class="xbs">{E(r["paid_lbl"])}</div>') + f'</td><td class="num"><b>{f0(r["sav"]) if r["sav"] else "—"}</b></td>'
+        f'<td>{E(r["nxt"])}{" " + TAG if r["nxt"] != "لا يوجد" else ""}</td></tr>' for r in R)
+    head = '<tr><th>المورد</th><th>الحالة</th>' + ('' if compact else '<th>المدة والشروط</th>') + '<th>المدفوع 2026</th><th>وفر 2026</th><th>الإجراء القادم</th></tr>'
+    return f'''<div class="card"><h3>سجل عقود الموردين{" <small style='font-weight:400;font-size:12px;color:#6b6b6b'>(جنيه شامل الضريبة)</small>" if compact else ""}</h3>{"" if compact else '<div class="sub">عقود الخدمات المتكررة وحالتها (جنيه شامل الضريبة)</div>'}
+<table class="tb xbt">{head}{rows}</table></div>
+<div class="xvc"><div class="xvb"><span>التزام الموردين</span><b>صفر غرامات تأخير</b><p>{E(C["t"])}{"" if compact else " " + E(C["reg"])}</p>
+<p><em>مؤشر 2027:</em> {E(C["kpi"])}، {E(C["kpi_now"])}، والمستهدف يُحدد بعد قياس خط الأساس {TAG}</p></div>
+<div class="xvb gn"><span>صافي الوفر بعد خصم تكاليف الخروج</span><b><span class="n">{f0(N_["net"])}</span> جنيه</b><p>تكاليف الخروج: <span class="n">0</span> جنيه. {E(N_["t"])}</p></div></div>'''
+
 CSS = '''
+.xvc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xvb{border:1px solid var(--border);border-top:4px solid var(--orange);padding:8px 12px}.xvb.gn{border-top-color:#007a55}.xvb>span{font-size:12px;color:var(--ink-h)}.xvb>b{display:block;font-size:22px;line-height:32px;color:var(--ink)}.xvb.gn>b{color:#007a55}.xvb p{margin:3px 0 0;font-size:11.5px;line-height:18px;color:var(--ink)}.xvb em{font-style:normal;font-weight:700;color:#b5470e}
 .xk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .xkc{border:1px solid var(--border);border-top:4px solid var(--orange);padding:9px 12px;display:flex;flex-direction:column;gap:5px;background:#fff}
 .xkl{font-size:12.5px;color:var(--ink-h);font-weight:500;line-height:18px}.xkv{font-size:30px;line-height:40px;font-weight:700;color:var(--ink)}.xkv small{font-size:13px;color:var(--ink-b);font-weight:500}
@@ -139,7 +157,7 @@ CSS = '''
 .xtows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.xtw{border:1px solid var(--border);border-right:4px solid var(--orange);padding:6px 8px}
 .xtwh{font-size:12px;font-weight:700;color:var(--ink);line-height:17px}.xtwh b{color:#b5470e}.xtwh span{float:left;font-weight:400;font-size:10px;color:#6b6b6b}.xtwp{font-size:10px;color:#6b6b6b;line-height:14px}.xtw p{margin:3px 0 0;font-size:11px;line-height:16px;color:var(--ink)}
 .xpr{border:1px solid var(--border);padding:8px 12px}.xprh{display:flex;gap:10px;align-items:center}.xid{background:var(--orange);color:#fff;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font:700 16px "Century Gothic",sans-serif;flex:none}
-.xprh h4{margin:0;font-size:15px;line-height:22px;color:var(--ink)}.xpa{margin:5px 0;padding-right:18px;font-size:11.5px;line-height:18px;color:var(--ink)}
+.xprh h4{margin:0;font-size:15px;line-height:22px;color:var(--ink)}.xpa{margin:4px 0;padding-right:18px;font-size:11.5px;line-height:17px;color:var(--ink)}
 .xpm{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;color:var(--ink);margin-bottom:5px}.xpm em{font-style:normal;font-weight:700;color:#b5470e}
 .xtag{display:inline-block;border:1px solid #b5470e;color:#b5470e;font-size:9.5px;line-height:13px;padding:0 4px;margin-right:3px;font-weight:500}
 .xpk td{font-size:11.5px}.xpk th{font-size:11px}
