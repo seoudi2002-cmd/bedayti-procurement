@@ -121,6 +121,34 @@ P['compliance'] = dict(fines=0, t='لم تُطبق غرامة تأخير على 
 P['net'] = dict(gross=T, exit=0.0, net=T, t='إنهاء عقد أجورا والتحويل لعقد حورس الجديد تمّا بدون أي تكلفة خروج (غرامة إنهاء أو نقل أجهزة)، فصافي الوفر = إجمالي الوفر.')
 P['next'][0]['d'] = f'كل أمر خاضع للممارسة يكون له كشف معتمد بحد أدنى 3 عروض (في 2026: {q3} من {P["po_n"]} أمر).'
 P['est_lbl'] = SUS['est_lbl']
+
+# Cost avoided by the Horus contract (user approved 08/12/2026): full ownership cost if the company bought and ran the
+# same Xerox fleet itself vs the Horus fee. Kept apart from the 2026 savings total.
+#   consumables at real yield (pages from the Horus monthly files) + fleet price / 5 years + maintenance 10% of fleet price a year
+_PG = dict(b605=59631, b405=320676, b3335=171517)          # avg pages/month, Horus files Jan-Mar, May-Jul, Sep 2026
+_FL = [  # model, class, machines, pages/month, toner price, toner yield, drum price low/high, drum yield
+    ('VersaLink B605', 'فئة 10,000 نسخة', 12, _PG['b605'], 6000, 25900, 5000, 8000, 60000),
+    ('VersaLink B405', 'فئة 5,000 نسخة', 124, _PG['b405'], 6000, 24600, 5000, 8000, 65000),
+    ('WorkCentre B3335', 'طابعات 3,000 نسخة', 95, _PG['b3335'], 3500, 8500, 2900, 2900, 30000),
+]
+_rows = [dict(model=m, cls=cl, n=n, pages=pg, toner=tp, ty=ty, drum_lo=dl, drum_hi=dh, dy=dy,
+              c_lo=12 * pg * (tp / ty + dl / dy), c_hi=12 * pg * (tp / ty + dh / dy)) for m, cl, n, pg, tp, ty, dl, dh, dy in _FL]
+_N = sum(r['n'] for r in _rows)
+_c_lo, _c_hi = sum(r['c_lo'] for r in _rows), sum(r['c_hi'] for r in _rows)
+_MP_LO, _MP_HI, _LIFE, _MNT = 50000, 80000, 5, 0.10
+_own_lo = _c_lo + _N * _MP_LO * (1 / _LIFE + _MNT)
+_own_hi = _c_hi + _N * _MP_HI * (1 / _LIFE + _MNT)
+_hor = 275811 / 1.11 * 1.14 * 12   # new contract on Sept 2026 volumes, incl. 14% VAT (before 3% withholding)
+P['avoid'] = dict(rows=_rows, n=_N, cons_lo=_c_lo, cons_hi=_c_hi, mp_lo=_MP_LO, mp_hi=_MP_HI, life=_LIFE, mnt=_MNT,
+                  fleet_lo=_N * _MP_LO * (1 / _LIFE + _MNT), fleet_hi=_N * _MP_HI * (1 / _LIFE + _MNT),
+                  own_lo=_own_lo, own_hi=_own_hi, horus=_hor, lo=_own_lo - _hor, hi=_own_hi - _hor,
+                  t='التكلفة اللي عقد حورس جنّبها للشركة في السنة، مقارنة بشراء نفس الماكينات وتشغيلها ذاتيًا.',
+                  method=(f'تكلفة الملكية الذاتية = الأحبار والدرامات الأصلية حسب الطباعة الفعلية وعمرها الافتراضي '
+                          f'+ سعر {_N} ماكينة زيروكس (B605 · B405 · B3335) موزع على {_LIFE} سنوات + صيانة {int(_MNT * 100)}% من سعرها سنويًا، '
+                          'مطروح منها تكلفة عقد حورس السنوية شامل الضريبة.'),
+                  assume=(f'افتراض: متوسط سعر الماكينة من {_MP_LO // 1000} إلى {_MP_HI // 1000} ألف جنيه. أسعار الأحبار والدرامات أصلية من السوق المصري (ديسمبر 2026). '
+                          'ماكينات الألوان الـ 6 غير محسوبة.'),
+                  sep='رقم سنوي منفصل وغير مضاف لإجمالي وفر 2026.')
 json.dump(P, open('pack.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('total', f0(T), pc(T / P['spend'], 1), '| doc', f0(doc), pc(doc / T, 1), '| est', f0(est), '| q3', q3, '| avgq', round(P['avg_quotes'], 2), '| top5', f0(SUS['top5_v']))
 for x in P['kpi']: print(x['k'], x['_v'], x['_c'], x['_t'])

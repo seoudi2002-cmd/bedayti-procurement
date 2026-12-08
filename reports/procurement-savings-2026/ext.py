@@ -110,9 +110,10 @@ def prio_blocks(compact=False):
     return ''.join(o)
 
 
-def prio_foot():
-    return f'''<div class="xpf"><div><span>الأثر السنوي المتوقع للعقود من 2027</span><b><span class="n">{f0(SU["recur_year"])}</span> جنيه</b><em>حورس + أجورا · رقم مستقبلي منفصل عن إجمالي 2026</em></div>
-<div class="tot2"><span>وفر 2026 المعلن</span><b><span class="n">{f0(T)}</span> جنيه</b><em>منه <span class="n">{f0(SU["doc"])}</span> مدعوم بمستند مباشر (<span class="n">{SU["doc_sh"] * 100:.1f}%</span>)</em></div></div>'''
+def prio_foot(avoid=False):
+    return f'''<div class="xpf{' xpf3' if avoid else ''}"><div><span>الأثر السنوي المتوقع للعقود من 2027</span><b><span class="n">{f0(SU["recur_year"])}</span> جنيه</b><em>حورس + أجورا · رقم مستقبلي منفصل عن إجمالي 2026</em></div>
+<div class="tot2"><span>وفر 2026 المعلن</span><b><span class="n">{f0(T)}</span> جنيه</b><em>منه <span class="n">{f0(SU["doc"])}</span> مدعوم بمستند مباشر (<span class="n">{SU["doc_sh"] * 100:.1f}%</span>)</em></div>
+{"" if not avoid else f'''<div class="xav2"><span>تكلفة تم تجنبها بعقد حورس (سنويًا)</span><b><span class="n">{m1(P["avoid"]["lo"])} – {m1(P["avoid"]["hi"])}</span> مليون جنيه</b><em>مقابل شراء وتشغيل نفس الماكينات ذاتيًا · افتراض سعر الماكينة {P["avoid"]["mp_lo"] // 1000}–{P["avoid"]["mp_hi"] // 1000} ألف · منفصل عن إجمالي 2026</em></div>'''}</div>'''
 
 
 
@@ -130,10 +131,23 @@ def vendor_section(compact=False):
 <table class="tb xbt">{head}{rows}</table></div>
 <div class="xvc"><div class="xvb"><span>التزام الموردين</span><b>صفر غرامات تأخير</b><p>{E(C["t"])}{"" if compact else " " + E(C["reg"])}</p>
 <p><em>مؤشر 2027:</em> {E(C["kpi"])}، {E(C["kpi_now"])}، والمستهدف يُحدد بعد قياس خط الأساس {TAG}</p></div>
-<div class="xvb gn"><span>صافي الوفر بعد خصم تكاليف الخروج</span><b><span class="n">{f0(N_["net"])}</span> جنيه</b><p>تكاليف الخروج: <span class="n">0</span> جنيه. {E(N_["t"])}</p></div></div>'''
+<div class="xvb gn"><span>صافي الوفر بعد خصم تكاليف الخروج</span><b><span class="n">{f0(N_["net"])}</span> جنيه</b><p>تكاليف الخروج: <span class="n">0</span> جنيه. {E(N_["t"])}</p></div>
+{avoid_box(compact)}</div>'''
+
+
+def m1(v):
+    return f'{v / 1e6:.1f}'
+
+
+def avoid_box(compact=False):
+    """Cost avoided by the Horus contract vs owning and running the same fleet (user approved 08/12/2026)."""
+    A = P['avoid']
+    return f'''<div class="xvb xav"><span>تكلفة تم تجنبها بعقد حورس (سنويًا)</span><b><span class="n">{m1(A["lo"])} – {m1(A["hi"])}</span> مليون جنيه</b>
+<p>{E(A["t"])} الملكية الذاتية <span class="n">{m1(A["own_lo"])} – {m1(A["own_hi"])}</span> مليون في السنة (أحبار ودرامات <span class="n">{m1(A["cons_lo"])} – {m1(A["cons_hi"])}</span> + ماكينات وصيانة <span class="n">{m1(A["fleet_lo"])} – {m1(A["fleet_hi"])}</span>) مقابل عقد حورس <span class="n">{m1(A["horus"])}</span> مليون.</p>
+{"" if compact else f"<p>{E(A['method'])}</p>"}<p class="xbs">{E(A["assume"] if not compact else A["assume"].split(". ")[0] + ".")} {E(A["sep"])}</p></div>'''
 
 CSS = '''
-.xvc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xvb{border:1px solid var(--border);border-top:4px solid var(--orange);padding:8px 12px}.xvb.gn{border-top-color:#007a55}.xvb>span{font-size:12px;color:var(--ink-h)}.xvb>b{display:block;font-size:22px;line-height:32px;color:var(--ink)}.xvb.gn>b{color:#007a55}.xvb p{margin:3px 0 0;font-size:11.5px;line-height:18px;color:var(--ink)}.xvb em{font-style:normal;font-weight:700;color:#b5470e}
+.xvc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xvb{border:1px solid var(--border);border-top:4px solid var(--orange);padding:8px 12px}.xvb.gn{border-top-color:#007a55}.xvb.xav{grid-column:1/-1;border-top-color:var(--gray);background:var(--alt)}.xvb>span{font-size:12px;color:var(--ink-h)}.xvb>b{display:block;font-size:22px;line-height:32px;color:var(--ink)}.xvb.gn>b{color:#007a55}.xvb p{margin:3px 0 0;font-size:11.5px;line-height:18px;color:var(--ink)}.xvb em{font-style:normal;font-weight:700;color:#b5470e}
 .xk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .xkc{border:1px solid var(--border);border-top:4px solid var(--orange);padding:9px 12px;display:flex;flex-direction:column;gap:5px;background:#fff}
 .xkl{font-size:12.5px;color:var(--ink-h);font-weight:500;line-height:18px}.xkv{font-size:30px;line-height:40px;font-weight:700;color:var(--ink)}.xkv small{font-size:13px;color:var(--ink-b);font-weight:500}
@@ -161,5 +175,5 @@ CSS = '''
 .xpm{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;color:var(--ink);margin-bottom:5px}.xpm em{font-style:normal;font-weight:700;color:#b5470e}
 .xtag{display:inline-block;border:1px solid #b5470e;color:#b5470e;font-size:9.5px;line-height:13px;padding:0 4px;margin-right:3px;font-weight:500}
 .xpk td{font-size:11.5px}.xpk th{font-size:11px}
-.xpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xpf>div{border:1px solid var(--border);border-top:4px solid #007a55;padding:8px 12px;display:flex;flex-direction:column}.xpf>div>span{font-size:12px;color:var(--ink-h)}.xpf b{font-size:24px;line-height:34px;color:#007a55}.xpf em{font-style:normal;font-size:11px;color:#6b6b6b}
+.xpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xpf.xpf3{grid-template-columns:1fr 1fr 1fr}.xpf>div.xav2{border-top-color:var(--gray);background:var(--alt)}.xpf>div.xav2 b{color:var(--ink)}.xpf>div{border:1px solid var(--border);border-top:4px solid #007a55;padding:8px 12px;display:flex;flex-direction:column}.xpf>div>span{font-size:12px;color:var(--ink-h)}.xpf b{font-size:24px;line-height:34px;color:#007a55}.xpf em{font-style:normal;font-size:11px;color:#6b6b6b}
 '''

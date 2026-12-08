@@ -697,13 +697,16 @@ rows = [['المورد', 'الخدمة', 'الحالة', 'المدة والشر�
 for r_ in CR:
     rows.append([r_['sup'], r_['svc'], r_['status'], r_['term'], f0(r_['paid']), f0(r_['sav']) if r_['sav'] else '—', r_['nxt'] + ('' if r_['nxt'] == 'لا يوجد' else ' (مقترح)')])
 table(s, 0.45, 1.65, 12.43, rows, [2.0, 1.55, 0.95, 3.3, 1.15, 1.0, 2.48], size=11, num_cols=(4, 5), rh=0.55)
-for x, t, big, body_, col in [(6.75, 'التزام الموردين', 'صفر غرامات تأخير', f"{CP['t']} {CP['reg']} مؤشر 2027 (مقترح): {CP['kpi']}، والمستهدف يُحدد بعد قياس خط الأساس.", OR),
-                               (0.45, 'صافي الوفر بعد خصم تكاليف الخروج', f"{f0(NT['net'])} جنيه", f"تكاليف الخروج 0 جنيه. {NT['t']}", GN)]:
-    rect(s, x, 4.75, 6.13, 2.15, WHITE, LINE)
-    rect(s, x, 4.75, 6.13, 0.07, col)
-    text(s, x + 0.18, 4.9, 5.8, 0.3, t, 12, INK2, True)
-    text(s, x + 0.18, 5.2, 5.8, 0.5, big, 24, col if col == GN else INK, True, anchor='m')
-    text(s, x + 0.18, 5.75, 5.8, 1.1, body_, 12, INK2, spacing=1.1)
+AV = P['avoid']
+for x, t, big, body_, col in [(8.83, 'التزام الموردين', 'صفر غرامات تأخير', f"{CP['t']} مؤشر 2027 (مقترح): {CP['kpi']}، والمستهدف يُحدد بعد قياس خط الأساس.", OR),
+                               (4.64, 'صافي الوفر بعد خصم تكاليف الخروج', f"{f0(NT['net'])} جنيه", f"تكاليف الخروج 0 جنيه. {NT['t']}", GN),
+                               (0.45, 'تكلفة تم تجنبها بعقد حورس (سنويًا)', f"{AV['lo']/1e6:.1f} – {AV['hi']/1e6:.1f} مليون جنيه",
+                                f"شراء وتشغيل نفس الـ{AV['n']} ماكينة ذاتيًا = {AV['own_lo']/1e6:.1f} – {AV['own_hi']/1e6:.1f} مليون في السنة (أحبار ودرامات حسب الطباعة الفعلية + الماكينات على {AV['life']} سنوات + صيانة {int(AV['mnt']*100)}%) مقابل حورس {AV['horus']/1e6:.1f} مليون. افتراض سعر الماكينة {AV['mp_lo']//1000}–{AV['mp_hi']//1000} ألف. منفصل عن إجمالي 2026.", GR)]:
+    rect(s, x, 4.6, 4.05, 2.35, WHITE, LINE)
+    rect(s, x, 4.6, 4.05, 0.07, col)
+    text(s, x + 0.15, 4.72, 3.75, 0.3, t, 12, INK2, True)
+    text(s, x + 0.15, 5.0, 3.75, 0.45, big, 20, col if col == GN else INK, True, anchor='m')
+    text(s, x + 0.15, 5.48, 3.75, 1.4, body_, 10, INK2, spacing=1.05)
 tag('vendors')
 
 # ---------- final order: 9-slide main deck, then appendix; drop agenda and the separate impact slide

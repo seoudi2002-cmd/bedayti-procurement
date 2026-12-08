@@ -101,3 +101,21 @@ for lab, v in [('إجمالي وفر 2026', "='ملخص الوفر'!C21"), ('ت�
     r += 1; body(cr.cell(r, 1, lab), bold=True)
     body(cr.cell(r, 5, v if v is not None else f'=E{r-2}-E{r-1}'), NUM, lab == 'صافي الوفر')
 r += 1; cr.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7); body(cr.cell(r, 1, P['net']['t']))
+# cost avoided by the Horus contract vs owning and running the same fleet (user approved 08/12/2026); not in the 2026 total
+A = P['avoid']
+r += 2
+cr.cell(r, 1, 'تكلفة تم تجنبها بعقد حورس (سنويًا) · منفصلة عن إجمالي وفر 2026').font = F(12, True, OR)
+r += 1; header(cr, r, ['الموديل', 'الفئة', 'عدد الماكينات', 'سعر الحبر · العمر (صفحة)', 'الطباعة الشهرية', 'أحبار ودرامات (أدنى)', 'أحبار ودرامات (أعلى)'])
+for x in A['rows']:
+    r += 1
+    for k, v in enumerate([x['model'], x['cls'], x['n'], f"{x['toner']:,} · {x['ty']:,}", x['pages'], round(x['c_lo'], 2), round(x['c_hi'], 2)], 1):
+        body(cr.cell(r, k, v), NUM if k in (5, 6, 7) else None)
+for lab, lo, hi in [('الأحبار والدرامات حسب الطباعة الفعلية', A['cons_lo'], A['cons_hi']),
+                    (f"الماكينات موزعة على {A['life']} سنوات + صيانة {int(A['mnt']*100)}% (متوسط سعر {A['mp_lo']:,} – {A['mp_hi']:,} جنيه)", A['fleet_lo'], A['fleet_hi']),
+                    ('تكلفة الملكية الذاتية في السنة', A['own_lo'], A['own_hi']),
+                    ('تكلفة عقد حورس في السنة (شامل الضريبة)', A['horus'], A['horus']),
+                    ('التكلفة التي تم تجنبها في السنة', A['lo'], A['hi'])]:
+    r += 1; body(cr.cell(r, 1, lab), bold=True); cr.merge_cells(start_row=r, start_column=1, end_row=r, end_column=5)
+    body(cr.cell(r, 6, round(lo, 2)), NUM, True); body(cr.cell(r, 7, round(hi, 2)), NUM, True)
+for t in [A['method'], A['assume'] + ' ' + A['sep']]:
+    r += 1; cr.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7); body(cr.cell(r, 1, t)); cr.row_dimensions[r].height = 34

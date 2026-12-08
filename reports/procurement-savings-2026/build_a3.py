@@ -287,8 +287,8 @@ page7 = f'''
 <div class="body">
  {ext.tows_row()}
  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">{ext.prio_blocks()}</div>
- {ext.prio_foot()}
- <div class="grid" style="grid-template-columns:1.25fr 1fr;align-items:start"><div>{ext.vendor_section(compact=True).split('<div class="xvc">')[0]}</div><div class="xvc" style="grid-template-columns:1fr">{ext.vendor_section(compact=True).split('<div class="xvc">')[1]}</div>
+ {ext.prio_foot(avoid=True)}
+ <div class="grid" style="grid-template-columns:1.25fr 1fr;align-items:start"><div>{ext.vendor_section(compact=True).split('<div class="xvc">')[0]}</div><div class="xvc" style="grid-template-columns:1fr">{ext.vendor_section(compact=True).split('<div class="xvc">')[1].replace(ext.avoid_box(compact=True), '')}</div>
 </div>
 {foot('المسؤول والتوقيت والمستهدف موسومة «مقترح» لحين الاعتماد')}
 </section>'''
