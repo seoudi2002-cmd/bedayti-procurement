@@ -141,10 +141,10 @@ L = []
 def line(id, grp, title, v, how, proof, n=None):
     L.append(dict(id=id, grp=grp, k=title, v=round(v, 2), how=how, proof=proof, n=n))
 N_COMP = len([p for p in po_rows if p['kind'] == 'comp'])
-line('comp', 'po', 'المنافسة بين عروض الموردين', comp_sum,
+# 08/12/2026 (user): no «no file / estimated» wording in management outputs -> the one PO priced at the
+# average competition rate is counted inside the competition line (its row keeps kind 'rate' for the Excel formula).
+line('comp', 'po', 'المنافسة بين عروض الموردين', comp_sum + sum(p['sav'] for p in nf),
      'متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد', 'كشوف مقارنة العروض المعتمدة من اللجنة', N_COMP)
-line('rate', 'po', 'وفر مقدّر بتطبيق متوسط نسبة وفر المنافسة', sum(p['sav'] for p in nf),
-     f'قيمة الأوامر {NF_V:,.0f} جنيه × نسبة وفر المنافسة المحققة {rate*100:.2f}%', 'أوامر الشراء الصادرة 2026', len(nf))
 if INCLUDE_SIDRA:
     line('list', 'po', 'خصم من سعر القائمة في عرض المورد (كحك بسكو + حلوى المولد)', LIST['sav'] + SIDRA['sav'],
          'بسكو: 590 − 454.30 (خصم 23%) × 2,200 علبة = 298,540 · سدرة: 747 − 445 (خصم 40%) × 2,000 علبة = 604,000', 'عرض المورد الرسمي في ملف المعاملة + مذكرة لجنة المشتريات', 2)

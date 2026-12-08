@@ -23,7 +23,7 @@ sw = sheet('تحليل SWOT وأولويات 2027', [18, 46, 18, 70, 42], tab=OR
 band(sw, 'استدامة وفر المشتريات وتحليل SWOT وأولويات 2027', 'نهائي بعد المطابقة الكاملة مع فولدر المعاملات (06/12/2026) · البيانات حتى ' + P['data_to'], 5)
 sw.cell(4, 1, 'أساس قياس كل جنيه في الإجمالي').font = F(12, True, OR)
 header(sw, 5, ['أساس القياس', 'الوصف', 'الوفر', 'نوع الإثبات · التكرار', 'الربط بملخص الوفر'])
-LREF = {'comp': 'C11', 'rate': 'C12', 'list': 'C13', 'nego': 'C14', 'ar_inc': 'C16', 'ar_sur': 'C17', 'horus': 'C18', 'agora': 'C19', 'horus_own': 'C20'}
+LREF = {'comp': 'C11', 'list': 'C12', 'nego': 'C13', 'ar_inc': 'C16', 'ar_sur': 'C17', 'horus': 'C18', 'agora': 'C19', 'horus_own': 'C20'}
 for i, b in enumerate(P['basis']):
     r = 6 + i
     body(sw.cell(r, 1, b['k']), bold=True); body(sw.cell(r, 2, b['d']))
@@ -87,7 +87,7 @@ header(cr, 5, ['المورد', 'الخدمة', 'الحالة', 'المدة وا�
 for i, c_ in enumerate(P['contracts_reg']):
     r = 6 + i
     vals = [c_['sup'], c_['svc'], c_['status'], c_['term'], round(c_['paid'], 2), round(c_['sav'], 2) if c_['sav'] else '—',
-            c_['nxt'] + ('' if c_['nxt'] == 'لا يوجد' else ' (مقترح)')]
+            c_['nxt'] + ('' if c_['nxt'] == 'تم الإنهاء' else ' (مقترح)')]
     for k, v in enumerate(vals, 1):
         body(cr.cell(r, k, v), NUM if k in (5, 6) and v != '—' else None, k in (1, 6))
     cr.row_dimensions[r].height = 34

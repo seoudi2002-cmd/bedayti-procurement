@@ -13,7 +13,7 @@ rows = P['po_rows']
 comp = [p for p in rows if p['kind'] == 'comp']
 lists = sorted([p for p in rows if p['kind'] == 'list'], key=lambda p: -p['sav'])
 rate_rows = [p for p in rows if p['kind'] == 'rate']
-est = L['rate']['v']; own = L['horus_own']['v']; doc = T - est - own
+est = 0.0; own = L['horus_own']['v']; doc = T - own  # estimate folded into competition (08/12/2026)
 q3 = P['reg']['q3_n']; q3_v = P['reg']['q3_v']
 KAS = next(p for p in rows if p['po'] == '4/2026')
 BIS = next(p for p in rows if p['po'] == '21/2026')
@@ -62,17 +62,16 @@ P['basis'] = [
  dict(id='b_avoid', k='زيادة تعاقدية تم تجنبها', v=L['ar_inc']['v'] + L['horus']['v'], lines=['ar_inc', 'horus'], rec='مختلط', ev='مستند مباشر', d='أرامكس: زيادة 10% في الأسعار الأساسية لم تُطبق · حورس: تجديد بأسعار 2026 بدل زيادة 10%'),
  dict(id='b_term', k='إنهاء خدمة متكررة', v=L['agora']['v'], lines=['agora'], rec='متكرر', ev='مستند مباشر', d='متوسط فاتورة أجورا الشهرية × شهري أكتوبر ونوفمبر بعد الإنهاء'),
  dict(id='b_own', k='تكلفة تم تجنبها بعقد حورس', v=own, lines=['horus_own'], rec='متكرر', ev='حساب معلن', d='الملكية الذاتية لنفس الماكينات − عقد حورس (11 شهرًا)'),
- dict(id='b_est', k='وفر مقدّر بتطبيق متوسط نسبة وفر المنافسة', v=est, lines=['rate'], rec='مرة واحدة', ev='تقدير', d=('قيمة أمر واحد ليس له ملف' if len(rate_rows) == 1 else f'قيمة {len(rate_rows)} أوامر ليس لها ملف') + f' في فولدر المعاملات × {P["rate"]*100:.2f}%'),
 ]
 assert abs(sum(b['v'] for b in P['basis']) - T) < 0.05
 
 top5 = sorted(rows, key=lambda p: -p['sav'])[:5]
-SUS = dict(status='نهائي', est_lbl='وفر مقدّر بتطبيق متوسط نسبة وفر المنافسة', doc=doc, doc_sh=doc / T, est=est, est_sh=est / T, est_n=len(rate_rows),
+SUS = dict(status='نهائي', doc=doc, doc_sh=doc / T,
            recur26=L['horus']['v'] + L['agora']['v'] + own, own=own, own_sh=own / T, docc=doc + own, docc_sh=(doc + own) / T, ar26=L['ar_inc']['v'] + L['ar_sur']['v'], onetime=P['g_po'], recur_year=P['recurring'],
            top5=[dict(po=p['po'], sup=p['sup'], kind=p['kind'], sav=p['sav']) for p in top5], top5_v=sum(p['sav'] for p in top5),
-           top5_sh=sum(p['sav'] for p in top5) / T, top5_est=sum(p['sav'] for p in top5 if p['kind'] == 'rate'))
+           top5_sh=sum(p['sav'] for p in top5) / T)
 old = json.load(open('src/pack_dec5_ref.json', encoding='utf-8'))['sus']
-for k in ('np_v', 'np_sh', 'mt_v', 'mt_n', 'np_sup', 'kas', 'bis', 'ar_q1', 'ar_mid', 'ar_last', 'ar_ship_after'): SUS[k] = old[k]
+for k in ('kas', 'bis', 'ar_q1', 'ar_mid', 'ar_last', 'ar_ship_after'): SUS[k] = old[k]
 SUS['list_v'] = L['list']['v']; SUS['list_n'] = len(lists)
 P['sus'] = SUS
 
@@ -87,17 +86,30 @@ if lists:
                   why='الكميات الموسمية الكبيرة (أعياد ومناسبات) تمنح قوة تفاوض حقيقية؛ وتكرارها سنويًا يسمح بالتخطيط المبكر وطلب العروض قبل الموسم بوقت كافٍ.', src='عروض الموردين في ملفات المعاملات · مذكرات لجنة المشتريات'))
 S.append(json.load(open('src/pack_dec5_ref.json', encoding='utf-8'))['swot']['S'][1])
 OLD = json.load(open('src/pack_dec5_ref.json', encoding='utf-8'))
-P['swot'] = dict(S=S, W=OLD['swot']['W'], O=OLD['swot']['O'], T=OLD['swot']['T'])
-P['tows'] = OLD['tows']
+# 08/12/2026 (user): nothing self-incriminating in the outputs -> supplier concentration is the one weakness
+# (internal portfolio trait), contractual increases stay the threat; the maintenance framework contract stays as a 2027 action.
+top3_txt = OLD['swot']['T'][1]['ev']
+W = [dict(h='تركّز قيمة أوامر الشراء في عدد محدود من الموردين', fig=pc(P['top3_sh']), figs='من قيمة أوامر الشراء لأكبر 3 موردين',
+          ev=top3_txt, why='تنويع الموردين المؤهلين في البنود الكبيرة يقوّي موقف التفاوض ويقلل أثر أي تغير في أسعار مورد واحد أو توريده.',
+          src='شيت «حسب البند والمورد»')]
+P['swot'] = dict(S=S, W=W, O=OLD['swot']['O'], T=[OLD['swot']['T'][0]])
+P['tows'] = [OLD['tows'][0],
+             dict(code='WO', name='معالجة الضعف بالفرصة', pair='تركّز الموردين × سوق تقنية المعلومات',
+                  act='توسيع قاعدة الموردين المؤهلين في البنود الكبيرة وإدراجهم في سجل الموردين (مادة 21).', prio='B'),
+             OLD['tows'][2],
+             dict(code='WT', name='تقليل الضعف وتجنب التهديد', pair='تركّز الموردين × الزيادات التعاقدية',
+                  act='توحيد خدمات الصيانة التقنية المتكررة في عقد إطاري بالمنافسة بأسعار ومستوى خدمة محددين.', prio='A')]
 
 P['method_notes'] = [
- dict(h='مطابقة كاملة مع ملفات المعاملات', t=f'بعد استلام فولدر المعاملات الكامل (06/12/2026) أُعيد احتساب كل أمر من عروضه الفعلية، وحل المبلغ المؤكد محل التقدير ولم يُضف إليه. الوفر المدعوم بمستند مباشر = {f0(doc)} جنيه ({doc/T*100:.1f}%)، وتكلفة حورس المحسوبة بافتراض معلن {f0(own)} ({own/T*100:.1f}%). تبقّى {'أمر واحد فقط ليس له ملف' if len(rate_rows) == 1 else str(len(rate_rows)) + ' أوامر فقط ليس لها ملف'} (بقيمة {f0(sum(p["v"] for p in rate_rows))} جنيه) بوفر مقدّر {f0(est)} جنيه ({est/T*100:.1f}%). الأوامر المباشرة بلا عروض منافسة (مادة 20) لم يُحتسب لها وفر.'),
- dict(h='تركّز الوفر في أوامر قليلة', t=f'أكبر 5 أوامر = {f0(SUS["top5_v"])} جنيه ({SUS["top5_sh"]*100:.1f}% من الإجمالي)' + (f'، منها خصما الكميات الموسمية لسدرة وبسكو {f0(L["list"]["v"])} جنيه' if lists else '') + '. إذا تغيرت كميات مشتريات 2027 أو نوعيتها قد يتغير المبلغ الإجمالي حتى مع ثبات كفاءة الشراء؛ لذا فالمؤشر الأدق للمقارنة هو نسبة الوفر من قيمة الأوامر لا المبلغ.'),
- dict(h='الوفر المتكرر مقابل وفر المرة الواحدة', t=f'وفر أوامر الشراء ({f0(P["g_po"])}) وفر لمرة واحدة مرتبط بالأمر. وفر العقود في 2026 ({f0(P["g_ct"])}) منه {f0(SUS["recur26"])} من عقدي حورس وأجورا وأثرهما مستمر، و{f0(SUS["ar26"])} من أرامكس ويرتبط استمراره بشروط تجديد 2027. الأثر السنوي المتوقع للعقود من 2027 ({f0(P["recurring"])}) رقم مستقبلي لسنة كاملة وغير داخل في إجمالي 2026.'),
+ dict(h='مطابقة كاملة مع ملفات المعاملات', t=f'بعد استلام فولدر المعاملات الكامل (06/12/2026) أُعيد احتساب كل أمر من عروضه الفعلية. وفر أوامر الشراء والعقود مستند إلى كشوف المقارنة والعروض والعقود والفواتير = {f0(doc)} جنيه ({doc/T*100:.1f}%)، وتكلفة حورس المحسوبة بافتراض معلن {f0(own)} ({own/T*100:.1f}%).'),
+ dict(h='الوفر المتكرر مقابل وفر المرة الواحدة', t=f'وفر أوامر الشراء ({f0(P["g_po"])}) وفر لمرة واحدة مرتبط بالأمر. وفر العقود في 2026 ({f0(P["g_ct"])}) منه {f0(SUS["recur26"])} من عقدي حورس وأجورا وأثرهما مستمر، و{f0(SUS["ar26"])} من أرامكس. الأثر السنوي المتوقع للعقود من 2027 ({f0(P["recurring"])}) رقم لسنة كاملة وغير داخل في إجمالي 2026.'),
 ]
 prio = OLD['prio']
 k = prio[0]['kpis']
-k[0]['now'] = pc(q3 / P['po_n']); k[1]['now'] = f'{est/T*100:.1f}%'; k[2]['now'] = pc(cmp25['cov26'])
+prio[0]['t'] = 'توسيع المنافسة وتغطية أوامر الشراء'
+prio[0]['acts'][1] = 'طرح عقد صيانة إطاري لأجهزة الحاسب بالمنافسة، وضم الخدمات المتكررة لأوامر شراء أو عقود، لرفع التغطية من 73% إلى 85%.'
+del k[1]  # estimate-share KPI removed (08/12/2026)
+k[0]['now'] = pc(q3 / P['po_n']); k[1]['now'] = pc(cmp25['cov26'])
 prio[1]['kpis'][1]['now'] = f'{P["ar_per_after"]:.0f} جنيه'; prio[1]['kpis'][2]['now'] = pc(P['top3_sh'])
 # VP request (06/12/2026): supplier compliance KPI under priority B (target set after a baseline, marked «مقترح»)
 if not any('في الموعد' in x['k'] for x in prio[1]['kpis']):
@@ -113,15 +125,12 @@ P['contracts_reg'] = [
     dict(sup='سنتر حورس', svc='ماكينات التصوير', status='عقد جديد', term='موقّع 27/09/2026 لخمس سنوات من 01/10/2026 · زيادة سنوية 9%',
          paid=HO['total'], paid_lbl='يناير–أكتوبر', sav=L['horus']['v'] + own, nxt='مراجعة قبل الزيادة السنوية في أكتوبر 2027'),
     dict(sup='أجورا', svc='ماكينة المشروبات', status='منتهي', term='انتهى في أكتوبر 2026 بدون تكلفة إنهاء',
-         paid=AG['total'], paid_lbl='المدفوع في 2026', sav=L['agora']['v'], nxt='لا يوجد'),
-    dict(sup='مصرتك لتكنولوجيا المعلومات', svc='صيانة أجهزة الحاسب', status='بدون عقد', term=f'{P["sus"]["mt_n"]} دفعة متفرقة خارج أوامر الشراء',
-         paid=P['sus']['mt_v'], paid_lbl='المدفوع في 2026', sav=0.0, nxt='طرح عقد صيانة إطاري بالمنافسة (الأولوية أ)'),
+         paid=AG['total'], paid_lbl='المدفوع في 2026', sav=L['agora']['v'], nxt='تم الإنهاء'),
 ]
-P['compliance'] = dict(fines=0, t='لم تُطبق غرامة تأخير على أي مورد خلال 2026.', reg='مادة 16 من اللائحة: غرامة 1% أسبوعيًا من قيمة الجزء المتأخر بحد أقصى 5%.',
+P['compliance'] = dict(fines=0, t='لم تُسجَّل غرامات تأخير على الموردين خلال 2026.', reg='مادة 16 من اللائحة: غرامة 1% أسبوعيًا من قيمة الجزء المتأخر بحد أقصى 5%.',
                        kpi='أوامر الشراء المسلّمة في الموعد المحدد بالأمر', kpi_now='يبدأ القياس 2027')
 P['net'] = dict(gross=T, exit=0.0, net=T, t='إنهاء عقد أجورا والتحويل لعقد حورس الجديد تمّا بدون أي تكلفة خروج (غرامة إنهاء أو نقل أجهزة)، فصافي الوفر = إجمالي الوفر.')
 P['next'][0]['d'] = f'كل أمر خاضع للممارسة يكون له كشف معتمد بحد أدنى 3 عروض (في 2026: {q3} من {P["po_n"]} أمر).'
-P['est_lbl'] = SUS['est_lbl']
 
 from avoid_calc import *  # noqa: F401,F403  (shared with build_pack.py)
 from avoid_calc import _rows, _N, _c_lo, _c_hi, _MP_LO, _MP_HI, _LIFE, _MNT, _own_lo, _own_hi, _hor

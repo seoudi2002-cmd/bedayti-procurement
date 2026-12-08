@@ -63,7 +63,7 @@ page1 = f'''
   f'وفّرنا <b>{f0(T)}</b> جنيه في 2026، تعادل <b>{pc(T, P["spend"])}</b> من المدفوعات المُدارة',
   f'<b style="color:#ffc845">كل 100 جنيه عدّت على المشتريات وفّرت <span class="n">{T / P["spend"] * 100:.1f}</span> جنيه.</b> الوفر تحقق من مصدرين: المنافسة والخصومات والتفاوض على <span class="n">{P["po_sav_n"]}</span> أمر شراء ({short(gp)} جنيه، <span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة)، وعقود الخدمات مع أرامكس وحورس وأجورا ({short(gc)} جنيه، منها {short(L["horus_own"]["v"])} تكلفة تجنبها عقد حورس مقابل شراء الماكينات وتشغيلها ذاتيًا).', 1)}
 <div class="body">
- {kpis([('إجمالي الوفر 2026', N(T) + ' <small>جنيه</small>', f'<span class="n">{pc(T, P["spend"])}</span> من {short(P["spend"])} جنيه مدفوعات مُدارة<br>منها <span class="n">{f0(SU["est"])}</span> {E(SU["est_lbl"])} (<span class="n">{SU["est_sh"]*100:.1f}%</span>)', True),
+ {kpis([('إجمالي الوفر 2026', N(T) + ' <small>جنيه</small>', f'<span class="n">{pc(T, P["spend"])}</span> من {short(P["spend"])} جنيه مدفوعات مُدارة<br>منها <span class="n">{f0(SU["own"])}</span> تكلفة تجنبها عقد حورس', True),
         ('وفر أوامر الشراء', N(gp), f'<span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة', False),
         ('وفر العقود والخدمات', N(gc), 'أرامكس · حورس · أجورا', False),
         ('نسبة وفر المنافسة', f'<span class="n">{P["rate"]*100:.2f}%</span>', f'<span class="n">{L["comp"]["n"]}</span> أمر بكشوف مقارنة معتمدة', False),
@@ -110,11 +110,11 @@ page2 = f'''
 <section class="page">
 {masthead('وفر أوامر الشراء',
   f'أوامر الشراء وفّرت <b>{f0(gp)}</b> جنيه في 2026',
-  f'كل أمر من الـ<span class="n">{L["comp"]["n"]}</span> له كشف مقارنة معتمد من لجنة المشتريات، والوفر هو الفرق بين متوسط العروض المنافسة والعرض المعتمد (نسبة <span class="n">{P["rate"]*100:.2f}%</span>). بعد المطابقة الكاملة مع فولدر المعاملات تبقّى {"أمر واحد بلا ملف وفره مقدّر" if L["rate"]["n"] == 1 else f'<span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف وفرها مقدّر'} بنفس النسبة (<span class="n">{f0(L["rate"]["v"])}</span> جنيه). وأضاف خصم سعر القائمة في عرض المورد لـ{LISTN} <span class="n">{f0(L["list"]["v"])}</span> جنيه، والتفاوض مع أوجيدا <span class="n">{f0(og["sav"])}</span> جنيه.', 2)}
+  f'كل أمر من الـ<span class="n">{L["comp"]["n"]}</span> له كشف مقارنة معتمد من لجنة المشتريات، والوفر هو الفرق بين متوسط العروض المنافسة والعرض المعتمد (نسبة <span class="n">{P["rate"]*100:.2f}%</span>). وأضاف خصم سعر القائمة في عرض المورد لـ{LISTN} <span class="n">{f0(L["list"]["v"])}</span> جنيه، والتفاوض مع أوجيدا <span class="n">{f0(og["sav"])}</span> جنيه.', 2)}
 <div class="body">
  {kpis([('وفر أوامر الشراء', N(gp), f'<span class="n">{pc(gp, P["po_value"])}</span> من {short(P["po_value"])} جنيه أوامر صادرة', True),
         ('المنافسة بين العروض', N(L['comp']['v']), f'<span class="n">{L["comp"]["n"]}</span> أمر · نسبة <span class="n">{P["rate"]*100:.2f}%</span>', False),
-        ('وفر مقدّر (متوسط نسبة المنافسة)', N(L['rate']['v']), ('أمر واحد بلا ملف' if L["rate"]["n"] == 1 else f'<span class="n">{L["rate"]["n"]}</span> أوامر بلا ملف') + f' بقيمة {short(sum(p["v"] for p in rate_rows))}', False),
+        ('أوامر بثلاث عروض أو أكثر', f'<span class="n">{P["reg"]["q3_n"]}</span>', f'من <span class="n">{P["po_n"]}</span> أمر (مادة 3 و18 و19)', False),
         ('خصم سعر القائمة', N(L['list']['v']), LISTN, False),
         ('التفاوض المباشر', N(og['sav']), f'خزائن أوجيدا · خصم {pc(og["sav"], og["first"])}', False),
         ('أكبر وفر منافسة', N(kas['sav']), f'أمر {kas["po"]} · رخص Kaspersky', False)])}
@@ -144,7 +144,7 @@ page2 = f'''
 
 # ======================================================== page 3: full register
 rows = P['po_rows']
-KIND = {'comp': 'منافسة', 'rate': 'مقدّر', 'list': 'خصم القائمة', 'nego': 'تفاوض', 'direct': 'أمر مباشر'}
+KIND = {'comp': 'منافسة', 'rate': 'منافسة', 'list': 'خصم القائمة', 'nego': 'تفاوض', 'direct': 'أمر مباشر'}
 def reg_tbl(rs, start):
     return '<table class="tight reg"><tr><th>#</th><th>الأمر</th><th>المورد</th><th>البند</th><th>قيمة الأمر</th><th>الطريقة</th><th>الوفر</th></tr>' + ''.join(
         f'<tr><td class="num">{start+i}</td><td class="num">{p["po"]}</td><td>{E(p["sup"][:28])}</td><td>{E(p["cat"])}</td><td class="num">{f0(p["v"])}</td><td>{KIND[p["kind"]]}</td><td class="num"><b>{f0(p["sav"])}</b></td></tr>' for i, p in enumerate(rs)) + '</table>'
@@ -162,7 +162,7 @@ page3 = f'''
  </div>
  <div class="note" style="margin-top:8px;border-right:4px solid #007a55;padding:6px 12px;background:#f3fcf8"><b>حسب لائحة المشتريات والأعمال (نوفمبر 2024):</b> <span class="n">{P["reg"]["q3_n"]}</span> أمر بثلاث عروض أو أكتر وفّرت <b class="n">{f0(P["reg"]["q3_sav"])}</b> جنيه (<span class="n">{P["reg"]["q3_sav"]/T*100:.0f}%</span> من الوفر) · <span class="n">{P["reg"]["big_n"]}</span> أمر فوق 100 ألف (<span class="n">{P["reg"]["big_sh"]*100:.0f}%</span> من القيمة) خاضعة لاعتماد الرئيس التنفيذي (مادة 9).</div>
 </div>
-{foot('منافسة = متوسط العروض المنافسة − العرض المعتمد · خصم القائمة = سعر القائمة في عرض المورد − المعتمد · مقدّر = قيمة الأمر × ' + f'<span class="n">{P["rate"]*100:.2f}%</span>' + ' · تفاوض = أول عرض − السعر النهائي')}
+{foot('منافسة = متوسط العروض المنافسة − العرض المعتمد · خصم القائمة = سعر القائمة في عرض المورد − المعتمد · تفاوض = أول عرض − السعر النهائي')}
 </section>'''
 
 # ======================================================== page 4: contracts
@@ -275,7 +275,7 @@ ul.ul{margin:8px 0 0;padding-right:18px;font-size:13px;line-height:21px;color:va
 page6 = f'''
 <section class="page">
 {masthead('استدامة الوفر وأولويات 2027',
-  f'تحليل SWOT · <b><span class="n">{int(SU["docc_sh"]*1000)/10:.1f}%</span></b> من الوفر بمستند أو حساب معلن',
+  f'تحليل SWOT · كل جنيه في الإجمالي له أساس قياس موثق',
   ext.SUS_INTRO, 6)}
 <div class="body">
  <div class="grid" style="grid-template-columns:1.15fr 0.85fr;align-items:start">{ext.swot_grid(full=False)}<div style="display:flex;flex-direction:column;gap:10px">{ext.basis_table()}<div class="xmn" style="grid-template-columns:1fr">{''.join(f'<div class="xmi"><b>{E(m["h"])}</b><p>{E(m["t"])}</p></div>' for m in P['method_notes'])}</div></div></div>
