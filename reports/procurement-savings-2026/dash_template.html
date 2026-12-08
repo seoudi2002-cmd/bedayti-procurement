@@ -1,0 +1,363 @@
+<title>لوحة وفر المشتريات 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: executive dashboard for the CFO and board, Bedayti identity
+   IDEA the Bedayti print dashboard made live: every figure opens the rows behind it
+   PICTURE savings by line as long horizontal bars, monthly stacked bars, cumulative curve
+   COLOUR white ground, Bedayti gray #53565a masthead, orange #df5c16 leads, green #00c389 for totals
+   TYPE GE SS Two (Arabic) + Century Gothic (figures), embedded
+   LAYOUT sidebar + masthead + KPI row + two-column cards on laptop; tabs and one column on phone */
+@font-face{font-family:"GE SS Two";src:url(data:font/woff2;base64,__GE300__) format("woff2");font-weight:300;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"GE SS Two";src:url(data:font/woff2;base64,__GE500__) format("woff2");font-weight:500;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"GE SS Two";src:url(data:font/woff2;base64,__GE700__) format("woff2");font-weight:700;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"CG";src:url(data:font/woff2;base64,__CG400__) format("woff2");font-weight:400}
+@font-face{font-family:"CG";src:url(data:font/woff2;base64,__CG700__) format("woff2");font-weight:700}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--panel:light-dark(#ffffff,#1f2024);--soft:light-dark(#f6f6f6,#26272c);--line:light-dark(#e3e3e3,#34363b);--ink:light-dark(#222222,#f1f1f1);--ink2:light-dark(#555555,#b9babd);--mute:light-dark(#777777,#9a9ba0);--or:#df5c16;--gr:#53565a;--grm:light-dark(#53565a,#8b8e93);--ye:#ffc845;--gn:light-dark(#007a55,#2fd4a0);--gnb:light-dark(#effaf5,#173328);--fs:15px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 var(--fs)/1.6 "GE SS Two","CG",Tahoma,sans-serif;direction:rtl;overflow-x:clip}
+.n{font-family:"CG","GE SS Two",sans-serif;font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--gr);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side img{width:120px;margin:0 8px 18px}
+.side a{color:#e4e4e4;text-decoration:none;padding:10px 12px;font-size:15px;display:flex;gap:10px;align-items:center;border-right:3px solid transparent}
+.side a:hover{background:#ffffff14}
+.side a.on{background:#ffffff1f;color:#fff;border-right-color:var(--or);font-weight:700}
+.side svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.tools{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding:0 8px}
+.tools button,.btn{font:inherit;font-size:13px;background:#ffffff1a;color:#fff;border:1px solid #ffffff33;padding:6px 10px;cursor:pointer}
+.tools button:hover{background:#ffffff33}
+.main{min-width:0}
+.mast{background:var(--gr);color:#fff;padding:26px max(3vw,16px) 22px;position:relative;overflow:hidden}
+.mast:after{content:"";position:absolute;left:-60px;top:-120px;width:420px;height:420px;background:url(data:image/png;base64,__EMB__) center/contain no-repeat;opacity:.08;pointer-events:none}
+.kick{color:var(--ye);font-size:14px;font-weight:500}
+.mast h1{margin:6px 0 4px;font-size:clamp(24px,3vw,36px);line-height:1.3;font-weight:700}
+.mast h1 b{color:var(--ye)}
+.mast p{margin:0;color:#e3e3e3;max-width:980px;font-size:15px}
+.rgd{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:6px}.rgi{border:1px solid var(--border,#e5e5e5);border-right:4px solid #b5470e;padding:8px 10px}.rgi.gn{border-right-color:#007a55}.rgi b{display:block;font-size:13.5px}.rgi b em{font-style:normal;color:#b5470e;font-size:11.5px;margin-right:4px}.rgi.gn b em{color:#007a55}.rgi span{display:block;font-size:12px;line-height:18px;color:#53565a}
+.nx{margin:0;padding-right:20px;font-size:14px;line-height:22px;color:var(--ink)}.nx li{margin-bottom:6px}.nx b{display:block}.nx span{color:var(--ink2);font-size:13px}
+.strip{height:5px;display:flex}.strip i{flex:1}
+.wrap{padding:20px max(3vw,16px) 40px;display:flex;flex-direction:column;gap:16px;max-width:1500px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-top:4px solid var(--or);padding:12px 14px;background:var(--panel);cursor:pointer;text-align:right;font:inherit;color:inherit}
+.kpi:hover{background:var(--soft)}
+.kpi.hl{border-top-color:#00c389;background:var(--gnb)}
+.kpi .l{font-size:13px;color:var(--ink2);font-weight:500}
+.kpi .v{font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.35;white-space:nowrap}
+.kpi .s{font-size:12.5px;color:var(--mute)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:1.1fr 1fr 0.9fr}
+.g2w{grid-template-columns:1.3fr .7fr}
+.card{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.card h3{margin:0;font-size:17px;line-height:1.5}
+.card h3 b{color:var(--or)}
+.sub{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(120px,var(--lw,260px)) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:2px 0}
+.row:hover .lab{color:var(--or)}
+.row .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .lab small{color:var(--mute);margin-right:6px}
+.track{height:16px;background:var(--soft)}
+.track i{display:block;height:100%;transition:width .8s ease}
+.row .val{font-weight:700;min-width:80px;text-align:left}
+.total{display:flex;justify-content:space-between;background:var(--gnb);border-right:4px solid #00c389;padding:8px 12px;margin-top:10px;font-weight:700}
+.cols{display:flex;align-items:flex-end;gap:6px;height:220px;padding-top:18px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;position:relative;cursor:pointer}
+.col span{font-size:11.5px;text-align:center;font-weight:700}
+.col i{display:block;transition:height .8s ease}
+.xl{display:flex;gap:6px}.xl div{flex:1;text-align:center;font-size:11.5px;color:var(--mute)}
+.legend{display:flex;gap:16px;font-size:13px;flex-wrap:wrap;margin-bottom:4px}
+.legend i{display:inline-block;width:11px;height:11px;margin-left:6px;vertical-align:-1px}
+.fig{position:relative;height:230px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:11.5px "CG",sans-serif;fill:var(--mute)}
+.fig .vl{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--soft);color:var(--ink2);text-align:right;padding:7px 8px;border-bottom:2px solid var(--or);white-space:nowrap;cursor:pointer;user-select:none}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:left;white-space:nowrap;font-family:"CG","GE SS Two",sans-serif;font-variant-numeric:tabular-nums}
+tr.tot td{background:var(--or);color:#fff;font-weight:700}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px;cursor:pointer}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+input[type=search],select{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px}
+.donut{display:flex;align-items:center;gap:24px;justify-content:center;flex-wrap:wrap}
+.big{font-size:28px;font-weight:700}
+.note{font-size:13px;color:var(--ink2)}
+.ok{color:var(--gn);font-weight:700}
+.drawer{position:fixed;inset:0;background:#0007;display:flex;justify-content:flex-start;z-index:50}
+.drawer[hidden]{display:none!important}
+.dpanel{width:min(720px,100%);background:var(--bg);height:100%;overflow:auto;padding:20px 20px 40px;box-shadow:0 0 30px #0004}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dhead h2{margin:0;font-size:20px}
+.x{font:inherit;font-size:20px;background:none;border:0;color:var(--ink);cursor:pointer}
+.dsum{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:14px}
+.dsum b{font-size:18px}
+.dl{font:inherit;font-size:13px;background:var(--or);color:#fff;border:0;padding:6px 12px;cursor:pointer;text-decoration:none}
+.show{position:fixed;inset:0;background:var(--gr);color:#fff;z-index:60;display:flex;flex-direction:column}
+.show[hidden]{display:none!important}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:4vh 8vw;gap:18px}
+.slide .k{color:var(--ye);font-size:18px}
+.slide .h{font-size:clamp(28px,4.5vw,58px);font-weight:700;line-height:1.25}
+.slide .h b{color:var(--ye)}
+.slide .p{font-size:clamp(16px,1.8vw,22px);color:#e6e6e6;max-width:1100px}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;gap:10px}
+.mtabs{display:none}
+.memo{background:var(--gr);color:#fff;border-right:6px solid var(--ye);padding:12px 18px;font-size:clamp(17px,1.8vw,22px);font-weight:700}
+.memo b{color:var(--ye)}
+.wf{display:flex;gap:8px;height:270px;border-bottom:1px solid var(--line);padding-top:26px;margin-top:6px}
+.wf .c{flex:1;position:relative;cursor:pointer}
+.wf .c i{position:absolute;left:10%;right:10%;transition:opacity .6s}
+.wf .c:hover i{filter:brightness(1.1)}
+.wf .c span{position:absolute;left:-6px;right:-6px;text-align:center;font-weight:700;font-size:12.5px;white-space:nowrap}
+.wf .c .dash{position:absolute;left:-8px;width:calc(10% + 8px);border-top:1px dashed var(--mute);opacity:.6}
+.wfx{display:flex;gap:8px;margin-top:6px}.wfx div{flex:1;text-align:center;font-size:12px;color:var(--ink2);line-height:1.35}
+.wfg{display:flex;gap:8px;margin-bottom:2px}.wfg div{text-align:center;font-size:13px;font-weight:700;border-top:4px solid;padding-top:4px}
+.wf .k,.wfkn{display:none}
+.story{border:1px solid var(--line);background:var(--panel);padding:14px 16px}
+.story h3{margin:0 0 2px;font-size:19px}.story h3 b{color:var(--or)}
+.sbody{display:grid;grid-template-columns:1fr 56px 1fr;gap:10px;margin:10px 0}
+.sbox{padding:12px 14px;border-right:5px solid #c4c5c7;background:var(--soft)}
+.sbox.af{border-right-color:#00c389;background:var(--gnb)}
+.sbox h4{margin:0 0 8px;font-size:15px;color:var(--ink2)}.sbox.af h4{color:var(--gn)}
+.sbox dt{font-size:12.5px;color:var(--mute)}.sbox dd{margin:0 0 8px;font-size:18px;font-weight:700}
+.sarr{display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--or);font-weight:700}
+.sres{background:var(--gr);color:#fff;border-right:6px solid var(--ye);padding:12px 18px;cursor:pointer}
+.sres .big{font-size:clamp(20px,2.2vw,28px);font-weight:700;color:#fff}.sres .big b{color:var(--ye)}
+.sres .s{color:#ddd;font-size:13.5px}
+@media(max-width:700px){.sbody{grid-template-columns:1fr}.sarr{transform:rotate(-90deg);height:30px}.wf .full{display:none}.wf .k{display:block;font-size:11px}.wfkn{display:inline}.wfx div{font-size:10.5px}.wf,.wfx,.wfg{gap:4px}}
+@media(max-width:1100px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{display:none}.mtabs{display:flex;overflow-x:auto;background:var(--gr);position:sticky;top:0;z-index:20}.mtabs a{flex:none;color:#ddd;padding:10px 14px;white-space:nowrap;text-decoration:none;font-size:14px}.mtabs a.on{color:#fff;border-bottom:3px solid var(--or)}.grid,.g3,.g2w{grid-template-columns:1fr}.row{--lw:150px!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){.track i,.col i{transition:none}}
+</style>
+<div class="app">
+ <nav class="side" aria-label="الأقسام">
+  <img src="data:image/svg+xml;base64,__LOGO__" alt="بدايتي">
+  <div id="nav"></div>
+  <div class="tools"><button id="fsm" title="تصغير الخط">أ−</button><button id="fsp" title="تكبير الخط">أ+</button><button id="pres">وضع العرض</button></div>
+ </nav>
+ <div class="main">
+  <div class="mtabs" id="mtabs"></div>
+  <div id="page"></div>
+ </div>
+</div>
+<div class="drawer" id="drawer" hidden><div class="dpanel" role="dialog" aria-modal="true"><div class="dhead"><div><h2 id="dt"></h2><div class="note" id="dn"></div></div><button class="x" id="dx" aria-label="إغلاق">✕</button></div><div class="dsum" id="ds"></div><div class="scroll" id="db"></div></div></div>
+<div class="show" id="show" hidden><div class="slides" id="slides"></div><div class="sbar"><button class="btn" id="sp">السابق</button><span id="sc" class="n"></span><button class="btn" id="sn">التالي</button><button class="btn" id="sx">إنهاء العرض</button></div></div>
+<script id="data">window.DATA = __DATA__;</script>
+<script>
+{
+const P = window.DATA, M = P.months, T = P.total;
+const MS = ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0 = v => Math.round(v).toLocaleString('en-US');
+const N = v => `<span class="n">${f0(v)}</span>`;
+const pct = (a, b, d = 1) => `<span class="n">${(100 * a / b).toFixed(d)}%</span>`;
+const short = v => v >= 1e6 ? `<span class="n">${(v / 1e6).toFixed(2).replace(/\.?0+$/, '')}</span> مليون` : `<span class="n">${f0(v / 1e3)}</span> ألف`;
+const L = Object.fromEntries(P.lines.map(l => [l.id, l]));
+const KIND = {comp: 'المنافسة بين العروض', rate: 'بنفس نسبة المنافسة', list: 'خصم من سعر القائمة', nego: 'تفاوض مباشر'};
+const AR = P.aramex, X = P.cmp25, HO = P.horus, AG = P.agora;
+const arTot = L.ar_inc.v + L.ar_sur.v;
+const ICON = {stories: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', overview: '<path d="M3 13h8V3H3zM13 21h8v-8h-8zM3 21h8v-6H3zM13 11h8V3h-8z"/>', po: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>', contracts: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', aramex: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', compare: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', check: '<path d="M20 6 9 17l-5-5"/>'};
+const PAGES = [['overview', 'نظرة عامة'], ['stories', 'قصص نجاح'], ['po', 'وفر أوامر الشراء'], ['contracts', 'وفر العقود'], ['aramex', 'أرامكس'], ['compare', 'مقارنة 2025'], ['check', 'المطابقة والمنهجية']];
+
+/* ---------- drawer: every number opens its rows */
+let csvRows = [];
+function drawer(title, note, cols, rows, sumCol, plain) {
+  $('#dt').textContent = title; $('#dn').textContent = note || '';
+  const sum = sumCol ? rows.reduce((a, r) => a + (+r[sumCol] || 0), 0) : null;
+  $('#ds').innerHTML = `<div>عدد البنود <b class="n">${rows.length}</b></div>` + (sumCol ? `<div>${plain || 'الإجمالي'} <b class="n">${f0(sum)}</b>${plain ? '' : ' <span class="ok">✓ مطابق للرقم المعروض</span>'}</div>` : '') + `<button class="dl" id="csv">تنزيل CSV</button>`;
+  $('#db').innerHTML = `<table><tr>${cols.map(c => `<th class="${c.n ? 'num' : ''}">${c.t}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.n ? 'num' : ''}">${c.n ? N(r[c.k]) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')}</table>`;
+  csvRows = [cols.map(c => c.t), ...rows.map(r => cols.map(c => c.n ? Math.round(r[c.k] * 100) / 100 : r[c.k]))];
+  $('#csv').onclick = async () => { const s = '\ufeff' + csvRows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'); const blob = new Blob([s], {type: 'text/csv'}); const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null; if (dl) { try { await dl.save({filename: title + '.csv', data: blob}); } catch (e) {} return; } try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = title + '.csv'; a.click(); } catch (e) {} };
+  $('#drawer').hidden = false;
+}
+$('#dx').onclick = () => $('#drawer').hidden = true;
+$('#drawer').onclick = e => { if (e.target.id === 'drawer') $('#drawer').hidden = true; };
+const poCols = [{t: 'الأمر', k: 'po'}, {t: 'التاريخ', k: 'date'}, {t: 'المورد', k: 'sup'}, {t: 'البند', k: 'cat'}, {t: 'الطريقة', k: 'kindT'}, {t: 'قيمة الأمر', k: 'v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}];
+P.po_rows.forEach(p => p.kindT = KIND[p.kind]);
+const lineCols = [{t: 'البند', k: 'k'}, {t: 'الطريقة', k: 'how'}, {t: 'الوفر', k: 'v', n: 1}];
+const OPEN = {
+  ar: () => drawer('وفر أرامكس', 'تثبيت الأسعار + خفض الرسوم الإضافية، شهرًا بشهر', [{t: 'الشهر', k: 'mn'}, {t: 'الشحنات', k: 'ship', n: 1}, {t: 'تثبيت الأسعار', k: 'inc', n: 1}, {t: 'خفض الرسوم', k: 'sur', n: 1}, {t: 'الوفر', k: 'both', n: 1}], AR, 'both'),
+  kas: () => { const k = kasR(); drawer('رخص Kaspersky', 'العرض المعتمد مقابل متوسط العروض المنافسة', [{t: 'الأمر', k: 'po'}, {t: 'المورد الفائز', k: 'sup'}, {t: 'العرض المعتمد', k: 'win_v', n: 1}, {t: 'العروض المنافسة', k: 'alt'}, {t: 'متوسطها', k: 'alt_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], [k], 'sav'); },
+  total: () => drawer('إجمالي الوفر 2026', 'سبعة بنود: ثلاثة من أوامر الشراء وأربعة من العقود', lineCols, P.lines, 'v'),
+  po: () => drawer('وفر أوامر الشراء', `${P.po_sav_n} أمر شراء`, poCols, P.po_rows, 'sav'),
+  ct: () => drawer('وفر العقود والخدمات', 'أرامكس وحورس وأجورا', lineCols, P.lines.filter(l => l.grp === 'ct'), 'v'),
+  comp: () => drawer('المنافسة بين العروض', 'العرض المعتمد مقابل متوسط العروض المنافسة في كشف المقارنة', [{t: 'الأمر', k: 'po'}, {t: 'المورد الفائز', k: 'sup'}, {t: 'العرض المعتمد', k: 'win_v', n: 1}, {t: 'العروض المنافسة', k: 'alt'}, {t: 'متوسطها', k: 'alt_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'comp'), 'sav'),
+  rate: () => drawer('أوامر بنفس نسبة المنافسة', `قيمة الأمر × ${(P.rate * 100).toFixed(2)}%`, poCols, P.po_rows.filter(p => p.kind === 'rate'), 'sav'),
+  list: () => drawer('خصم من سعر القائمة الرسمي', 'سعر القائمة في عرض بسكو − السعر المعتمد', [{t: 'الأمر', k: 'po'}, {t: 'المورد', k: 'sup'}, {t: 'سعر القائمة', k: 'alt_v', n: 1}, {t: 'السعر المعتمد', k: 'win_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'list'), 'sav'),
+  nego: () => drawer('التفاوض المباشر', 'أول عرض − المدفوع فعليًا', [{t: 'الأمر', k: 'po'}, {t: 'المورد', k: 'sup'}, {t: 'أول عرض', k: 'alt_v', n: 1}, {t: 'المدفوع فعليًا', k: 'win_v', n: 1}, {t: 'الوفر', k: 'sav', n: 1}], P.po_rows.filter(p => p.kind === 'nego'), 'sav'),
+  ar_inc: () => drawer('تثبيت أسعار أرامكس', '10% من كل فاتورة شهرية', [{t: 'الشهر', k: 'mn'}, {t: 'رقم الفاتورة', k: 'inv'}, {t: 'الفاتورة', k: 'tot', n: 1}, {t: 'الوفر', k: 'inc', n: 1}], AR, 'inc'),
+  ar_sur: () => drawer('خفض رسوم أرامكس', `(الأجرة × ${(P.r_q1 * 100).toFixed(1)}% − الرسوم الفعلية) × 1.14`, [{t: 'الشهر', k: 'mn'}, {t: 'الشحنات', k: 'ship', n: 1}, {t: 'الأجرة الأساسية', k: 'base', n: 1}, {t: 'الرسوم الإضافية', k: 'other', n: 1}, {t: 'الوفر', k: 'sur', n: 1}], AR, 'sur'),
+  horus: () => drawer('عقد حورس الجديد', 'وفر 229,386 جنيه في السنة × شهرين في 2026', [{t: 'البند', k: 'k'}, {t: 'القيمة', k: 'v', n: 1}], [{k: 'الوفر السنوي', v: HO.year}, {k: 'وفر 2026 (أكتوبر ونوفمبر)', v: HO.oct_dec}, {k: 'الأثر على 5 سنوات', v: HO.five}]),
+  agora: () => drawer('إنهاء عقد أجورا', `متوسط الفاتورة الشهرية ${f0(AG.avg)} × شهرين (أكتوبر ونوفمبر) = ${f0(AG.saved)} جنيه`, [{t: 'شهر الخدمة', k: 'mn'}, {t: 'تاريخ السداد', k: 'date'}, {t: 'الفاتورة', k: 'v', n: 1}], AG.inv.filter(a => a.svc), 'v', 'إجمالي الفواتير'),
+};
+AR.forEach(a => { a.mn = M[a.m - 1]; a.both = a.inc + a.sur; }); AG.inv.forEach(a => a.mn = a.svc ? M[a.svc - 1] : 'نوفمبر–ديسمبر 2025');
+
+/* ---------- building blocks */
+const mast = (k, h, p) => `<header class="mast"><div class="kick">${k} · البيانات حتى ${P.data_to}</div><h1>${h}</h1><p>${p}</p></header><div class="strip"><i style="background:#df5c16"></i><i style="background:#ffc845"></i><i style="background:#00c389"></i><i style="background:#53565a"></i></div>`;
+const kpi = (l, v, s, open, hl) => `<button class="kpi${hl ? ' hl' : ''}" data-open="${open || ''}"><div class="l">${l}</div><div class="v" ${typeof v === 'number' ? `data-count="${v}"` : ''}>${typeof v === 'number' ? N(v) : v}</div><div class="s">${s}</div></button>`;
+const bars = (items, lw) => `<div class="rows" style="--lw:${lw || 260}px">${items.map(i => `<div class="row" data-open="${i.open || ''}"><div class="lab">${esc(i.k)}${i.sub ? `<small>${i.sub}</small>` : ''}</div><div class="track"><i data-w="${100 * i.v / Math.max(...items.map(x => x.v))}" style="width:0;background:${i.c || 'var(--or)'}"></i></div><div class="val">${N(i.v)}</div></div>`).join('')}</div>`;
+function stack(series, names, colors, div) {
+  const mx = Math.max(...series.map(s => s[1] + s[2]));
+  return `<div class="legend">${names.map((n, i) => `<span><i style="background:${colors[i]}"></i>${n}</span>`).join('')}</div><div class="cols">${series.map(s => `<div class="col" title="${esc(s[0])}"><span class="n">${s[1] + s[2] ? f0((s[1] + s[2]) / div) : ''}</span><i data-h="${100 * s[2] / mx}" style="height:0;background:${colors[1]}"></i><i data-h="${100 * s[1] / mx}" style="height:0;background:${colors[0]}"></i></div>`).join('')}</div><div class="xl">${series.map(s => `<div>${s[0]}</div>`).join('')}</div>`;
+}
+function donut(parts, size = 170, st = 30) {
+  const r = (size - st) / 2, c = 2 * Math.PI * r, tot = parts.reduce((a, p) => a + p.v, 0); let off = 0;
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="توزيع الوفر">${parts.map(p => { const l = c * p.v / tot, s = `<circle r="${r}" cx="${size / 2}" cy="${size / 2}" fill="none" stroke="${p.c}" stroke-width="${st}" stroke-dasharray="${l} ${c - l}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`; off += l; return s; }).join('')}</svg>`;
+}
+const cumFig = () => `<div class="fig" id="cum" role="img" aria-label="الوفر التراكمي الشهري"></div>`;
+function drawCum() {
+  const s = $('#cum'); if (!s) return;
+  const W = s.clientWidth, H = s.clientHeight, pl = 12, pr = 16, pt = 22, pb = 26, pts = P.monthly.map(m => m.cum), n = pts.length, top = Math.max(1e6, Math.ceil(T / 2e5) * 2e5), cw = (W - pl - pr) / n;
+  const x = i => W - pr - cw * (i + .5), y = v => pt + (H - pt - pb) * (1 - v / top), step = cw < 34 ? 2 : 1;
+  let o = '';
+  for (let k = 0; k <= 10; k += 2) o += `<line x1="${pl}" x2="${W - pr}" y1="${y(k * 1e5)}" y2="${y(k * 1e5)}" stroke="var(--line)"/>`;
+  o += `<path d="M${x(0)},${y(0)} ${pts.map((v, i) => `L${x(i)},${y(v)}`).join(' ')} L${x(n - 1)},${y(0)}Z" fill="#df5c16" opacity=".12"/><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#df5c16" stroke-width="3"/>`;
+  pts.forEach((v, i) => { o += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--panel)" stroke="#df5c16" stroke-width="2.5"/>`; if ((n - 1 - i) % step === 0) o += `<text class="vl" x="${x(i)}" y="${y(v) - 10}" text-anchor="middle">${f0(v / 1e3)}</text><text x="${x(i)}" y="${H - 8}" text-anchor="middle" style="font-family:'GE SS Two'">${MS[i]}</text>`; });
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${o}</svg>`;
+}
+const cumObs = new ResizeObserver(drawCum);
+
+const MEMO = `كل <b class="n">100</b> جنيه عدّت على المشتريات وفّرت <b class="n">${(T / P.spend * 100).toFixed(1)}</b> جنيه`;
+const WF = [['comp', 'المنافسة بين العروض'], ['rate', 'بنفس نسبة المنافسة'], ['list', 'خصم سعر القائمة (بسكو)'], ['nego', 'تفاوض أوجيدا'], ['ar_inc', 'تثبيت أسعار أرامكس'], ['ar_sur', 'خفض رسوم أرامكس'], ['horus', 'عقد حورس الجديد'], ['agora', 'إنهاء عقد أجورا']];
+function waterfall() {
+  let cum = 0, cols = '', labs = '';
+  const all = [...WF, ['total', 'إجمالي الوفر']];
+  all.forEach(([k, t], i) => {
+    const tot = k === 'total', v = tot ? T : L[k].v, lo = tot ? 0 : cum, c = tot ? '#007a55' : (L[k].grp === 'po' ? '#df5c16' : '#53565a');
+    const b = 100 * lo / T, h = 100 * v / T;
+    cols += `<div class="c" data-open="${k}" title="${esc(t)}"><i style="bottom:${b}%;height:${Math.max(h, .6)}%;background:${c}"></i><span style="bottom:calc(${b + h}% + 3px)"><b class="full n">${f0(v)}</b><b class="k n">${f0(v / 1e3)}</b></span>${tot ? '' : `<em class="dash" style="bottom:${b + h}%"></em>`}</div>`;
+    labs += `<div${tot ? ' style="font-weight:700;color:var(--ink)"' : ''}>${t}</div>`;
+    if (!tot) cum += v;
+  });
+  const g = (n, lab, v, c) => `<div style="flex:${n};border-color:${c}">${lab} <span class="n" style="color:${c === '#53565a' ? 'var(--grm)' : c}">${f0(v)}</span></div>`;
+  return `<div class="wfg">${g(4, 'أوامر الشراء', P.g_po, '#df5c16')}${g(4, 'العقود والخدمات', P.g_ct, '#53565a')}<div style="flex:1;border:0"></div></div><div class="wf">${cols}</div><div class="wfx">${labs}</div>`;
+}
+const kasR = () => P.po_rows.find(p => p.po === '4/2026');
+const bisR = () => P.po_rows.find(p => p.kind === 'list');
+const story = (n, kick, h, bt, before, at, after, big, sub, open) => `<section class="story"><div class="kick" style="color:var(--or)">قصة نجاح ${n} · ${kick}</div><h3>${h}</h3><div class="sbody"><div class="sbox"><h4>${bt}</h4><dl>${before.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div><div class="sarr" aria-hidden="true">←</div><div class="sbox af"><h4>${at}</h4><dl>${after.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div><div class="sres" data-open="${open}"><div class="big">${big}</div><div class="s">${sub}</div></div></section>`;
+
+/* ---------- pages */
+const lineItems = () => [...P.lines].sort((a, b) => b.v - a.v).map(l => ({k: l.k, v: l.v, c: l.grp === 'po' ? 'var(--or)' : 'var(--grm)', sub: pct(l.v, T), open: l.id}));
+P.po_rows.sort((a, b) => b.sav - a.sav);
+const top5 = P.po_rows.slice(0, 5);
+const rateBase = P.po_rows.filter(p => p.kind === 'rate').reduce((a, p) => a + p.v, 0);
+const nego = P.po_rows.find(p => p.kind === 'nego');
+const V = {
+ overview: () => mast('لوحة وفر إدارة المشتريات · ' + P.period, `وفّرنا <b class="n">${f0(T)}</b> جنيه في 2026، تعادل <b>${pct(T, P.spend)}</b> من المدفوعات المُدارة`, `${MEMO}. المنافسة والخصومات والتفاوض على ${N(P.po_sav_n)} أمر شراء وفّرت ${short(P.g_po)} جنيه، وإعادة ترتيب عقود أرامكس وحورس وأجورا وفّرت ${short(P.g_ct)} جنيه. اضغط على أي رقم لعرض البنود اللي وراه.`) + `<div class="wrap">
+  <div class="kpis">${kpi('إجمالي الوفر 2026', T, `${pct(T, P.spend)} من ${short(P.spend)} جنيه`, 'total', 1)}${kpi('وفر أوامر الشراء', P.g_po, `${pct(P.g_po, P.po_value)} من قيمة الأوامر`, 'po')}${kpi('وفر العقود والخدمات', P.g_ct, 'أرامكس · حورس · أجورا', 'ct')}${kpi('نسبة وفر المنافسة', `<span class="n">${(P.rate * 100).toFixed(2)}%</span>`, '27 أمر بكشوف مقارنة', 'comp')}${kpi('أوامر حققت وفرًا', `${N(P.po_sav_n)} <small>من</small> ${N(P.po_n)}`, `بقيمة ${short(P.po_sav_v)}`, 'po')}${kpi('أثر عقد حورس', short(HO.five), 'على 5 سنوات', 'horus')}</div>
+  <div class="card"><h3>تمن مصادر بنت الـ <b class="n">${f0(T)}</b> جنيه</h3><div class="sub">اقرأ من اليمين: كل عمود بيضيف بند لحد الإجمالي · البرتقالي أوامر شراء، الرمادي عقود · اضغط على أي عمود<span class="wfkn"> · القيم بالألف جنيه</span></div>${waterfall()}</div>
+  <div class="grid g2w">
+   <div class="card"><h3>المنافسة بين العروض أكبر مصدر للوفر بـ <b class="n">${f0(L.comp.v)}</b> جنيه</h3><div class="sub">الوفر حسب البند (جنيه) · البرتقالي أوامر شراء، الرمادي عقود · اضغط على أي بند</div>${bars(lineItems(), 300)}<div class="total" data-open="total" style="cursor:pointer"><span>إجمالي الوفر 2026</span><span class="n">${f0(T)}</span></div></div>
+   <div class="card"><h3>أوامر الشراء <b>${pct(P.g_po, T, 0)}</b> من الوفر</h3><div class="sub">توزيع الوفر على المصدرين</div><div class="donut">${donut([{v: P.g_po, c: '#df5c16'}, {v: P.g_ct, c: '#53565a'}])}<div><div class="legend"><span><i style="background:#df5c16"></i>أوامر الشراء</span></div><div class="big" data-open="po" style="cursor:pointer">${N(P.g_po)}</div><div class="legend" style="margin-top:10px"><span><i style="background:#53565a"></i>العقود والخدمات</span></div><div class="big" data-open="ct" style="cursor:pointer">${N(P.g_ct)}</div></div></div></div>
+  </div>
+  <div class="grid">
+   <div class="card"><h3>يناير الأعلى وفرًا بـ <b>${short(P.monthly[0].po + P.monthly[0].ct)}</b> جنيه</h3><div class="sub">الوفر الشهري (ألف جنيه) · الأوامر بتاريخ الأمر، والعقود بشهر الخدمة</div>${stack(P.monthly.map(m => [MS[m.m - 1], m.po, m.ct]), ['أوامر الشراء', 'العقود والخدمات'], ['#df5c16', '#53565a'], 1e3)}</div>
+   <div class="card"><h3>الوفر التراكمي وصل <b class="n">${f0(T)}</b> جنيه</h3><div class="sub">الوفر المتراكم شهريًا (ألف جنيه)</div>${cumFig()}</div>
+  </div>
+  <div class="card"><h3>أكبر 5 أوامر وفرًا = <b class="n">${f0(top5.reduce((a, p) => a + p.sav, 0))}</b> جنيه</h3><div class="sub">اضغط على صف لعرض كل أوامر نفس المورد</div><div class="scroll"><table><tr><th>الأمر</th><th>المورد</th><th class="hide-s">الطلب</th><th class="num hide-s">قيمة الأمر</th><th class="num">الوفر</th></tr>${top5.map(p => `<tr data-sup="${esc(p.sup)}" style="cursor:pointer"><td class="num"><span class="n">${p.po}</span></td><td>${esc(p.sup)}</td><td class="hide-s">${esc(p.desc.slice(0, 70))}</td><td class="num hide-s">${N(p.v)}</td><td class="num"><b>${N(p.sav)}</b></td></tr>`).join('')}</table></div></div>
+ </div>
+ <div class="card"><h3><b class="n">${Math.round(P.reg.q3_sav / T * 100)}%</b> من الوفر جه من أوامر بثلاث عروض أو أكتر حسب لائحة المشتريات</h3><div class="sub">لائحة المشتريات والأعمال المعتمدة (نوفمبر 2024)</div><div class="rgd">${P.reg.arts.map(a => `<div class="rgi"><b>${esc(a.t)} <em>${esc(a.a)}</em></b><span>${esc(a.d)}</span></div>`).join('')}</div><div class="sub" style="margin-top:8px">${P.reg.q3_n} أمر بثلاث عروض أو أكتر وفّرت ${f0(P.reg.q3_sav)} جنيه · ${P.reg.big_n} أمر فوق 100 ألف (${Math.round(P.reg.big_sh * 100)}% من القيمة) خاضعة لاعتماد الرئيس التنفيذي (مادة 9)</div></div>
+ <div class="card"><h3>الخطوات القادمة 2027 · وفر سنوي متكرر <b class="n">${f0(P.recurring)}</b> جنيه من حورس وأجورا</h3><div class="sub">خطوات لزيادة الوفر السنة الجاية</div><ol class="nx">${P.next.map(n => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('')}</ol></div> </div>`,
+ stories: () => { const k = kasR(); return mast('قصص نجاح 2026', 'ثلاث قرارات تشرح <b>الوفر</b>', 'قبل وبعد لكل قصة، بالأرقام من ملفات المعاملات والعقود. اضغط على النتيجة لعرض البنود اللي وراها.') + `<div class="wrap">
+  <div class="memo">${MEMO}</div>
+  ${story(1, 'المنافسة', `أمر واحد وفّر <b class="n">${f0(k.sav)}</b> جنيه: رخص Kaspersky`, 'قبل: متوسط العروض المنافسة', [['الموردين', esc(k.alt)], ['متوسط العرضين', `<span class="n">${f0(k.alt_v)}</span> جنيه`], ['كشف المقارنة', `<span class="n">${k.n}</span> عروض لنفس المواصفات`]], 'بعد: العرض المعتمد', [['المورد', esc(k.sup)], ['قيمة الأمر', `<span class="n">${f0(k.win_v)}</span> جنيه`], ['سعر الرخصة', `<span class="n">${f0(X.kaspersky26)}</span> جنيه، نفس سعر 2025 تقريبًا (<span class="n">${X.kaspersky25}</span>)`]], `وفر <b class="n">${f0(k.sav)}</b> جنيه = <b>${pct(k.sav, k.alt_v)}</b> من متوسط العروض`, `تجديد 1,000 رخصة Kaspersky لمدة سنة · أمر <span class="n">${k.po}</span>`, 'kas')}
+  ${story(2, 'إعادة التفاوض على عقد', `عقد حورس الجديد: <b>${short(HO.five)}</b> جنيه على 5 سنوات`, 'قبل: تجديد العقد القديم بشروطه', [['الزيادة السنوية', '<span class="n">10%</span>'], ['النسخة الزيادة (زيروكس A3)', '<span class="n">3.00</span> جنيه'], ['حق الإنهاء', 'غير متاح']], 'بعد: العقد الموقّع 27/09/2026', [['أسعار 2026 ثابتة للماكينة', '<span class="n">1,045</span> و<span class="n">1,870</span> جنيه'], ['الزيادة السنوية / النسخة الزيادة', '<span class="n">9%</span> · <span class="n">2.20</span> جنيه'], ['المدة وحق الإنهاء', 'حتى 30/09/2031 · إخطار 3 شهور']], `<b class="n">${f0(HO.year)}</b> جنيه وفر كل سنة · <b class="n">${f0(HO.five)}</b> على 5 سنوات`, `وفر 2026 (أكتوبر ونوفمبر): <span class="n">${f0(HO.oct_dec)}</span> جنيه، محسوب على أسطول ماكينات 2026.`, 'horus')}
+  ${story(3, 'خفض تكلفة الخدمة', `أرامكس: الشحنة من <b class="n">${f0(P.ar_per_q1)}</b> إلى <b class="n">${f0(P.ar_per_after)}</b> جنيه`, 'قبل: يناير – مارس 2026', [['الرسوم الإضافية من الأجرة', pct(P.r_q1, 1)], ['متوسط تكلفة الشحنة', `<span class="n">${f0(P.ar_per_q1)}</span> جنيه`], ['الزيادة السنوية في العقد', '<span class="n">10%</span> مستحقة في يناير']], 'بعد: من أبريل 2026', [['الرسوم الإضافية من الأجرة', `${pct(P.r_mid, 1)} ثم ${pct(P.r_last, 1)} من أكتوبر`], ['متوسط تكلفة الشحنة', `<span class="n">${f0(P.ar_per_after)}</span> جنيه`], ['الأسعار الأساسية', 'ثابتة على ملحق 15/06/2025']], `<b class="n">${f0(arTot)}</b> جنيه وفر على <b class="n">${f0(P.ar_ship)}</b> شحنة`, `تثبيت الأسعار <span class="n">${f0(L.ar_inc.v)}</span> + خفض الرسوم الإضافية <span class="n">${f0(L.ar_sur.v)}</span> جنيه.`, 'ar')}
+ </div>`; },
+ po: () => mast('وفر أوامر الشراء', `المنافسة بين العروض وفّرت <b class="n">${f0(L.comp.v)}</b> جنيه على 27 أمر، بنسبة <b class="n">${(P.rate * 100).toFixed(2)}%</b>`, `الوفر = متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد (مستبعد العروض الناقصة أو غير القابلة للمقارنة). نفس النسبة على 17 أمر بقيمة ${short(rateBase)} جنيه، وخصم ${N(bisR().sav)} جنيه من سعر القائمة الرسمي لكحك بسكو، والتفاوض مع أوجيدا ${N(nego.sav)} جنيه.`) + `<div class="wrap">
+  <div class="kpis">${kpi('وفر أوامر الشراء', P.g_po, `${pct(P.g_po, P.po_value)} من ${short(P.po_value)}`, 'po', 1)}${kpi('المنافسة بين العروض', L.comp.v, '27 أمر', 'comp')}${kpi('بنفس نسبة المنافسة', L.rate.v, '17 أمر', 'rate')}${kpi('خصم سعر القائمة', L.list.v, `كحك بسكو · ${pct(bisR().sav, bisR().alt_v)}`, 'list')}${kpi('التفاوض المباشر', L.nego.v, `خزائن أوجيدا · ${pct(nego.sav, nego.alt_v)}`, 'nego')}</div>
+  <div class="grid"><div class="card"><h3>${esc(P.by_cat[0].k.replace(/ \(.*\)/, '').replace('أخرى', 'هدايا المواسم'))} أكبر بند في الوفر بـ <b class="n">${f0(P.by_cat[0].sav)}</b></h3><div class="sub">الوفر حسب البند · اضغط لعرض الأوامر</div>${bars(P.by_cat.map(c => ({k: c.k, v: c.sav, sub: `<span class="n">${c.n}</span> أمر`, open: 'cat:' + c.k})), 170)}</div>
+  <div class="card"><h3>نيكست دايمنشن أكبر مورد في الوفر بـ <b class="n">${f0(P.by_sup[0].sav)}</b></h3><div class="sub">أعلى 10 موردين · أكبر 3 موردين عندهم <span class="n">${(P.top3_sh * 100).toFixed(0)}%</span> من قيمة الأوامر · متوسط <span class="n">${P.avg_quotes.toFixed(1)}</span> عرض لكل أمر في كشوف المقارنة · اضغط لعرض الأوامر</div>${bars(P.by_sup.slice(0, 10).map(c => ({k: c.k, v: c.sav, open: 'sup:' + c.k})), 230)}</div></div>
+  <div class="card"><h3>سجل وفر أوامر الشراء</h3><div class="sub">ابحث أو صفّ حسب الطريقة والبند، واضغط على عنوان العمود للترتيب</div>
+   <div class="filters" id="pof"><button class="chip on" data-k="">الكل</button>${Object.entries(KIND).map(([k, t]) => `<button class="chip" data-k="${k}">${t}</button>`).join('')}<select id="poc" aria-label="البند"><option value="">كل البنود</option>${P.by_cat.map(c => `<option>${esc(c.k)}</option>`).join('')}</select><input type="search" id="pos" placeholder="بحث بالمورد أو رقم الأمر" aria-label="بحث"></div>
+   <div class="scroll" id="pot"></div></div>
+ </div>`,
+ contracts: () => mast('وفر العقود والخدمات', `عقود الخدمات وفّرت <b class="n">${f0(P.g_ct)}</b> جنيه، منها <b class="n">${f0(arTot)}</b> من أرامكس`, 'تثبيت أسعار أرامكس وخفض رسومها، وتجديد عقد ماكينات التصوير مع حورس لخمس سنوات بأسعار 2026، وإنهاء عقد ماكينة المشروبات مع أجورا.') + `<div class="wrap">
+  <div class="kpis">${kpi('وفر العقود والخدمات', P.g_ct, '2026', 'ct', 1)}${kpi('تثبيت أسعار أرامكس', L.ar_inc.v, 'زيادة 10% لم تُطبق', 'ar_inc')}${kpi('خفض رسوم أرامكس', L.ar_sur.v, 'أبريل–نوفمبر', 'ar_sur')}${kpi('عقد حورس الجديد', HO.oct_dec, `و${short(HO.year)} في السنة`, 'horus')}${kpi('إنهاء عقد أجورا', AG.saved, `و${short(AG.year)} في السنة`, 'agora')}</div>
+  <div class="grid g3">
+   <div class="card"><h3>أرامكس: <b class="n">${f0(arTot)}</b> جنيه</h3><div class="sub">تثبيت الأسعار الأساسية طوال 2026 + خفض الرسوم الإضافية من ${pct(P.r_q1, 1)} إلى ${pct(P.r_last, 1)}</div>${bars([{k: 'تثبيت الأسعار الأساسية', v: L.ar_inc.v, c: 'var(--grm)', open: 'ar_inc'}, {k: 'خفض الرسوم الإضافية', v: L.ar_sur.v, open: 'ar_sur'}], 170)}<p class="note">متوسط تكلفة الشحنة نزل من ${N(P.ar_per_q1)} إلى ${N(P.ar_per_after)} جنيه على ${N(P.ar_ship)} شحنة.</p></div>
+   <div class="card"><h3>حورس: أثر <b>${short(HO.five)}</b> جنيه على 5 سنوات</h3><div class="sub">عقد موقّع 27/09/2026 · 01/10/2026 – 30/09/2031</div><table><tr data-open="horus" style="cursor:pointer"><td>وفر 2026</td><td class="num"><b>${N(HO.oct_dec)}</b></td></tr><tr><td>الوفر في السنة</td><td class="num">${N(HO.year)}</td></tr><tr><td>الأثر على 5 سنوات</td><td class="num">${N(HO.five)}</td></tr></table><p class="note">أسعار 2026 ثابتة (1,045 و1,870 جنيه للماكينة)، النسخة الزيادة لزيروكس A3 من 3.00 إلى 2.20، وزيادة سنوية 9% بدل 10%، وحق إنهاء بإخطار 3 شهور.</p></div>
+   <div class="card"><h3>أجورا: <b>${short(AG.year)}</b> جنيه وفر في السنة</h3><div class="sub">فواتير 2026 حسب شهر الخدمة (ألف جنيه)</div>${stack(AG.inv.filter(a => a.svc).map(a => [MS[a.svc - 1], 0, a.v]), ['فاتورة الشهر'], ['#53565a', '#53565a'], 1e3)}<p class="note">متوسط ${N(AG.avg)} جنيه × أكتوبر ونوفمبر = <b class="n">${f0(AG.saved)}</b> جنيه في 2026.</p></div>
+  </div></div>`,
+ aramex: () => mast('أرامكس', `<b class="n">${f0(arTot)}</b> جنيه وفر على <b class="n">${f0(P.ar_ship)}</b> شحنة في 2026`, `الأسعار الأساسية ثابتة على ملحق 15/06/2025 طوال السنة، والرسوم الإضافية نزلت من ${pct(P.r_q1, 1)} في يناير–مارس إلى ${pct(P.r_mid, 1)} من أبريل ثم ${pct(P.r_last, 1)} من أكتوبر.`) + `<div class="wrap">
+  <div class="card"><h3>الوفر الشهري من أبريل ضعف الربع الأول تقريبًا</h3><div class="sub">الوفر الشهري (ألف جنيه)</div>${stack(AR.map(a => [MS[a.m - 1], a.inc, a.sur]), ['تثبيت الأسعار الأساسية', 'خفض الرسوم الإضافية'], ['#53565a', '#df5c16'], 1e3)}</div>
+  <div class="card"><div class="scroll"><table><tr><th>الشهر</th><th class="num">الشحنات</th><th class="num">الأجرة الأساسية</th><th class="num">الرسوم الإضافية</th><th class="num">النسبة</th><th class="num">الفاتورة</th><th class="num">تثبيت الأسعار</th><th class="num">خفض الرسوم</th><th class="num">الوفر</th></tr>${AR.map(a => `<tr><td>${M[a.m - 1]}</td><td class="num">${N(a.ship)}</td><td class="num">${N(a.base)}</td><td class="num">${N(a.other)}</td><td class="num">${pct(a.ratio, 1)}</td><td class="num">${N(a.tot)}</td><td class="num">${N(a.inc)}</td><td class="num">${N(a.sur)}</td><td class="num"><b>${N(a.inc + a.sur)}</b></td></tr>`).join('')}<tr class="tot"><td>الإجمالي</td><td class="num">${N(P.ar_ship)}</td><td class="num">${N(AR.reduce((s, a) => s + a.base, 0))}</td><td class="num">${N(AR.reduce((s, a) => s + a.other, 0))}</td><td></td><td class="num">${N(P.ar_total)}</td><td class="num">${N(L.ar_inc.v)}</td><td class="num">${N(L.ar_sur.v)}</td><td class="num">${N(arTot)}</td></tr></table></div></div></div>`,
+ compare: () => mast('2026 مقابل 2025', `شحن أرامكس أقل <b class="n">${((1 - X.aramex26 / X.aramex25) * 100).toFixed(0)}%</b> من نفس شهور 2025`, 'المقارنة بنفس الشهور في السنتين للعقود المتكررة، من بيان أوامر الشراء ومذكرات الشيكات 2025 وشيت إدارة المشتريات 2026.') + `<div class="wrap">
+  <div class="kpis">${kpi('شحن أرامكس (10 شهور)', `<span class="n">−${((1 - X.aramex26 / X.aramex25) * 100).toFixed(0)}%</span>`, `${short(X.aramex25)} ← ${short(X.aramex26)}`, '', 1)}${kpi('فرق أرامكس عن 2025', X.aramex25 - X.aramex26, 'جنيه أقل', '')}${kpi('فاتورة المشروبات الشهرية', `<span class="n">−${((1 - X.agora26 / X.agora25) * 100).toFixed(0)}%</span>`, `${N(X.agora25)} ← ${N(X.agora26)}`, '')}${kpi('المدفوعات بأوامر شراء', `<span class="n">${(X.cov25 * 100).toFixed(0)}%</span> ← <span class="n">${(X.cov26 * 100).toFixed(0)}%</span>`, 'من إجمالي المدفوعات', '')}</div>
+  <div class="card"><h3>أرامكس أقل بـ <b>${short(X.aramex25 - X.aramex26)}</b> جنيه عن نفس شهور 2025</h3><div class="sub">فواتير أرامكس الشهرية (ألف جنيه)</div><div class="legend"><span><i style="background:#c4c5c7"></i>2025</span><span><i style="background:#df5c16"></i>2026</span></div>
+  <div class="cols">${X.aramex_by_m.filter(a => a.y25).map(a => { const mx = 110000; return `<div class="col" style="flex-direction:row;align-items:flex-end;gap:2px"><i data-h="${100 * a.y25 / mx}" style="height:0;flex:1;background:#c4c5c7"></i><i data-h="${100 * (a.y26 || 0) / mx}" style="height:0;flex:1;background:#df5c16"></i></div>`; }).join('')}</div><div class="xl">${X.aramex_by_m.filter(a => a.y25).map(a => `<div>${MS[a.m - 1]}</div>`).join('')}</div></div></div>`,
+ check: () => mast('المطابقة والمنهجية', 'كل الأرقام مطابقة لمصادرها', 'مطابقة الإجماليات بين البنود والتفاصيل، وطريقة احتساب كل بند ومصدره.') + `<div class="wrap">
+  <div class="card"><h3>مطابقة الإجماليات</h3><div class="scroll"><table><tr><th>المطابقة</th><th class="num">القيمة</th><th>النتيجة</th></tr>${[
+   ['مجموع البنود الثمانية = إجمالي الوفر', P.lines.reduce((a, l) => a + l.v, 0), T],
+   ['مجموع سجل الأوامر = وفر أوامر الشراء', P.po_rows.reduce((a, p) => a + p.sav, 0), P.g_po],
+   ['الوفر الشهري المتراكم = إجمالي الوفر', P.monthly[P.monthly.length - 1].cum, T],
+   ['فواتير أرامكس الشهرية = إجمالي الفواتير', AR.reduce((a, x) => a + x.tot, 0), P.ar_total],
+   ['وفر أرامكس الشهري = البندين', AR.reduce((a, x) => a + x.inc + x.sur, 0), arTot],
+   ['وفر البنود حسب البند = وفر أوامر الشراء', P.by_cat.reduce((a, c) => a + c.sav, 0), P.g_po]].map(r => `<tr><td>${r[0]}</td><td class="num">${N(r[1])}</td><td class="ok">${Math.abs(r[1] - r[2]) < 0.5 ? '✓ مطابق' : '✗'}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>طريقة احتساب كل بند</h3><div class="scroll"><table><tr><th>البند</th><th class="num">الوفر</th><th>الطريقة</th><th class="hide-s">المصدر</th></tr>${P.lines.map(l => `<tr data-open="${l.id}" style="cursor:pointer"><td><b>${esc(l.k)}</b></td><td class="num">${N(l.v)}</td><td>${esc(l.how)}</td><td class="hide-s">${esc(l.proof)}</td></tr>`).join('')}<tr class="tot"><td>الإجمالي</td><td class="num">${N(T)}</td><td></td><td class="hide-s"></td></tr></table></div></div></div>`,
+};
+
+/* ---------- PO register table */
+let poState = {k: '', cat: '', q: '', sort: 'sav', dir: -1};
+function poTable() {
+  const el = $('#pot'); if (!el) return;
+  let r = P.po_rows.filter(p => (!poState.k || p.kind === poState.k) && (!poState.cat || p.cat === poState.cat) && (!poState.q || (p.sup + p.po + p.desc).includes(poState.q)));
+  r = [...r].sort((a, b) => (a[poState.sort] > b[poState.sort] ? 1 : -1) * poState.dir);
+  const cols = [['po', 'الأمر'], ['date', 'التاريخ'], ['sup', 'المورد'], ['cat', 'البند'], ['kindT', 'الطريقة'], ['v', 'قيمة الأمر', 1], ['sav', 'الوفر', 1]];
+  el.innerHTML = `<table><tr>${cols.map(c => `<th data-s="${c[0]}" class="${c[2] ? 'num' : ''} ${['date', 'cat', 'kindT'].includes(c[0]) ? 'hide-s' : ''}">${c[1]}${poState.sort === c[0] ? (poState.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr>${r.map(p => `<tr><td class="num"><span class="n">${p.po}</span></td><td class="num hide-s"><span class="n">${p.date}</span></td><td>${esc(p.sup)}<div class="note hide-s">${esc(p.desc.slice(0, 80))}</div></td><td class="hide-s">${esc(p.cat)}</td><td class="hide-s">${p.kindT}</td><td class="num">${N(p.v)}</td><td class="num"><b>${N(p.sav)}</b></td></tr>`).join('')}<tr class="tot"><td colspan="2">الإجمالي · <span class="n">${r.length}</span> أمر</td><td class="hide-s"></td><td class="hide-s"></td><td class="hide-s"></td><td class="num">${N(r.reduce((a, p) => a + p.v, 0))}</td><td class="num">${N(r.reduce((a, p) => a + p.sav, 0))}</td></tr></table>`;
+  el.querySelectorAll('th').forEach(th => th.onclick = () => { const s = th.dataset.s; poState.dir = poState.sort === s ? -poState.dir : -1; poState.sort = s; poTable(); });
+}
+
+/* ---------- router + wiring */
+function nav(cur) {
+  $('#nav').innerHTML = PAGES.map(([k, t]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t}</a>`).join('');
+  $('#mtabs').innerHTML = PAGES.map(([k, t]) => `<a href="#${k}" class="${k === cur ? 'on' : ''}">${t}</a>`).join('');
+}
+function countUp(root) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('[data-count]').forEach(el => { const v = +el.dataset.count; if (reduce) return; const t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / 900); el.innerHTML = N(v * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  requestAnimationFrame(() => { root.querySelectorAll('[data-w]').forEach(i => i.style.width = i.dataset.w + '%'); root.querySelectorAll('[data-h]').forEach(i => i.style.height = i.dataset.h + '%'); });
+}
+function route() {
+  const k = (location.hash || '#overview').slice(1), page = V[k] ? k : 'overview';
+  nav(page); const root = $('#page'); root.innerHTML = V[page](); window.scrollTo(0, 0);
+  countUp(root);
+  root.querySelectorAll('[data-open]').forEach(el => { const o = el.dataset.open; if (!o) return; el.addEventListener('click', () => {
+    if (o.startsWith('cat:')) return drawer('بند: ' + o.slice(4), '', poCols, P.po_rows.filter(p => p.cat === o.slice(4)), 'sav');
+    if (o.startsWith('sup:')) return drawer('المورد: ' + o.slice(4), '', poCols, P.po_rows.filter(p => p.sup === o.slice(4)), 'sav');
+    OPEN[o] && OPEN[o](); }); });
+  root.querySelectorAll('[data-sup]').forEach(tr => tr.onclick = () => drawer('المورد: ' + tr.dataset.sup, '', poCols, P.po_rows.filter(p => p.sup === tr.dataset.sup), 'sav'));
+  const cum = $('#cum'); if (cum) cumObs.observe(cum);
+  if (page === 'po') { poTable();
+    $('#pof').querySelectorAll('.chip').forEach(b => b.onclick = () => { poState.k = b.dataset.k; $('#pof').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); poTable(); });
+    $('#poc').onchange = e => { poState.cat = e.target.value; poTable(); };
+    $('#pos').oninput = e => { poState.q = e.target.value.trim(); poTable(); }; }
+}
+addEventListener('hashchange', route);
+let fs = 15; try { fs = +localStorage.getItem('bd-fs') || 15; } catch (e) {}
+const setFs = v => { fs = Math.max(13, Math.min(19, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); try { localStorage.setItem('bd-fs', fs); } catch (e) {} };
+setFs(fs); $('#fsm').onclick = () => setFs(fs - 1); $('#fsp').onclick = () => setFs(fs + 1);
+
+/* ---------- presentation mode */
+const SL = [
+ ['تقرير وفر إدارة المشتريات · 2026', `وفّرنا <b class="n">${f0(T)}</b> جنيه`, `${MEMO} · ${P.period}.`],
+ ['أوامر الشراء', `<b class="n">${f0(P.g_po)}</b> جنيه من المنافسة والخصومات والتفاوض`, `${N(P.po_sav_n)} أمر شراء · نسبة وفر المنافسة <span class="n">${(P.rate * 100).toFixed(2)}%</span> · خصم كحك بسكو ${N(bisR().sav)} · رخص Kaspersky ${N(kasR().sav)} جنيه.`],
+ ['العقود والخدمات', `<b class="n">${f0(P.g_ct)}</b> جنيه من أرامكس وحورس وأجورا`, `أرامكس ${N(arTot)} · حورس ${N(HO.oct_dec)} · أجورا ${N(AG.saved)} جنيه.`],
+ ['أثر ممتد', `<b>${short(HO.year + AG.year)}</b> جنيه وفر سنوي من العقود`, `وعقد حورس الجديد بأثر ${short(HO.five)} جنيه حتى 30/09/2031.`],
+ ['مقارنة بـ 2025', `شحن أرامكس أقل <b class="n">${((1 - X.aramex26 / X.aramex25) * 100).toFixed(0)}%</b>`, `والمدفوعات المغطاة بأوامر شراء ارتفعت من <span class="n">${(X.cov25 * 100).toFixed(0)}%</span> إلى <span class="n">${(X.cov26 * 100).toFixed(0)}%</span>.`],
+];
+$('#slides').innerHTML = SL.map(s => `<section class="slide"><div class="k">${s[0]}</div><div class="h">${s[1]}</div><div class="p">${s[2]}</div></section>`).join('');
+let si = 0; const go = i => { si = Math.max(0, Math.min(SL.length - 1, i)); $('#slides').children[si].scrollIntoView({behavior: 'smooth', inline: 'start'}); $('#sc').textContent = `${si + 1} / ${SL.length}`; };
+$('#slides').addEventListener('scroll', () => { const w = $('#slides').clientWidth; si = Math.round(Math.abs($('#slides').scrollLeft) / w); $('#sc').textContent = `${si + 1} / ${SL.length}`; });
+$('#pres').onclick = () => { $('#show').hidden = false; go(0); };
+$('#sx').onclick = () => $('#show').hidden = true;
+$('#sn').onclick = () => go(si + 1); $('#sp').onclick = () => go(si - 1);
+addEventListener('keydown', e => { if (!$('#show').hidden) { if (e.key === 'ArrowLeft') go(si + 1); if (e.key === 'ArrowRight') go(si - 1); if (e.key === 'Escape') $('#show').hidden = true; } else if (e.key === 'Escape') $('#drawer').hidden = true; });
+route();
+}
+</script>
