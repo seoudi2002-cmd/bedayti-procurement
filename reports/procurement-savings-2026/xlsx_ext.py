@@ -23,7 +23,7 @@ sw = sheet('تحليل SWOT وأولويات 2027', [18, 46, 18, 70, 42], tab=OR
 band(sw, 'استدامة وفر المشتريات وتحليل SWOT وأولويات 2027', 'نهائي بعد المطابقة الكاملة مع فولدر المعاملات (06/12/2026) · البيانات حتى ' + P['data_to'], 5)
 sw.cell(4, 1, 'أساس قياس كل جنيه في الإجمالي').font = F(12, True, OR)
 header(sw, 5, ['أساس القياس', 'الوصف', 'الوفر', 'نوع الإثبات · التكرار', 'الربط بملخص الوفر'])
-LREF = {'comp': 'C11', 'rate': 'C12', 'list': 'C13', 'nego': 'C14', 'ar_inc': 'C16', 'ar_sur': 'C17', 'horus': 'C18', 'agora': 'C19'}
+LREF = {'comp': 'C11', 'rate': 'C12', 'list': 'C13', 'nego': 'C14', 'ar_inc': 'C16', 'ar_sur': 'C17', 'horus': 'C18', 'agora': 'C19', 'horus_own': 'C20'}
 for i, b in enumerate(P['basis']):
     r = 6 + i
     body(sw.cell(r, 1, b['k']), bold=True); body(sw.cell(r, 2, b['d']))
@@ -78,7 +78,7 @@ for p_ in P['prio']:
     r += 1
 r += 1
 body(sw.cell(r, 1, 'الأثر السنوي المتوقع للعقود من 2027'), bold=True); body(sw.cell(r, 3, round(P['sus']['recur_year'], 2)), NUM, True)
-body(sw.cell(r, 4, 'حورس + أجورا · رقم مستقبلي منفصل عن إجمالي 2026'))
+body(sw.cell(r, 4, 'حورس + أجورا · أثر سنة كاملة من 2027'))
 
 # VP request (06/12/2026): supplier contracts register, supplier compliance, net savings after exit costs
 cr = sheet('سجل عقود الموردين', [28, 18, 14, 50, 16, 14, 42], tab=GN)
@@ -101,10 +101,10 @@ for lab, v in [('إجمالي وفر 2026', "='ملخص الوفر'!C21"), ('ت�
     r += 1; body(cr.cell(r, 1, lab), bold=True)
     body(cr.cell(r, 5, v if v is not None else f'=E{r-2}-E{r-1}'), NUM, lab == 'صافي الوفر')
 r += 1; cr.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7); body(cr.cell(r, 1, P['net']['t']))
-# cost avoided by the Horus contract vs owning and running the same fleet (user approved 08/12/2026); not in the 2026 total
+# cost avoided by the Horus contract vs owning and running the same fleet; inside the 2026 total since 08/12/2026
 A = P['avoid']
 r += 2
-cr.cell(r, 1, 'تكلفة تم تجنبها بعقد حورس (سنويًا) · منفصلة عن إجمالي وفر 2026').font = F(12, True, OR)
+cr.cell(r, 1, f'تكلفة تم تجنبها بعقد حورس · مضافة لإجمالي وفر 2026 بقيمة {A["in_total"]:,.0f} جنيه (يناير–نوفمبر)').font = F(12, True, OR)
 r += 1; header(cr, r, ['الموديل', 'الفئة', 'عدد الماكينات', 'سعر الحبر · العمر (صفحة)', 'الطباعة الشهرية', 'أحبار ودرامات (أدنى)', 'أحبار ودرامات (أعلى)'])
 for x in A['rows']:
     r += 1

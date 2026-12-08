@@ -52,12 +52,16 @@ line_items = [dict(k=l['k'], v=l['v'], c='#df5c16' if l['grp'] == 'po' else '#53
 mon = [(MONTHS[m['m'] - 1], m['po'], m['ct']) for m in P['monthly']]
 top6 = P['po_rows'][:5]
 top6_rows = ''.join(f'<tr><td class="num">{p["po"]}</td><td>{E(p["sup"])}<div class="basis">{E(p["desc"][:70])}</div></td><td class="num">{f0(p["v"])}</td><td class="num"><b>{f0(p["sav"])}</b></td></tr>' for p in top6)
+_mx = max(P['monthly'], key=lambda m: m['po'] + m['ct'])
+_tp = max((p for p in P['po_rows'] if p['m'] == _mx['m']), key=lambda p: p['sav'])
+_why = {'52/2026': 'خصم كميات حلوى المولد (سدرة)', '21/2026': 'خصم كميات كحك العيد (بسكو)', '4/2026': 'تجديد رخص Kaspersky'}.get(_tp['po'], f'أمر {_tp["po"]} ({_tp["sup"]})')
+TOPM = (P['months'][_mx['m'] - 1], _why)
 gp, gc = P['g_po'], P['g_ct']
 page1 = f'''
 <section class="page">
 {masthead('تقرير وفر إدارة المشتريات · 2026',
   f'وفّرنا <b>{f0(T)}</b> جنيه في 2026، تعادل <b>{pc(T, P["spend"])}</b> من المدفوعات المُدارة',
-  f'<b style="color:#ffc845">كل 100 جنيه عدّت على المشتريات وفّرت <span class="n">{T / P["spend"] * 100:.1f}</span> جنيه.</b> الوفر تحقق من مصدرين: المنافسة والخصومات والتفاوض على <span class="n">{P["po_sav_n"]}</span> أمر شراء ({short(gp)} جنيه، <span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة)، وإعادة ترتيب عقود الخدمات المتكررة مع أرامكس وحورس وأجورا ({short(gc)} جنيه). وعقد حورس الجديد يمد الوفر خمس سنوات بأثر {short(P["horus"]["five"])} جنيه.', 1)}
+  f'<b style="color:#ffc845">كل 100 جنيه عدّت على المشتريات وفّرت <span class="n">{T / P["spend"] * 100:.1f}</span> جنيه.</b> الوفر تحقق من مصدرين: المنافسة والخصومات والتفاوض على <span class="n">{P["po_sav_n"]}</span> أمر شراء ({short(gp)} جنيه، <span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة)، وعقود الخدمات مع أرامكس وحورس وأجورا ({short(gc)} جنيه، منها {short(L["horus_own"]["v"])} تكلفة تجنبها عقد حورس مقابل شراء الماكينات وتشغيلها ذاتيًا).', 1)}
 <div class="body">
  {kpis([('إجمالي الوفر 2026', N(T) + ' <small>جنيه</small>', f'<span class="n">{pc(T, P["spend"])}</span> من {short(P["spend"])} جنيه مدفوعات مُدارة<br>منها <span class="n">{f0(SU["est"])}</span> {E(SU["est_lbl"])} (<span class="n">{SU["est_sh"]*100:.1f}%</span>)', True),
         ('وفر أوامر الشراء', N(gp), f'<span class="n">{pc(gp, P["po_value"])}</span> من قيمة الأوامر الصادرة', False),
@@ -78,7 +82,7 @@ page1 = f'''
    <div class="note">وفر أوامر الشراء محسوب على <span class="n">{P["po_sav_n"]}</span> أمر من أصل <span class="n">{P["po_n"]}</span> (<span class="n">{pc(P["po_sav_v"], P["po_value"], 0)}</span> من قيمة الأوامر). وفر العقود محسوب من فواتير أرامكس الشهرية وعقد حورس الجديد وإنهاء عقد أجورا.</div></div>
  </div>
  <div class="grid" style="grid-template-columns:1.1fr 0.9fr">
-  <div class="card"><h3>يناير الأعلى وفرًا بـ <b>{short(max(a+b for _,a,b in mon))}</b> جنيه بفضل تجديد رخص Kaspersky</h3>
+  <div class="card"><h3>{TOPM[0]} الأعلى وفرًا بـ <b>{short(max(a+b for _,a,b in mon))}</b> جنيه بفضل {TOPM[1]}</h3>
    <div class="sub">الوفر الشهري (ألف جنيه) · أوامر الشراء بتاريخ الأمر، والعقود بشهر الخدمة</div>
    {stack(mon, W=760, H=215, names=('أوامر الشراء', 'العقود والخدمات'), step=50e3)}</div>
   <div class="card"><h3>أكبر 5 أوامر وفرًا = <b>{f0(sum(p["sav"] for p in top6))}</b> جنيه</h3>
@@ -261,7 +265,7 @@ page5 = f'''
 EXTRA = '''
 .kpi.hl{border-top-color:var(--green);background:#f3fcf8}.kpi:nth-child(3){border-top-color:var(--orange);background:#fff}
 .kpi-v small{font-size:15px;color:var(--ink-b);font-weight:500}
-.meth td{white-space:normal;max-width:none;font-size:11.5px;line-height:15px}
+.meth td{white-space:normal;max-width:none;font-size:11px;line-height:14px;padding:2px 6px}.meth .basis{font-size:10.5px;line-height:14px}
 ul.ul{margin:8px 0 0;padding-right:18px;font-size:13px;line-height:21px;color:var(--ink)}
 .hb-l{white-space:nowrap}
 .mast,.strip,.foot{flex:none}.body{min-height:0;gap:12px;padding-top:16px}.kpi{padding:10px 14px}.kpi-v{line-height:38px}.card{padding:12px 16px}.foot{margin-top:8px}
@@ -271,7 +275,7 @@ ul.ul{margin:8px 0 0;padding-right:18px;font-size:13px;line-height:21px;color:va
 page6 = f'''
 <section class="page">
 {masthead('استدامة الوفر وأولويات 2027',
-  f'تحليل SWOT · <b><span class="n">{SU["doc_sh"]*100:.1f}%</span></b> من الوفر بمستند مباشر',
+  f'تحليل SWOT · <b><span class="n">{int(SU["docc_sh"]*1000)/10:.1f}%</span></b> من الوفر بمستند أو حساب معلن',
   ext.SUS_INTRO, 6)}
 <div class="body">
  <div class="grid" style="grid-template-columns:1.15fr 0.85fr;align-items:start">{ext.swot_grid(full=False)}<div style="display:flex;flex-direction:column;gap:10px">{ext.basis_table()}<div class="xmn" style="grid-template-columns:1fr">{''.join(f'<div class="xmi"><b>{E(m["h"])}</b><p>{E(m["t"])}</p></div>' for m in P['method_notes'])}</div></div></div>
@@ -293,6 +297,6 @@ page7 = f'''
 {foot('المسؤول والتوقيت والمستهدف موسومة «مقترح» لحين الاعتماد')}
 </section>'''
 doc = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>تقرير وفر المشتريات 2026</title><style>{css}{EXTRA}{ext.CSS}.xsi p{{font-size:10.5px;line-height:15px}}.xmi p{{font-size:11px;line-height:16px}}.xbasis .tb td{{padding:3px 6px}}.xvb>b{{font-size:19px;line-height:26px}}.xvc .xvb{{padding:6px 12px}}</style></head><body>{page1}{page2}{page3}{page4}{page5}{page6}{page7}</body></html>'''
+<title>تقرير وفر المشتريات 2026</title><style>{css}{EXTRA}{ext.CSS}.xsi p{{font-size:10.5px;line-height:15px}}.xmi p{{font-size:10.5px;line-height:14px}}.xmi{{padding:5px 9px}}.xdlg{{font-size:10px;gap:6px}}.xmi b{{font-size:12.5px}}.xbasis .tb td{{padding:2px 6px}}.xbasis .xbs{{line-height:14px}}.xvb>b{{font-size:19px;line-height:26px}}.xvc .xvb{{padding:6px 12px}}</style></head><body>{page1}{page2}{page3}{page4}{page5}{page6}{page7}</body></html>'''
 open('a3.html', 'w', encoding='utf-8').write(doc)
 print('ok', len(doc))

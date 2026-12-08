@@ -61,8 +61,8 @@ def basis_table():
     return f'''<div class="card xbasis"><h3>أساس قياس كل جنيه في الإجمالي</h3><div class="sub">لكل بند وفر أساس قياس واحد، فالفئات غير متداخلة ومجموعها = الإجمالي</div>
 <table class="tb xbt"><tr><th>أساس القياس</th><th>الوفر</th><th>النسبة</th><th>نوع الإثبات</th><th>التكرار</th></tr>{rows}
 <tr class="tr"><td>الإجمالي</td><td class="num">{f0(T)}</td><td class="num">100%</td><td colspan="2"></td></tr></table>
-<div class="xdbar"><i style="width:{d:.1f}%"></i><b style="width:{100 - d:.1f}%"></b></div>
-<div class="xdlg"><span><i class="d"></i>مدعوم بمستند مباشر <span class="n">{f0(SU["doc"])}</span> (<span class="n">{d:.1f}%</span>)</span><span><i class="e"></i>{E(SU["est_lbl"])} <span class="n">{f0(SU["est"])}</span> (<span class="n">{SU["est_sh"] * 100:.1f}%</span>)</span></div></div>'''
+<div class="xdbar"><i style="width:{d:.1f}%"></i><u style="width:{SU["own_sh"] * 100:.1f}%"></u><b style="width:{SU["est_sh"] * 100:.1f}%"></b></div>
+<div class="xdlg"><span><i class="d"></i>مدعوم بمستند مباشر <span class="n">{f0(SU["doc"])}</span> (<span class="n">{d:.1f}%</span>)</span><span><i class="o"></i>تكلفة تم تجنبها بعقد حورس (حساب معلن) <span class="n">{f0(SU["own"])}</span> (<span class="n">{SU["own_sh"] * 100:.1f}%</span>)</span><span><i class="e"></i>{E(SU["est_lbl"])} <span class="n">{f0(SU["est"])}</span> (<span class="n">{SU["est_sh"] * 100:.1f}%</span>)</span></div></div>'''
 
 
 def method_notes():
@@ -111,9 +111,9 @@ def prio_blocks(compact=False):
 
 
 def prio_foot(avoid=False):
-    return f'''<div class="xpf{' xpf3' if avoid else ''}"><div><span>الأثر السنوي المتوقع للعقود من 2027</span><b><span class="n">{f0(SU["recur_year"])}</span> جنيه</b><em>حورس + أجورا · رقم مستقبلي منفصل عن إجمالي 2026</em></div>
-<div class="tot2"><span>وفر 2026 المعلن</span><b><span class="n">{f0(T)}</span> جنيه</b><em>منه <span class="n">{f0(SU["doc"])}</span> مدعوم بمستند مباشر (<span class="n">{SU["doc_sh"] * 100:.1f}%</span>)</em></div>
-{"" if not avoid else f'''<div class="xav2"><span>تكلفة تم تجنبها بعقد حورس (سنويًا)</span><b><span class="n">{m1(P["avoid"]["lo"])} – {m1(P["avoid"]["hi"])}</span> مليون جنيه</b><em>مقابل شراء وتشغيل نفس الماكينات ذاتيًا · افتراض سعر الماكينة {P["avoid"]["mp_lo"] // 1000}–{P["avoid"]["mp_hi"] // 1000} ألف · منفصل عن إجمالي 2026</em></div>'''}</div>'''
+    return f'''<div class="xpf{' xpf3' if avoid else ''}"><div><span>الأثر السنوي المتوقع للعقود من 2027</span><b><span class="n">{f0(SU["recur_year"])}</span> جنيه</b><em>حورس + أجورا · أثر سنة كاملة من 2027</em></div>
+<div class="tot2"><span>وفر 2026 المعلن</span><b><span class="n">{f0(T)}</span> جنيه</b><em>منه <span class="n">{f0(SU["doc"])}</span> بمستند مباشر و<span class="n">{f0(SU["own"])}</span> وفر حورس المحسوب</em></div>
+{"" if not avoid else f'''<div class="xav2"><span>منه تكلفة تم تجنبها بعقد حورس</span><b><span class="n">{f0(P["avoid"]["in_total"])}</span> جنيه</b><em>مقابل شراء وتشغيل نفس الماكينات ذاتيًا · يناير–نوفمبر · سنويًا <span class="n">{m1(P["avoid"]["lo"])} – {m1(P["avoid"]["hi"])}</span> مليون · افتراض سعر الماكينة {P["avoid"]["mp_lo"] // 1000}–{P["avoid"]["mp_hi"] // 1000} ألف</em></div>'''}</div>'''
 
 
 
@@ -142,7 +142,7 @@ def m1(v):
 def avoid_box(compact=False):
     """Cost avoided by the Horus contract vs owning and running the same fleet (user approved 08/12/2026)."""
     A = P['avoid']
-    return f'''<div class="xvb xav"><span>تكلفة تم تجنبها بعقد حورس (سنويًا)</span><b><span class="n">{m1(A["lo"])} – {m1(A["hi"])}</span> مليون جنيه</b>
+    return f'''<div class="xvb xav"><span>تكلفة تم تجنبها بعقد حورس · داخل إجمالي الوفر</span><b><span class="n">{f0(A["in_total"])}</span> جنيه في 2026 <small style="font-size:13px;font-weight:500">(سنويًا <span class="n">{m1(A["lo"])} – {m1(A["hi"])}</span> مليون)</small></b>
 <p>{E(A["t"])} الملكية الذاتية <span class="n">{m1(A["own_lo"])} – {m1(A["own_hi"])}</span> مليون في السنة (أحبار ودرامات <span class="n">{m1(A["cons_lo"])} – {m1(A["cons_hi"])}</span> + ماكينات وصيانة <span class="n">{m1(A["fleet_lo"])} – {m1(A["fleet_hi"])}</span>) مقابل عقد حورس <span class="n">{m1(A["horus"])}</span> مليون.</p>
 {"" if compact else f"<p>{E(A['method'])}</p>"}<p class="xbs">{E(A["assume"] if not compact else A["assume"].split(". ")[0] + ".")} {E(A["sep"])}</p></div>'''
 
@@ -159,8 +159,8 @@ CSS = '''
 .xfoot{background:#f6f6f6;border-right:5px solid var(--gray);padding:9px 12px;font-size:12px;line-height:20px;color:var(--ink)}.xfoot.gn{background:#f3fcf8;border-right-color:var(--green)}
 .xintro{margin:0;font-size:13.5px;line-height:23px;color:var(--ink)}.xintro b{color:var(--orange)}
 .xbt td{vertical-align:top}.xbs{font-size:10.5px;line-height:15px;color:#6b6b6b;font-weight:400}.xev{color:#007a55;font-weight:700}.xes{color:#b5470e;font-weight:700}
-.xdbar{display:flex;height:10px;margin-top:8px}.xdbar i{background:#007a55}.xdbar b{background:#b5470e}
-.xdlg{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--ink);margin-top:4px}.xdlg i{display:inline-block;width:9px;height:9px;margin-left:4px}.xdlg i.d{background:#007a55}.xdlg i.e{background:#b5470e}
+.xdbar{display:flex;height:10px;margin-top:8px}.xdbar i{background:#007a55}.xdbar b{background:#b5470e}.xdbar u{background:#7a7a7a}
+.xdlg{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--ink);margin-top:4px}.xdlg i{display:inline-block;width:9px;height:9px;margin-left:4px}.xdlg i.d{background:#007a55}.xdlg i.e{background:#b5470e}.xdlg i.o{background:#7a7a7a}
 .xmn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.xmi{border:1px solid var(--border);border-top:3px solid var(--gray);padding:8px 10px}.xmi b{font-size:13px;color:var(--ink)}.xmi p{margin:3px 0 0;font-size:11.5px;line-height:18px;color:var(--ink-b)}
 .xsw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .xq{border:1px solid var(--border);border-top:4px solid #007a55;padding:8px 11px}.xq.or{border-top-color:#b5470e}

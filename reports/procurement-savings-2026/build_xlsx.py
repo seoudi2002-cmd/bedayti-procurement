@@ -175,12 +175,12 @@ lrow(11, 1, 'comp', sumif('المنافسة بين العروض'))
 lrow(12, 2, 'rate', sumif('وفر مقدّر (متوسط نسبة المنافسة)'))
 lrow(13, 3, 'list', sumif('خصم من سعر القائمة'))
 lrow(14, 4, 'nego', sumif('تفاوض مباشر'))
-grow(15, 'وفر العقود والخدمات', '=SUM(C16:C19)')
+grow(15, 'وفر العقود والخدمات', '=SUM(C16:C20)')
 lrow(16, 5, 'ar_inc', "='وفر العقود'!J18")
 lrow(17, 6, 'ar_sur', "='وفر العقود'!K18")
 lrow(18, 7, 'horus', "='وفر العقود'!B27")
 lrow(19, 8, 'agora', "='وفر العقود'!B34")
-sm.row_dimensions[20].height = 4
+lrow(20, 9, 'horus_own', round(lines['horus_own']['v'], 2))  # inside the total since 08/12/2026 (detail in «سجل عقود الموردين»)
 sm.cell(TOT, 2, 'إجمالي الوفر 2026'); sm.cell(TOT, 3, '=C10+C15'); sm.cell(TOT, 4, f'=C{TOT}/C{TOT}')
 for k in range(1, 6):
     c = sm.cell(TOT, k); c.fill = fill(OR); c.font = F(13, True, 'FFFFFF'); c.alignment = R
@@ -199,10 +199,10 @@ ch.title = 'الوفر حسب البند (جنيه)'; ch.y_axis.numFmt = '#,##0'
 # chart helper table (contiguous, no subtotal rows)
 sm.column_dimensions['G'].width = 34; sm.column_dimensions['H'].width = 12
 sm['G9'] = 'بيانات الرسم'; sm['G9'].font = F(8, False, '999999')
-for j, src in enumerate([11, 12, 13, 14, 16, 17, 18, 19]):
+for j, src in enumerate([11, 12, 13, 14, 16, 17, 18, 19, 20]):
     sm.cell(10 + j, 7, f'=B{src}').font = F(8, False, '999999')
     c = sm.cell(10 + j, 8, f'=C{src}'); c.font = F(8, False, '999999'); c.number_format = NUM
-data = Reference(sm, min_col=8, min_row=10, max_row=17); cats = Reference(sm, min_col=7, min_row=10, max_row=17)
+data = Reference(sm, min_col=8, min_row=10, max_row=18); cats = Reference(sm, min_col=7, min_row=10, max_row=18)
 ch.add_data(data, titles_from_data=False); ch.set_categories(cats)
 ch.series[0].graphicalProperties.solidFill = OR; ch.series[0].graphicalProperties.line.solidFill = OR
 ch.dataLabels = DataLabelList(); ch.dataLabels.showVal = True; ch.dataLabels.showCatName = False; ch.dataLabels.showSerName = False; ch.dataLabels.showLegendKey = False; ch.dataLabels.numFmt = '#,##0'
