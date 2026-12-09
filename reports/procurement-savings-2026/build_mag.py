@@ -36,6 +36,22 @@ P['method_notes'] = [
            f'عقدا حورس وأجورا وأرامكس ({f0(_ct0)}) وخفض مصروفات السيارات ({f0(CAR)}). '
            f'الأثر السنوي المتوقع للعقود من 2027 ({f0(SU["recur_year"])}) رقم لسنة كاملة وغير داخل في إجمالي 2026.')]
 ext.T = T
+AR27 = P['ar_total'] / 11 * 12 * 0.25          # Aramex notified +25% for 2027 (email, Dec 2026), at 2026 volumes
+_t0 = P['swot']['T'][0]
+_t0.update(h='زيادة أسعار الشحن (أرامكس) والزيادات التعاقدية', fig='25%',
+           figs=f'زيادة أعلنتها أرامكس لـ 2027 ≈ {f0(AR27)} جنيه سنويًا بحجم شحن 2026',
+           ev=f'أخطرت أرامكس بالبريد الإلكتروني بزيادة أسعارها 25% في 2027، على مصروف شحن {f0(P["ar_total"])} جنيه يناير–نوفمبر 2026. ويتضمن عقد حورس الجديد زيادة سنوية 9%.',
+           why='الشحن خدمة يومية لكل الفروع، وتطبيق الزيادة كما هي يرفع التكلفة ويستهلك وفر تثبيت الأسعار وخفض الرسوم المحقق في 2026.',
+           src='بريد أرامكس (ديسمبر 2026) · فواتير الشحن 2026 · عقد حورس')
+for _t in P['tows']:
+    if _t['code'] == 'ST':
+        _t['pair'] = 'التفاوض على العقود × زيادة أرامكس 25%'
+        _t['act'] = 'التفاوض مع أرامكس على الزيادة قبل تطبيقها، وطلب عروض من شركتي شحن بديلتين على الأقل ومقارنتها على التكلفة الشاملة للشحنة، ومراجعة عقد حورس قبل زيادة أكتوبر 2027.'
+_pb = next(p for p in P['prio'] if p['id'] == 'B')
+_pb['acts'][1] = f'زيادة أرامكس 2027 (25% ≈ {f0(AR27)} جنيه): تفاوض، وعروض شحن بديلة بالتكلفة الشاملة للشحنة قبل التطبيق.'
+for _c in P['contracts_reg']:
+    if 'أرامكس' in _c['sup']:
+        _c['nxt'] = 'التفاوض على زيادة 2027 المعلنة (25%) وطرح الشحن على شركات بديلة قبل تطبيقها'
 ext.SUS_INTRO = ext.SUS_INTRO.replace('4,323,042', f0(T))
 
 # ------------------------------------------------ 2. existing magazine pages (build_a4.py), patched
@@ -159,7 +175,11 @@ newpage('ctl', f'المصروفات القابلة للتحكم {f0(CTLT)} جن�
 
 # vehicles (VP 7 part)
 q_rows = [[f'<b>{k}</b>', N(v), (f'<span class="n">{(v / VK["q1"] - 1) * 100:+.1f}%</span>' if i else '—')] for i, (k, v) in enumerate([('الربع الأول', VK['q1']), ('الربع الثاني', VK['q2']), ('الربع الثالث', VK['q3']), ('أكتوبر–نوفمبر', VK['q4'])])]
-car_rows = [[f'<b>{E(c["m"])}</b> <span class="n">{E(c["p"])}</span>', E(c['role']), N(c['maint'] + c['lic'] + c['fine'] + c['daily']), N(c['fuel']), f'<b>{N(c["tot"])}</b>'] for c in VCARS]
+CU = json.load(open('cars_users.json', encoding='utf-8'))
+def _who(c):
+    u = CU.get(c['p'], {}); nm = u.get('user')
+    return f'{E(c["role"])}' + (f'<div class="bs"><b>{E(nm)}</b></div>' if nm else '')
+car_rows = [[f'<b>{E(c["m"])}</b> <span class="n">{E(c["p"])}</span>', _who(c), E(CU.get(c['p'], {}).get('driver') or '—'), N(c['maint'] + c['lic'] + c['fine'] + c['daily']), N(c['fuel']), f'<b>{N(c["tot"])}</b>'] for c in VCARS]
 MS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
 newpage('cars', f'سيارات المركز الرئيسي: انخفاض {v_drop*100:.1f}% ووفر {f0(CAR)} جنيه', f'''
 <div class="g4">{stat('وفر أبريل–نوفمبر', N(CAR), 'مقابل متوسط الربع الأول', 'gn')}{stat('الوفر الشهري الحالي', N(v_save_m), f'انخفاض <span class="n">{v_drop*100:.1f}%</span>')}
@@ -167,7 +187,7 @@ newpage('cars', f'سيارات المركز الرئيسي: انخفاض {v_drop
 <div class="g2"><div class="card"><h3>الإنفاق الشهري <span class="n">2026</span></h3><div class="sub">ألف جنيه · رقم الشهر</div>{mbars([(MS[i], m['tot']) for i, m in enumerate(VM[:11])], W=360, H=180)}</div>
 <div class="card"><h3>المتوسط الشهري حسب الفترة</h3>{tbl(['الفترة', 'متوسط شهري', 'مقابل الربع الأول'], q_rows)}
 <ul class="ul"><li>الانخفاض تحقق رغم ارتفاع سعر لتر الوقود <span class="n">{v_fuel_up*100:.0f}%</span> منذ يناير.</li><li>خفض متوسط تكلفة الأودي Q7 <span class="n">{VK["audi_cut"]*100:.0f}%</span>، والمخالفات <span class="n">{v_fine_sh*100:.1f}%</span> فقط من الإجمالي.</li></ul></div></div>
-<div class="card"><h3>الإنفاق حسب السيارة</h3><div class="sub">جنيه · يناير – ديسمبر حتى تاريخه · <span class="n">{NCAR}</span> سيارات في الخدمة</div>{tbl(['السيارة', 'جهة الاستخدام', 'صيانة وتشغيل', 'وقود', 'الإجمالي'], car_rows)}</div>''')
+<div class="card"><h3>الإنفاق حسب السيارة</h3><div class="sub">جنيه · يناير – ديسمبر حتى تاريخه · <span class="n">{NCAR}</span> سيارات في الخدمة</div>{tbl(['السيارة', 'جهة الاستخدام والمستخدم', 'السائق', 'صيانة وتشغيل', 'وقود', 'الإجمالي'], car_rows)}</div>''')
 
 # maintenance + SLA (VP 4, 10)
 MM = {str(k): v for k, v in V['maint_month'].items()}
