@@ -5,6 +5,15 @@ import re, json, ast, collections
 _parts = ast.literal_eval(open('/tmp/parts.py').read()) if False else None
 src = open('build_vp.py', encoding='utf-8').read()
 exec(src[:src.index("NP = 2")])                      # theme, ext, procurement aggregates (cat, sup_all, top5_sh ...)
+src = src.replace("'حساب معلن' if l_['id'] == 'horus_own' else 'مستند مباشر'", "'حساب معلن' if l_['id'] in ('horus_own', 'cars') else 'مستند مباشر'")
+# HQ vehicles cost reduction (user choice 2026-12-09): Apr–Nov actual vs Q1 monthly average
+_vc = json.load(open('cars.json', encoding='utf-8')); _vm = _vc['mon']; _q1 = sum(m['tot'] for m in _vm[:3]) / 3
+CAR_SAVE = round(sum(_q1 - m['tot'] for m in _vm[3:11]), 2)
+_T0 = T
+P['lines'].append(dict(id='cars', grp='ct', k='خفض مصروفات تشغيل سيارات المركز الرئيسي', v=CAR_SAVE,
+    how=f'متوسط الإنفاق الشهري في الربع الأول {f0(_q1)} × 8 أشهر − الإنفاق الفعلي أبريل–نوفمبر', proof='تقرير مصروفات سيارات المركز الرئيسي 2026', n=None))
+T = T + CAR_SAVE; P['total'] = T; NT['gross'] = T; NT['net'] = T
+SU['doc_sh'] = (SU['doc_sh'] * _T0 + CAR_SAVE) / T
 V = json.load(open('vp2.json', encoding='utf-8'))
 B = V['branches']; HQ = V['hq_leases']
 NB = len(B)
@@ -50,7 +59,7 @@ REQ = [
     ('الإيجار لكل فرع', f'الإيجار الشهري الحالي لكل فرع ومقر. إجمالي الإيجار الشهري {f0(rent_m)} جنيه، والمسدد يناير–نوفمبر {f0(rent11)} جنيه.', f0(rent_m), 'سجل عقود الإيجار'),
     ('المصروفات التشغيلية القابلة للتحكم', f'القابل للتحكم {f0(CTLT)} جنيه يناير–نوفمبر = {CTLT/OPX*100:.1f}% من المصروفات التشغيلية والإدارية بدون الأجور، وأكبره الطباعة والضيافة والنظافة والانتقالات. ومصروفات سيارات المركز الرئيسي انخفض متوسطها الشهري {v_drop*100:.1f}% في أكتوبر–نوفمبر عن الربع الأول.', f0(CTLT), 'المصروفات القابلة للتحكم'),
     ('التكلفة لكل فرع نشط', f'متوسط تكلفة الفرع {f0(AVG)} جنيه شهريًا (إيجار + مصروفات قابلة للتحكم)، أي {f0(pe)} جنيه للموظف و{f0(pa)} جنيه للمتر شهريًا.', f0(AVG), 'تكلفة الفروع'),
-    ('وفورات المشتريات', f'وفر محقق {f0(T)} جنيه = {T/P["spend"]*100:.1f}% من المدفوعات، مفصل في {len(P["lines"])} بنود، منه {f0(SU["own"])} تكلفة تم تجنبها بعقد حورس.', f0(T), 'الوفورات وصافيها'),
+    ('وفورات المشتريات', f'وفر محقق {f0(T)} جنيه = {T/P["spend"]*100:.1f}% من المدفوعات، مفصل في {len(P["lines"])} بنود، منه {f0(SU["own"])} تكلفة تم تجنبها بعقد حورس و{f0(CAR_SAVE)} خفض مصروفات سيارات المركز الرئيسي.', f0(T), 'الوفورات وصافيها'),
     ('الالتزام بمستوى خدمة الصيانة', f'نسبة استعادة الأجهزة للخدمة {DV["fixed"]/DV["n"]*100:.0f}% في النصف الأول. من 2027 يُقاس زمن الإصلاح من تاريخ البلاغ حتى الإغلاق وفق دليل الإجراءات، بمستوى خدمة ملزم في عقد الصيانة الإطاري.', f'{DV["fixed"]/DV["n"]*100:.0f}%', 'الصيانة'),
     ('مدى التزام الموردين', f'{CP["t"]} مؤشر 2027: {CP["kpi"]}.', 'صفر غرامات', 'عقود الموردين والتزامهم'),
     ('جدول تجديد عقود الإيجار', f'{len(REN)} عقدًا تنتهي حتى 2028، منها {len(ren27)} في 2027، بموعد إخطار قبل الانتهاء بـ90 يومًا لكل عقد.', f'{len(ren27)} في 2027', 'جدول التجديد'),
@@ -232,7 +241,7 @@ def tbl(head, rows, cls='tb vq'):
 TAGM = '<span class="tg">مقترح</span>'
 
 # page 1: savings headline + the 16 answers
-line_items = [dict(k=l['k'], v=l['v'], c='#007a55' if l['id'] == 'horus_own' else ('#df5c16' if l['grp'] == 'po' else '#53565a')) for l in sorted(P['lines'], key=lambda l: -l['v'])]
+line_items = [dict(k=l['k'], v=l['v'], c='#007a55' if l['id'] == 'horus_own' else '#ffc845' if l['id'] == 'cars' else ('#df5c16' if l['grp'] == 'po' else '#53565a')) for l in sorted(P['lines'], key=lambda l: -l['v'])]
 req_rows = ''.join(f'<tr><td class="num">{i+1}</td><td><b>{E(k)}</b></td><td>{numwrap(ans)}</td><td class="fig">{numwrap(fig)}</td></tr>' for i, (k, ans, fig, ref) in enumerate(REQ))
 page1 = f'''<section class="page">
 {masthead('طلبات نائب الرئيس التنفيذي · الإجابات الكاملة للطلبات الـ16',
@@ -246,7 +255,7 @@ page1 = f'''<section class="page">
        ('متوسط تكلفة الفرع شهريًا', N(AVG) + ' <small>جنيه</small>', f'<span class="n">{NB}</span> فرعًا في <span class="n">{len(GOV)}</span> محافظة', False),
        ('التزام الموردين', '<span class="n">0</span> <small>غرامات تأخير</small>', 'في 2026', False)])}
 <div class="grid" style="grid-template-columns:1fr 1.55fr;align-items:start">
-<div class="card"><h3>الوفر المحقق حسب المصدر</h3><div class="sub">الإجمالي <span class="n">{f0(T)}</span> جنيه · البرتقالي أوامر شراء · الرمادي عقود وخدمات · الأخضر تكلفة تم تجنبها</div>{hbars(line_items, label_w=300, fmt=f0)}
+<div class="card"><h3>الوفر المحقق حسب المصدر</h3><div class="sub">الإجمالي <span class="n">{f0(T)}</span> جنيه · البرتقالي أوامر شراء · الرمادي عقود وخدمات · الأخضر تكلفة تم تجنبها · الأصفر السيارات</div>{hbars(line_items, label_w=300, fmt=f0)}
 <div class="big"><span>الإجمالي</span><b><span class="n">{f0(T)}</span> جنيه</b></div></div>
 <div class="card"><h3>الطلبات الـ<span class="n">16</span> وإجاباتها</h3>
 <table class="tb vq"><tr><th>م</th><th>الطلب</th><th>الإجابة</th><th>الرقم</th></tr>{req_rows}</table></div>
