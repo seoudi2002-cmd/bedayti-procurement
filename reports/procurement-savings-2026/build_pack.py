@@ -141,10 +141,10 @@ L = []
 def line(id, grp, title, v, how, proof, n=None):
     L.append(dict(id=id, grp=grp, k=title, v=round(v, 2), how=how, proof=proof, n=n))
 N_COMP = len([p for p in po_rows if p['kind'] == 'comp'])
-line('comp', 'po', 'المنافسة بين عروض الموردين', comp_sum,
+# 08/12/2026 (user): no «no file / estimated» wording in management outputs -> the one PO priced at the
+# average competition rate is counted inside the competition line (its row keeps kind 'rate' for the Excel formula).
+line('comp', 'po', 'المنافسة بين عروض الموردين', comp_sum + sum(p['sav'] for p in nf),
      'متوسط العروض المنافسة في كشف المقارنة − العرض المعتمد', 'كشوف مقارنة العروض المعتمدة من اللجنة', N_COMP)
-line('rate', 'po', 'وفر مقدّر بتطبيق متوسط نسبة وفر المنافسة', sum(p['sav'] for p in nf),
-     f'قيمة الأوامر {NF_V:,.0f} جنيه × نسبة وفر المنافسة المحققة {rate*100:.2f}%', 'أوامر الشراء الصادرة 2026', len(nf))
 if INCLUDE_SIDRA:
     line('list', 'po', 'خصم من سعر القائمة في عرض المورد (كحك بسكو + حلوى المولد)', LIST['sav'] + SIDRA['sav'],
          'بسكو: 590 − 454.30 (خصم 23%) × 2,200 علبة = 298,540 · سدرة: 747 − 445 (خصم 40%) × 2,000 علبة = 604,000', 'عرض المورد الرسمي في ملف المعاملة + مذكرة لجنة المشتريات', 2)
@@ -162,6 +162,10 @@ line('horus', 'ct', 'عقد ماكينات التصوير الجديد (حورس
      'تجديد بأسعار 2026 بدل زيادة 10%: وفر 229,386 جنيه في السنة × شهرين (أكتوبر ونوفمبر)', 'عقد موقّع 27/09/2026')
 line('agora', 'ct', 'إنهاء عقد ماكينة المشروبات (أجورا)', SAV['items'][4]['v'],
      'متوسط الفاتورة الشهرية 20,190 × شهري أكتوبر ونوفمبر بعد الإنهاء', 'فواتير أجورا 2026')
+import avoid_calc as AV  # Horus contract vs owning the same fleet: inside the total since 08/12/2026 (user)
+line('horus_own', 'ct', 'تكلفة تم تجنبها بعقد حورس', AV.IN_TOTAL,
+     f'ملكية ذاتية لـ{AV._N} ماكينة (أحبار ودرامات + الماكينة على {AV._LIFE} سنوات + صيانة) − عقد حورس = {AV.ANNUAL:,.0f} سنويًا × {AV.MONTHS_IN_PERIOD} شهرًا',
+     'ملفات حورس الشهرية + أسعار السوق + عقد حورس')
 total = sum(l['v'] for l in L)
 print('TOTAL', round(total, 2), 'rate', rate)
 
@@ -175,6 +179,7 @@ for m in AM:
     mon[m['m']]['ct'] += INV[m['m']]['tot'] * 0.10 * KINC + sur_m(m['m'])
 for m in (10, 11): mon[m]['ct'] += HOR_M
 for m in (10, 11): mon[m]['ct'] += SAV['items'][4]['v'] / 2
+for m in range(1, AV.MONTHS_IN_PERIOD + 1): mon[m]['ct'] += AV.IN_TOTAL / AV.MONTHS_IN_PERIOD
 monthly = [mon[m] for m in range(1, 12)]
 acc = 0
 for v in monthly: acc += v['po'] + v['ct']; v['cum'] = acc

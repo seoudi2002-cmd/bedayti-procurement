@@ -37,7 +37,7 @@ cover = f'''<section class="pg cover"><div class="cv-top"><img src="{logo_c}" cl
 <div class="cp">عن الفترة: يناير – نوفمبر <span class="n">2026</span></div>
 <div class="cbig"><div class="cbl">إجمالي الوفر المحقق</div><div class="cbv">{N(T)} <small>جنيه</small></div>
 <div class="cbs"><span class="n">{T / P["spend"] * 100:.1f}%</span> من المدفوعات المُدارة ({short(P["spend"])} جنيه)</div>
-<div class="cbe">منها <span class="n">{f0(SU["doc"])}</span> بمستند مباشر (<span class="n">{SU["doc_sh"]*100:.1f}%</span>) و<span class="n">{f0(SU["est"])}</span> {E(SU["est_lbl"])} {"على أمر واحد ليس له ملف" if SU["est_n"] == 1 else f'على <span class="n">{SU["est_n"]}</span> أوامر ليس لها ملف'}</div></div>
+<div class="cbe">منها <span class="n">{f0(SU["doc"])}</span> بمستند مباشر (<span class="n">{SU["doc_sh"]*100:.1f}%</span>) و<span class="n">{f0(SU["own"])}</span> تكلفة تجنبها عقد حورس (حساب معلن)</div></div>
 <div class="memo">كل <span class="n">100</span> جنيه عدّت على المشتريات وفّرت <span class="n">{T / P["spend"] * 100:.1f}</span> جنيه</div>
 <div class="c3">{stat('وفر أوامر الشراء', N(GP), f'<span class="n">{P["po_sav_n"]}</span> أمر شراء')}{stat('وفر العقود والخدمات', N(GC), 'أرامكس · حورس · أجورا', 'gr')}{stat('نسبة وفر المنافسة', f'<span class="n">{P["rate"]*100:.2f}%</span>', f'<span class="n">{L["comp"]["n"]}</span> أمر بكشوف مقارنة', 'gn')}</div></div>
 {strip}<footer class="ft"><span>ADMINISTRATION AFFAIRS &amp; PURCHASING</span><span>PAGE 1</span></footer></section>'''
@@ -112,12 +112,12 @@ page('دليل إجراءات عمل إنشاء أوامر الشراء', f'''
 # ---------------------------------------------------------------- 4 achieved-savings report
 def item(l, en):
     return f'<div class="it"><div class="ith"><b>{E(l["k"])}</b><span class="n">{f0(l["v"])}</span></div><div class="itm">{re.sub(r'(\d[\d,.]*%)', r'<span class="n">\1</span>', E(l["how"]))}</div><div class="itp">الدليل: {E(l["proof"])}</div></div>'
-po_ids, ct_ids = ['comp', 'list', 'rate', 'nego'], ['ar_inc', 'ar_sur', 'horus', 'agora']
+po_ids, ct_ids = ['comp', 'list', 'nego'], ['horus_own', 'ar_inc', 'ar_sur', 'horus', 'agora']
 page('تقرير الوفر المحقق من إدارة المشتريات', f'''
 <div class="sec"><h3>أولًا: مصادر البيانات</h3><ul class="src"><li>كشوف مقارنة العروض المعتمدة من لجنة المشتريات (<span class="n">{L["comp"]["n"]}</span> أمر)</li><li>سجل أوامر الشراء الصادرة <span class="n">2026</span> (<span class="n">{P["po_n"]}</span> أمر) وملفات المعاملات</li>
 <li>بيان معاملات إصدار الشيكات والتحويل البنكي (<span class="n">{P["memos"]}</span> معاملة)</li><li>عقود وفواتير أرامكس وحورس وأجورا وتقارير الشحن الشهرية</li></ul></div>
 <div class="facts">{stat('المعاملات', f'<span class="n">{P["memos"]}</span>', 'شيكات وتحويلات')}{stat('الموردين بأوامر شراء', f'<span class="n">{P["po_sup"]}</span>', 'مورد', 'gr')}{stat('المصروف الفعلي', N(P["spend"]), 'جنيه', 'gn')}</div>
-<div class="sec"><h3>ثانيًا: منهجية احتساب الوفر</h3><p class="lead">الوفر هنا <b>محقق فعليًا</b> مش سيناريو افتراضي: محسوب كفرق بين السعر اللي اتدفع وسعر مرجعي من ملف المعاملة (متوسط العروض المنافسة، سعر القائمة الرسمي، أول عرض قبل التفاوض، أو شروط العقد السابق). {"الأمر الوحيد اللي ملهوش ملف وفره مقدّر" if L["rate"]["n"] == 1 else f'الأوامر الـ<span class="n">{L["rate"]["n"]}</span> اللي ملهاش ملف وفرها مقدّر'} بمتوسط نسبة المنافسة، والأوامر المباشرة (مادة <span class="n">20</span>) مالهاش وفر.</p></div>
+<div class="sec"><h3>ثانيًا: منهجية احتساب الوفر</h3><p class="lead">الوفر هنا <b>محقق فعليًا</b> مش سيناريو افتراضي: محسوب كفرق بين السعر اللي اتدفع وسعر مرجعي من ملف المعاملة (متوسط العروض المنافسة، سعر القائمة الرسمي، أول عرض قبل التفاوض، أو شروط العقد السابق).</p></div>
 <div class="sec"><h3>ثالثًا: عناصر الوفر المحقق</h3>
 <div class="grp"><div class="gh or"><span>وفر أوامر الشراء <em>Procurement Savings</em></span><span class="n">{f0(GP)}</span></div>{''.join(item(L[i], '') for i in po_ids)}</div>
 <div class="grp"><div class="gh gy"><span>وفر العقود والخدمات <em>Contract Savings</em></span><span class="n">{f0(GC)}</span></div>{''.join(item(L[i], '') for i in ct_ids)}</div>
@@ -195,7 +195,7 @@ page('قائمة الموردين والوفر المحقق', f'''
 # ---------------------------------------------------------------- 9 categories + top POs
 cat_items = [dict(k=c['k'].replace(' (هدايا المواسم ومتنوعات)', ' (هدايا المواسم)'), v=c['sav']) for c in P['by_cat']]
 top = P['po_rows'][:12]
-KIND = {'comp': 'منافسة', 'rate': 'مقدّر', 'list': 'خصم القائمة', 'nego': 'تفاوض', 'direct': 'أمر مباشر'}
+KIND = {'comp': 'منافسة', 'rate': 'منافسة', 'list': 'خصم القائمة', 'nego': 'تفاوض', 'direct': 'أمر مباشر'}
 top_rows = ''.join(f'<tr><td class="num">{p["po"]}</td><td>{E(p["sup"][:38])}<div class="bs">{E(p["desc"][:60])}</div></td><td>{KIND[p["kind"]]}</td><td class="num">{f0(p["v"])}</td><td class="num"><b>{f0(p["sav"])}</b></td></tr>' for p in top)
 page('الوفر حسب البند وأكبر الأوامر', f'''
 <div class="card"><h3>هدايا المواسم أكبر بند في الوفر بـ <b>{f0(P["by_cat"][0]["sav"])}</b> جنيه</h3><div class="sub">وفر أوامر الشراء حسب البند (جنيه)</div>
@@ -204,7 +204,7 @@ page('الوفر حسب البند وأكبر الأوامر', f'''
 <table class="tb"><tr><th>الأمر</th><th>المورد</th><th>الطريقة</th><th>قيمة الأمر</th><th>الوفر</th></tr>{top_rows}</table></div>''')
 
 # ---------------------------------------------------------------- 11 basis + sustainability
-page('استدامة وفر المشتريات وأولويات 2027', f'''<p class="xintro">{ext.SUS_INTRO}</p>{ext.basis_table()}{ext.method_notes()}<div class="xfoot gn">{ext.SUS_FOOT}</div>''')
+page('استدامة وفر المشتريات وأولويات 2027', f'''<p class="xintro">{ext.SUS_INTRO}</p>{ext.basis_table()}{ext.method_notes()}''')
 # ---------------------------------------------------------------- 12 SWOT
 page('تحليل SWOT للمشتريات 2026', f'''{ext.swot_grid()}<div class="xfoot">{ext.SWOT_FOOT}</div>''')
 # ---------------------------------------------------------------- 13 TOWS + priorities
@@ -272,9 +272,9 @@ ol.steps li div{display:flex;flex-direction:column;min-width:0;flex:1;overflow-w
 /* report page */
 .sec h3{margin:0 0 6px;font-size:16.5px;color:var(--ink);display:flex;align-items:center;gap:8px}.sec h3:before{content:"";width:6px;height:18px;background:var(--orange)}
 ul.src{margin:0;padding-right:20px;font-size:13px;line-height:21px;color:var(--ink)}
-.grp{border:1px solid var(--border);margin-bottom:8px}.gh{display:flex;justify-content:space-between;color:#fff;padding:6px 12px;font-weight:700;font-size:14px}.gh em{font:400 11.5px "Century Gothic",sans-serif;opacity:.85;margin-right:6px}.gh.or{background:var(--orange)}.gh.gy{background:var(--gray)}
-.it{padding:5px 12px;border-bottom:1px solid #f0f0f0}.it:last-child{border:0}.ith{display:flex;justify-content:space-between;font-size:13px;color:var(--ink)}.ith .n{font-weight:700}
-.itm{font-size:11.5px;line-height:17px;color:var(--ink-b)}.itp{font-size:11px;color:#007a55}
+.grp{border:1px solid var(--border);margin-bottom:6px}.gh{display:flex;justify-content:space-between;color:#fff;padding:6px 12px;font-weight:700;font-size:14px}.gh em{font:400 11.5px "Century Gothic",sans-serif;opacity:.85;margin-right:6px}.gh.or{background:var(--orange)}.gh.gy{background:var(--gray)}
+.it{padding:3px 12px;border-bottom:1px solid #f0f0f0}.it:last-child{border:0}.ith{display:flex;justify-content:space-between;font-size:13px;color:var(--ink)}.ith .n{font-weight:700}
+.itm{font-size:11px;line-height:15px;color:var(--ink-b)}.itp{font-size:11px;color:#007a55}
 .tot{display:flex;justify-content:space-between;background:#007a55;color:#fff;padding:8px 14px;font-size:17px;font-weight:700}
 /* charts */
 .split{display:flex;gap:16px;align-items:center}.bn{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px}

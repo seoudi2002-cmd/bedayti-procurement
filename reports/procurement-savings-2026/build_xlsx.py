@@ -63,7 +63,7 @@ po['D4'] = P['rate']; po['D4'].number_format = '0.00%'; po['D4'].font = F(11, Tr
 po['E4'] = f'وفر المنافسة على {lines_["comp"]["n"]} أمر (متوسط العروض المنافسة − المعتمد) ÷ قيمة العروض المعتمدة فيها'; po['E4'].font = F(9, False, '6B6B6B'); po['E4'].alignment = R
 cols = ['رقم الأمر', 'التاريخ', 'المورد', 'البند', 'تفاصيل الطلب', 'قيمة الأمر', 'طريقة الوفر', 'العرض المعتمد', 'أساس المقارنة', 'قيمة الأساس', 'الوفر', 'نسبة الوفر']
 header(po, 6, cols)
-KIND = {'comp': 'المنافسة بين العروض', 'rate': 'وفر مقدّر (متوسط نسبة المنافسة)', 'list': 'خصم من سعر القائمة', 'nego': 'تفاوض مباشر', 'direct': 'أمر مباشر (مادة 20) بدون وفر'}
+KIND = {'comp': 'المنافسة بين العروض', 'rate': 'المنافسة بين العروض', 'list': 'خصم من سعر القائمة', 'nego': 'تفاوض مباشر', 'direct': 'أمر مباشر (مادة 20) بدون وفر'}
 r0 = 7
 for i, p in enumerate(P['po_rows']):
     r = r0 + i
@@ -172,15 +172,15 @@ sumif = lambda kind: f'=SUMIF({POS}!G{r0}:G{rl},"{kind}",{POS}!K{r0}:K{rl})'
 sm.row_dimensions[9].height = 4
 grow(10, 'وفر أوامر الشراء', '=SUM(C11:C14)')
 lrow(11, 1, 'comp', sumif('المنافسة بين العروض'))
-lrow(12, 2, 'rate', sumif('وفر مقدّر (متوسط نسبة المنافسة)'))
-lrow(13, 3, 'list', sumif('خصم من سعر القائمة'))
-lrow(14, 4, 'nego', sumif('تفاوض مباشر'))
-grow(15, 'وفر العقود والخدمات', '=SUM(C16:C19)')
-lrow(16, 5, 'ar_inc', "='وفر العقود'!J18")
-lrow(17, 6, 'ar_sur', "='وفر العقود'!K18")
-lrow(18, 7, 'horus', "='وفر العقود'!B27")
-lrow(19, 8, 'agora', "='وفر العقود'!B34")
-sm.row_dimensions[20].height = 4
+lrow(12, 2, 'list', sumif('خصم من سعر القائمة'))
+lrow(13, 3, 'nego', sumif('تفاوض مباشر'))
+sm.row_dimensions[14].height = 4
+grow(15, 'وفر العقود والخدمات', '=SUM(C16:C20)')
+lrow(16, 4, 'ar_inc', "='وفر العقود'!J18")
+lrow(17, 5, 'ar_sur', "='وفر العقود'!K18")
+lrow(18, 6, 'horus', "='وفر العقود'!B27")
+lrow(19, 7, 'agora', "='وفر العقود'!B34")
+lrow(20, 8, 'horus_own', round(lines['horus_own']['v'], 2))  # inside the total since 08/12/2026 (detail in «سجل عقود الموردين»)
 sm.cell(TOT, 2, 'إجمالي الوفر 2026'); sm.cell(TOT, 3, '=C10+C15'); sm.cell(TOT, 4, f'=C{TOT}/C{TOT}')
 for k in range(1, 6):
     c = sm.cell(TOT, k); c.fill = fill(OR); c.font = F(13, True, 'FFFFFF'); c.alignment = R
@@ -199,7 +199,7 @@ ch.title = 'الوفر حسب البند (جنيه)'; ch.y_axis.numFmt = '#,##0'
 # chart helper table (contiguous, no subtotal rows)
 sm.column_dimensions['G'].width = 34; sm.column_dimensions['H'].width = 12
 sm['G9'] = 'بيانات الرسم'; sm['G9'].font = F(8, False, '999999')
-for j, src in enumerate([11, 12, 13, 14, 16, 17, 18, 19]):
+for j, src in enumerate([11, 12, 13, 16, 17, 18, 19, 20]):
     sm.cell(10 + j, 7, f'=B{src}').font = F(8, False, '999999')
     c = sm.cell(10 + j, 8, f'=C{src}'); c.font = F(8, False, '999999'); c.number_format = NUM
 data = Reference(sm, min_col=8, min_row=10, max_row=17); cats = Reference(sm, min_col=7, min_row=10, max_row=17)
