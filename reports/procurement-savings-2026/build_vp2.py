@@ -8,7 +8,8 @@ exec(src[:src.index("NP = 2")])                      # theme, ext, procurement a
 V = json.load(open('vp2.json', encoding='utf-8'))
 B = V['branches']; HQ = V['hq_leases']
 NB = len(B)
-act = [b for b in B if b['months'] >= 9]
+PN = V['per']['n']
+act = [b for b in B if b['months'] >= PN]
 AVG = V['avg_pm']
 rent9 = sum(b['rent9'] for b in B) + sum(h['p9'] for h in HQ)
 rent11 = sum(b['rent11'] for b in B) + sum(h['p11'] for h in HQ)
@@ -32,16 +33,22 @@ MT = V['maint_types']; DV = V['dev']
 IT = V['it']; it_egp = sum(i['egp'] or 0 for i in IT); it_usd = sum(i['usd'] or 0 for i in IT)
 utilB = sorted(B, key=lambda b: -b['util'])
 DOCSH = SU['doc_sh']
+VC = json.load(open('cars.json', encoding='utf-8')); VK = VC['K']; VM = VC['mon']; VCARS = VC['cars']
+v_drop = 1 - VK['q4'] / VK['q1']; v_mdrop = 1 - VK['q4m'] / VK['q1m']; v_save_m = VK['q1'] - VK['q4']
+v_fuel_up = VK['p_now'] / VK['p_jan'] - 1; v_fine_sh = VK['fines'] / VK['total']; v_ins = VK['acc_ins'] / VK['acc']
+VCARS = sorted(VCARS, key=lambda c: -c['tot'])
+v_fkm = sum(m['fuel'] for m in VM if m['km']) / sum(m['km'] for m in VM if m['km'])
+NCAR = sum(1 for c in VCARS if not c['role'].startswith('بيعت'))
 
 # ---------------------------------------------------------------- the 16 items, in the VP's order
 REQ = [
     ('سجل عقود الإيجار', f'{NL} عقد إيجار ساري: {NB} فرعًا و{len(HQ)} مقرات للمركز الرئيسي، بتاريخ البداية والنهاية والتأمين والمقدم والإيجار الشهري لكل عقد.', f'{NL} عقد', 'سجل عقود الإيجار'),
     ('مصروفات المشتريات', f'المدفوعات المُدارة {f0(P["spend"])} جنيه، منها {f0(P["spend_po"])} بأوامر شراء ({cov*100:.0f}%). أوامر الشراء الصادرة {f0(po_v)} جنيه على {P["po_n"]} أمر و{P["po_sup"]} مورد.', f0(P['spend']), 'المصروفات والتركز'),
-    ('المرافق (كهرباء ومياه وغيرها)', f'المرافق يناير–سبتمبر {f0(U["total"])} جنيه: المركز الرئيسي {f0(U["hq"])} والفروع {f0(U["br"])}، بمتوسط {f0(U["br"]/NB/9)} جنيه للفرع شهريًا.', f0(U['total']), 'المرافق'),
+    ('المرافق (كهرباء ومياه وغيرها)', f'المرافق يناير–نوفمبر {f0(U["total"])} جنيه: المركز الرئيسي {f0(U["hq"])} والفروع {f0(U["br"])}، بمتوسط {f0(U["br"]/NB/PN)} جنيه للفرع شهريًا.', f0(U['total']), 'المرافق'),
     ('طلبات الصيانة', f'{sum(m["n"] for m in MT)} طلب صيانة منفذ بقيمة {f0(sum(m["v"] for m in MT))} جنيه، و{DV["n"]} جهازًا تقنيًا استُلم للصيانة أُعيد منها {DV["fixed"]} للخدمة ({DV["fixed"]/DV["n"]*100:.0f}%).', f'{sum(m["n"] for m in MT)} طلب', 'الصيانة'),
     ('عقود الموردين', f'{len(CR)} عقود خدمات متكررة (أرامكس وحورس وأجورا) و{len(IT)} عقود تقنية معلومات وأمن سيبراني بقيمة {f0(it_egp)} جنيه و{f0(it_usd)} دولار، بالحالة وموعد التجديد.', f'{len(CR) + len(IT)} عقدًا', 'عقود الموردين والتزامهم'),
     ('الإيجار لكل فرع', f'الإيجار الشهري الحالي لكل فرع ومقر. إجمالي الإيجار الشهري {f0(rent_m)} جنيه، والمسدد يناير–نوفمبر {f0(rent11)} جنيه.', f0(rent_m), 'سجل عقود الإيجار'),
-    ('المصروفات التشغيلية القابلة للتحكم', f'القابل للتحكم {f0(CTLT)} جنيه يناير–سبتمبر = {CTLT/OPX*100:.1f}% من المصروفات التشغيلية والإدارية، وأكبره الطباعة والضيافة والنظافة والانتقالات.', f0(CTLT), 'المصروفات القابلة للتحكم'),
+    ('المصروفات التشغيلية القابلة للتحكم', f'القابل للتحكم {f0(CTLT)} جنيه يناير–نوفمبر = {CTLT/OPX*100:.1f}% من المصروفات التشغيلية والإدارية بدون الأجور، وأكبره الطباعة والضيافة والنظافة والانتقالات. ومصروفات سيارات المركز الرئيسي انخفض متوسطها الشهري {v_drop*100:.1f}% في أكتوبر–نوفمبر عن الربع الأول.', f0(CTLT), 'المصروفات القابلة للتحكم'),
     ('التكلفة لكل فرع نشط', f'متوسط تكلفة الفرع {f0(AVG)} جنيه شهريًا (إيجار + مصروفات قابلة للتحكم)، أي {f0(pe)} جنيه للموظف و{f0(pa)} جنيه للمتر شهريًا.', f0(AVG), 'تكلفة الفروع'),
     ('وفورات المشتريات', f'وفر محقق {f0(T)} جنيه = {T/P["spend"]*100:.1f}% من المدفوعات، مفصل في {len(P["lines"])} بنود، منه {f0(SU["own"])} تكلفة تم تجنبها بعقد حورس.', f0(T), 'الوفورات وصافيها'),
     ('الالتزام بمستوى خدمة الصيانة', f'نسبة استعادة الأجهزة للخدمة {DV["fixed"]/DV["n"]*100:.0f}% في النصف الأول. من 2027 يُقاس زمن الإصلاح من تاريخ البلاغ حتى الإغلاق وفق دليل الإجراءات، بمستوى خدمة ملزم في عقد الصيانة الإطاري.', f'{DV["fixed"]/DV["n"]*100:.0f}%', 'الصيانة'),
@@ -56,7 +63,7 @@ assert len(REQ) == 16
 
 # ================================================================ Excel
 exec(src[src.index("# ================================================================ Excel"):src.index("# 1. requirements map")])
-SUB = 'بدايتي للتمويل متناهي الصغر · المشتريات: يناير – نوفمبر 2026 · الشئون الإدارية والفروع: دفاتر المالية يناير – سبتمبر والإيجارات حتى نوفمبر 2026'
+SUB = 'بدايتي للتمويل متناهي الصغر · المشتريات: يناير – نوفمبر 2026 · الشئون الإدارية والفروع: دفاتر المالية والإيجارات يناير – نوفمبر 2026'
 def table(ws, r0, cols, data, fmts, bold_first=False):
     header(ws, r0, cols)
     for i, row in enumerate(data):
@@ -119,8 +126,8 @@ rn.freeze_panes = 'A6'
 # 6. branch cost + high-cost comparison
 bc = sheet('تكلفة الفروع', [13, 18, 9, 14, 13, 15, 15, 13, 9, 9, 9, 12, 12], tab=GNc)
 band(bc, 'التكلفة لكل فرع نشط ومقارنة الفروع مرتفعة التكلفة', SUB, 13)
-bc.merge_cells('A4:M4'); bc.cell(4, 1, f'التكلفة = الإيجار المسدد + المصروفات القابلة للتحكم في دفاتر المالية (يناير–سبتمبر 2026) · متوسط الفرع {f0(AVG)} جنيه شهريًا · {f0(pe)} جنيه للموظف · {f0(pa)} جنيه للمتر · مرتبة من الأعلى').font = F(11, True, ORc)
-data = [[b['gov'], b['br'], b['months'], b['rent9'], b['util'], b['ctl'], b['tot'], b['pm'], (b['pm'] / AVG) if b['pm'] else None, b['emp'], b['area'],
+bc.merge_cells('A4:M4'); bc.cell(4, 1, f'التكلفة = الإيجار المسدد + المصروفات القابلة للتحكم في دفاتر المالية (يناير–نوفمبر 2026) · متوسط الفرع {f0(AVG)} جنيه شهريًا · {f0(pe)} جنيه للموظف · {f0(pa)} جنيه للمتر · مرتبة من الأعلى').font = F(11, True, ORc)
+data = [[b['gov'], b['br'], b['months'], b['rent11'], b['util'], b['ctl'], b['tot'], b['pm'], (b['pm'] / AVG) if b['pm'] else None, b['emp'], b['area'],
          (b['pm'] / b['emp']) if b['pm'] and b['emp'] else None, (b['pm'] / b['area']) if b['pm'] and b['area'] else None] for b in sorted(B, key=lambda b: -(b['pm'] or 0))]
 r = table(bc, 5, ['المحافظة', 'الفرع', 'شهور النشاط', 'الإيجار المسدد', 'منها: المرافق', 'المصروفات القابلة للتحكم', 'إجمالي التكلفة', 'متوسط شهري', '× المتوسط', 'الموظفون', 'المساحة م²', 'للموظف شهريًا', 'للمتر شهريًا'], data,
           {4: NUM, 5: NUM, 6: NUM, 7: NUM, 8: NUM, 9: '0.00', 12: NUM, 13: NUM})
@@ -131,19 +138,57 @@ bc.freeze_panes = 'C6'
 # 7. utilities
 ut = sheet('المرافق', [13, 22, 18])
 band(ut, 'المرافق: كهرباء ومياه وغاز', SUB, 3)
-ut.merge_cells('A4:C4'); ut.cell(4, 1, f'يناير–سبتمبر 2026 من دفاتر المالية: الإجمالي {f0(U["total"])} = المركز الرئيسي {f0(U["hq"])} + الفروع {f0(U["br"])} · الإنترنت والتليفون ضمن بند الاتصالات').font = F(11, True, ORc)
+ut.merge_cells('A4:C4'); ut.cell(4, 1, f'يناير–نوفمبر 2026 من دفاتر المالية: الإجمالي {f0(U["total"])} = المركز الرئيسي {f0(U["hq"])} + الفروع {f0(U["br"])} · الإنترنت والتليفون ضمن بند الاتصالات').font = F(11, True, ORc)
 data = [['المركز الرئيسي', 'المركز الرئيسي', U['hq']]] + [[b['gov'], b['br'], b['util']] for b in utilB]
-r = table(ut, 5, ['المحافظة', 'الجهة', 'المرافق يناير–سبتمبر'], data, {3: NUM})
+r = table(ut, 5, ['المحافظة', 'الجهة', 'المرافق يناير–نوفمبر'], data, {3: NUM})
 body(ut.cell(r, 2, 'الإجمالي'), bold=True); body(ut.cell(r, 3, f'=SUM(C6:C{r-1})'), NUM, True)
 ut.freeze_panes = 'A6'
 
 # 8. controllable opex
 oc = sheet('المصروفات القابلة للتحكم', [34, 18, 12])
 band(oc, 'المصروفات التشغيلية القابلة للتحكم', SUB, 3)
-oc.merge_cells('A4:C4'); oc.cell(4, 1, f'يناير–سبتمبر 2026 · القابل للتحكم {f0(CTLT)} جنيه = {CTLT/OPX*100:.1f}% من المصروفات التشغيلية والإدارية ({OPX/1e6:.1f} مليون)').font = F(11, True, ORc)
-r = table(oc, 5, ['البند', 'يناير–سبتمبر 2026', 'النسبة'], [[c_['k'], c_['v'], None] for c_ in CTL], {2: NUM, 3: PCT})
+oc.merge_cells('A4:C4'); oc.cell(4, 1, f'يناير–نوفمبر 2026 · القابل للتحكم {f0(CTLT)} جنيه = {CTLT/OPX*100:.1f}% من المصروفات التشغيلية والإدارية بدون الأجور ({OPX/1e6:.1f} مليون)').font = F(11, True, ORc)
+r = table(oc, 5, ['البند', 'يناير–نوفمبر 2026', 'النسبة'], [[c_['k'], c_['v'], None] for c_ in CTL], {2: NUM, 3: PCT})
 for i in range(len(CTL)): body(oc.cell(6 + i, 3, f'=B{6+i}/$B${r}'), PCT)
 body(oc.cell(r, 1, 'الإجمالي'), bold=True); body(oc.cell(r, 2, f'=SUM(B6:B{r-1})'), NUM, True)
+
+# 8b. HQ vehicles
+vc = sheet('سيارات المركز الرئيسي', [16, 22, 30, 14, 12, 12, 12, 12, 13, 9, 12, 10])
+band(vc, 'مصروفات سيارات المركز الرئيسي 2026', 'بدايتي للتمويل متناهي الصغر · الشئون الإدارية · يناير – ديسمبر 2026 (ديسمبر حتى تاريخه) · المصدر: تقرير مصروفات سيارات المركز الرئيسي', 12)
+vc.merge_cells('A4:L4'); vc.cell(4, 1, f'متوسط الإنفاق الشهري في أكتوبر–نوفمبر {f0(VK["q4"])} جنيه مقابل {f0(VK["q1"])} في الربع الأول: انخفاض {v_drop*100:.1f}% ووفر شهري {f0(v_save_m)} جنيه · متوسط الصيانة والتشغيل الشهري أقل {v_mdrop*100:.0f}%').font = F(11, True, GNc)
+vkp = [('الإجمالي حتى تاريخه', VK['total'], NUM), ('منه الصيانة والتشغيل', VK['maint'], NUM), ('منه الوقود', VK['fuel'], NUM), ('التشغيل بدون الحوادث', VK['noacc'], NUM),
+       ('المسترد من التأمين', VK['acc_ins'], NUM), ('تغطية التأمين للحوادث', v_ins, PCT), ('المسافة المقطوعة (كم)', VK['km'], NUM), ('الوقود (لتر)', VK['lit'], NUM),
+       ('خفض متوسط تكلفة الأودي Q7 (يوليو–نوفمبر)', VK['audi_cut'], PCT), ('المخالفات من الإجمالي', v_fine_sh, PCT)]
+r = table(vc, 6, ['المؤشر', 'القيمة'], [[k, v] for k, v, _ in vkp], {})
+for i, (_, _, fm) in enumerate(vkp): vc.cell(7 + i, 2).number_format = fm
+r += 1; vc.cell(r, 1, 'الإنفاق الشهري').font = F(12, True, ORc)
+r0 = r + 1
+r = table(vc, r0, ['الشهر', 'صيانة وتشغيل', 'وقود', 'الإجمالي', 'لترات', 'المسافة (كم)'], [[m['m'], m['maint'], m['fuel'], None, m['lit'], m['km']] for m in VM], {2: NUM, 3: NUM, 4: NUM, 5: NUM, 6: NUM})
+for i in range(12): body(vc.cell(r0 + 1 + i, 4, f'=B{r0+1+i}+C{r0+1+i}'), NUM, True)
+body(vc.cell(r, 1, 'الإجمالي'), bold=True)
+for j, L_ in ((2, 'B'), (3, 'C'), (4, 'D'), (5, 'E'), (6, 'F')): body(vc.cell(r, j, f'=SUM({L_}{r0+1}:{L_}{r-1})'), NUM, True)
+r += 2; vc.cell(r, 1, 'المقارنة الربع سنوية (متوسط شهري)').font = F(12, True, ORc)
+r = table(vc, r + 1, ['الفترة', 'صيانة وتشغيل', 'وقود', 'الإجمالي', 'مقابل الربع الأول'],
+          [[k, a, b, a + b, (a + b) / VK['q1'] - 1] for k, a, b in [('الربع الأول', VK['q1m'], VK['q1f']), ('الربع الثاني', VK['q2'] - sum(m['fuel'] for m in VM[3:6]) / 3, sum(m['fuel'] for m in VM[3:6]) / 3),
+           ('الربع الثالث', VK['q3'] - sum(m['fuel'] for m in VM[6:9]) / 3, sum(m['fuel'] for m in VM[6:9]) / 3), ('أكتوبر–نوفمبر', VK['q4m'], VK['q4f'])]], {2: NUM, 3: NUM, 4: NUM, 5: PCT})
+vc.cell(r, 1, f'سعر لتر الوقود ارتفع {v_fuel_up*100:.0f}% منذ يناير ({VK["p_jan"]:.2f} ← {VK["p_now"]:.2f} جنيه)، والانخفاض تحقق رغم ذلك من الصيانة والتشغيل.').font = F(10, True, GRc)
+r += 2; vc.cell(r, 1, 'الإنفاق حسب السيارة').font = F(12, True, ORc)
+r0 = r + 1
+r = table(vc, r0, ['رقم السيارة', 'الطراز', 'جهة الاستخدام', 'صيانة وإصلاحات', 'تراخيص وتأمين', 'مخالفات', 'تشغيل يومي', 'وقود', 'الإجمالي', 'الحصة', 'متوسط شهري', 'وقود / كم'],
+          [[c['p'], c['m'], c['role'], c['maint'], c['lic'], c['fine'], c['daily'], c['fuel'], None, None, c['pm'], c['fkm']] for c in VCARS],
+          {4: NUM, 5: NUM, 6: NUM, 7: NUM, 8: NUM, 11: NUM, 12: '0.00'})
+for i in range(len(VCARS)):
+    rr = r0 + 1 + i; body(vc.cell(rr, 9, f'=SUM(D{rr}:H{rr})'), NUM, True); body(vc.cell(rr, 10, f'=I{rr}/$I${r}'), PCT)
+body(vc.cell(r, 1, 'إجمالي الأسطول'), bold=True)
+for j in range(4, 10): L_ = CL(j); body(vc.cell(r, j, f'=SUM({L_}{r0+1}:{L_}{r-1})'), NUM, True)
+r += 2; vc.cell(r, 1, 'الإنفاق الشهري لكل سيارة').font = F(12, True, ORc)
+MON12 = [m['m'] for m in VM]
+r0 = r + 1
+r = table(vc, r0, ['رقم السيارة', 'الطراز'] + MON12[:10], [[c['p'], c['m']] + c['mon'][:10] for c in VCARS], {j: NUM for j in range(3, 13)})
+r = table(vc, r + 1, ['رقم السيارة', 'الطراز', MON12[10], MON12[11], 'الإجمالي'], [[c['p'], c['m'], c['mon'][10], c['mon'][11], sum(c['mon'])] for c in VCARS], {3: NUM, 4: NUM, 5: NUM})
+r += 1; vc.cell(r, 1, 'أكبر بنود الإنفاق (10 آلاف جنيه فأكثر)').font = F(12, True, ORc)
+r = table(vc, r + 1, ['الشهر', 'رقم السيارة', 'الطراز', 'البند', 'المبلغ'], [[b['mo'], b['p'], b['m'], b['k'], b['v']] for b in VC['big']], {5: NUM})
+body(vc.cell(r, 1, f'الإجمالي ({len(VC["big"])} بندًا)'), bold=True); body(vc.cell(r, 5, f'=SUM(E{r-len(VC["big"])}:E{r-1})'), NUM, True)
 
 # 9. maintenance
 mn = sheet('الصيانة', [30, 14, 16, 60], tab=GNc)
@@ -163,7 +208,7 @@ for t_ in ['دليل الإجراءات المعتمد: نموذج طلب صيا
 gs = sheet('انتشار الفروع', [16, 10, 12, 12, 16, 16])
 band(gs, 'انتشار الفروع ومواقعها حسب المحافظة', SUB, 6)
 gs.merge_cells('A4:F4'); gs.cell(4, 1, f'{NB} فرعًا في {len(GOV)} محافظة · {f0(emp)} موظفًا · {f0(area)} م²').font = F(11, True, ORc)
-r = table(gs, 5, ['المحافظة', 'الفروع', 'الموظفون', 'المساحة م²', 'الإيجار الشهري', 'التكلفة يناير–سبتمبر'], [[k, v['n'], v['emp'], v['area'], v['rent'], v['cost']] for k, v in GOV], {3: NUM, 4: NUM, 5: NUM, 6: NUM})
+r = table(gs, 5, ['المحافظة', 'الفروع', 'الموظفون', 'المساحة م²', 'الإيجار الشهري', 'التكلفة يناير–نوفمبر'], [[k, v['n'], v['emp'], v['area'], v['rent'], v['cost']] for k, v in GOV], {3: NUM, 4: NUM, 5: NUM, 6: NUM})
 body(gs.cell(r, 1, 'الإجمالي'), bold=True)
 for j, L_ in ((2, 'B'), (3, 'C'), (4, 'D'), (5, 'E'), (6, 'F')): body(gs.cell(r, j, f'=SUM({L_}6:{L_}{r-1})'), NUM, True)
 
@@ -175,9 +220,9 @@ XL = 'out/طلبات نائب الرئيس - إجابات كاملة.xlsx'
 wb.save(XL); print('saved', XL)
 
 # ================================================================ A3
-NP = 5
+NP = 6
 exec(src[src.index("N = lambda v"):src.index("STC = {OK")])
-foot = lambda txt='': f'<div class="foot"><span>بدايتي للتمويل متناهي الصغر · طلبات نائب الرئيس التنفيذي · المشتريات حتى 30/11/2026 · دفاتر المالية حتى 30/09/2026 · الإيجارات حتى 30/11/2026</span><span>{txt}</span></div>'
+foot = lambda txt='': f'<div class="foot"><span>بدايتي للتمويل متناهي الصغر · طلبات نائب الرئيس التنفيذي · المشتريات حتى 30/11/2026 · دفاتر المالية والإيجارات حتى 30/11/2026</span><span>{txt}</span></div>'
 def masthead(kicker, title, lede, pg):
     return f'''<header class="mast"><img class="logo" src="{logo_w}" alt="بدايتي للتمويل متناهي الصغر">
 <div class="t"><div class="kick">{kicker}</div><h1>{title}</h1><p>{lede}</p></div>
@@ -207,7 +252,7 @@ page1 = f'''<section class="page">
 <table class="tb vq"><tr><th>م</th><th>الطلب</th><th>الإجابة</th><th>الرقم</th></tr>{req_rows}</table></div>
 </div>
 </div>
-{foot('التفاصيل في الصفحات 2–5 وملف الإكسل')}
+{foot('التفاصيل في الصفحات 2–6 وملف الإكسل')}
 </section>'''
 
 # page 2: procurement spend, concentration, contracts, compliance
@@ -252,23 +297,23 @@ page3 = f'''<section class="page">
 </section>'''
 
 # page 4: branch cost, high-cost comparison, utilities, spread
-hi_rows = [[f'<b>{E(b["br"])}</b>', E(b['gov']), N(b['pm']), f'<span class="n">{b["pm"]/AVG:.2f}×</span>', N(b['rent9'] / 9), N(b['ctl'] / 9), N(b['pm'] / b['emp']) if b['emp'] else '—', N(b['pm'] / b['area']) if b['area'] else '—'] for b in hi]
+hi_rows = [[f'<b>{E(b["br"])}</b>', E(b['gov']), N(b['pm']), f'<span class="n">{b["pm"]/AVG:.2f}×</span>', N(b['rent11'] / PN), N(b['ctl'] / PN), N(b['pm'] / b['emp']) if b['emp'] else '—', N(b['pm'] / b['area']) if b['area'] else '—'] for b in hi]
 spread = [dict(k=k, v=v['n']) for k, v in GOV]
 page4 = f'''<section class="page">
 {masthead('الطلبات 3 و8 و13 و16 · تكلفة الفروع والمرافق والانتشار',
   f'متوسط تكلفة الفرع <b>{f0(AVG)}</b> جنيه شهريًا',
-  f'التكلفة = الإيجار المسدد + المصروفات القابلة للتحكم من دفاتر المالية (يناير–سبتمبر <span class="n">2026</span>)، لكل فرع وللموظف وللمتر، مع مقارنة الفروع الأعلى تكلفة.', 4)}
+  f'التكلفة = الإيجار المسدد + المصروفات القابلة للتحكم من دفاتر المالية (يناير–نوفمبر <span class="n">2026</span>)، لكل فرع وللموظف وللمتر، مع مقارنة الفروع الأعلى تكلفة.', 4)}
 <div class="body">
 {kpis([('متوسط تكلفة الفرع شهريًا', N(AVG) + ' <small>جنيه</small>', f'<span class="n">{len(act)}</span> فرعًا عاملًا طوال الفترة', True),
        ('التكلفة للموظف شهريًا', N(pe) + ' <small>جنيه</small>', f'<span class="n">{f0(emp)}</span> موظفًا بالفروع', False),
        ('التكلفة للمتر شهريًا', N(pa) + ' <small>جنيه</small>', f'<span class="n">{f0(area)}</span> م² · <span class="n">{area/emp:.1f}</span> م² للموظف', False),
-       ('المرافق يناير–سبتمبر', N(U['total']) + ' <small>جنيه</small>', f'الفروع <span class="n">{f0(U["br"])}</span> · المركز الرئيسي <span class="n">{f0(U["hq"])}</span>', False),
-       ('مرافق الفرع شهريًا', N(U['br'] / NB / 9) + ' <small>جنيه</small>', 'كهرباء ومياه وغاز', False),
+       ('المرافق يناير–نوفمبر', N(U['total']) + ' <small>جنيه</small>', f'الفروع <span class="n">{f0(U["br"])}</span> · المركز الرئيسي <span class="n">{f0(U["hq"])}</span>', False),
+       ('مرافق الفرع شهريًا', N(U['br'] / NB / PN) + ' <small>جنيه</small>', 'كهرباء ومياه وغاز', False),
        ('انتشار الفروع', f'<span class="n">{NB}</span> <small>فرعًا</small>', f'في <span class="n">{len(GOV)}</span> محافظة', False)])}
 <div class="card"><h3>الفروع الأعلى تكلفة مقارنة بالمتوسط</h3><div class="sub">جنيه شهريًا · × المتوسط = تكلفة الفرع ÷ متوسط الفروع (<span class="n">{f0(AVG)}</span>)</div>
 {tbl(['الفرع', 'المحافظة', 'التكلفة الشهرية', '× المتوسط', 'منها الإيجار', 'منها المصروفات', 'للموظف', 'للمتر'], hi_rows)}</div>
 <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
-<div class="card"><h3>أعلى <span class="n">10</span> فروع في المرافق</h3><div class="sub">يناير–سبتمبر <span class="n">2026</span> · جنيه</div>{hbars([dict(k=f"{b['br']} ({b['gov']})", v=b['util']) for b in utilB[:10]], label_w=240, fmt=f0)}</div>
+<div class="card"><h3>أعلى <span class="n">10</span> فروع في المرافق</h3><div class="sub">يناير–نوفمبر <span class="n">2026</span> · جنيه</div>{hbars([dict(k=f"{b['br']} ({b['gov']})", v=b['util']) for b in utilB[:10]], label_w=240, fmt=f0)}</div>
 <div class="card"><h3>انتشار الفروع حسب المحافظة</h3><div class="sub">عدد الفروع</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">{hbars(spread[:8], maxv=spread[0]['v'], label_w=110, fmt=lambda v: f'{v:.0f}', color='#53565a')}{hbars(spread[8:], maxv=spread[0]['v'], label_w=110, fmt=lambda v: f'{v:.0f}', color='#53565a')}</div></div>
 </div>
 </div>
@@ -281,16 +326,16 @@ mt_rows = [[f'<b>{E(m["k"])}</b>', N(m['v'])] for m in MT] + [[f'<b>الإجما
 page5 = f'''<section class="page">
 {masthead('الطلبات 4 و5 و7 و10 · المصروفات القابلة للتحكم والصيانة وعقود التقنية',
   f'القابل للتحكم <b>{f0(CTLT)}</b> جنيه، ونسبة استعادة الأجهزة <b>{DV["fixed"]/DV["n"]*100:.0f}%</b>',
-  f'المصروفات التشغيلية القابلة للتحكم من دفاتر المالية (يناير–سبتمبر <span class="n">2026</span>)، وطلبات الصيانة المنفذة، ومستوى خدمة الصيانة وقياسه من <span class="n">2027</span>.', 5)}
+  f'المصروفات التشغيلية القابلة للتحكم من دفاتر المالية (يناير–نوفمبر <span class="n">2026</span>)، وطلبات الصيانة المنفذة، ومستوى خدمة الصيانة وقياسه من <span class="n">2027</span>.', 5)}
 <div class="body">
-{kpis([('المصروفات القابلة للتحكم', N(CTLT) + ' <small>جنيه</small>', f'<span class="n">{CTLT/OPX*100:.1f}%</span> من المصروفات التشغيلية والإدارية', True),
+{kpis([('المصروفات القابلة للتحكم', N(CTLT) + ' <small>جنيه</small>', f'<span class="n">{CTLT/OPX*100:.1f}%</span> من المصروفات التشغيلية والإدارية بدون الأجور', True),
        ('أكبر بند قابل للتحكم', N(CTL[0]['v']) + ' <small>جنيه</small>', E(CTL[0]['k']), False),
        ('طلبات الصيانة المنفذة', f'<span class="n">{sum(m["n"] for m in MT)}</span> <small>طلبًا</small>', f'بقيمة <span class="n">{f0(sum(m["v"] for m in MT))}</span> جنيه', False),
        ('أجهزة تقنية استُلمت للصيانة', f'<span class="n">{DV["n"]}</span> <small>جهازًا</small>', f'أُعيد <span class="n">{DV["fixed"]}</span> للخدمة', False),
        ('نسبة الاستعادة', f'<span class="n">{DV["fixed"]/DV["n"]*100:.0f}%</span>', 'النصف الأول 2026', False),
        ('تكلفة الجهاز المُصلح', N(DV['paid'] / DV['fixed']) + ' <small>جنيه</small>', f'المدفوع <span class="n">{f0(DV["paid"])}</span>', False)])}
 <div class="grid" style="grid-template-columns:0.85fr 1.15fr;align-items:start">
-<div class="card"><h3>المصروفات القابلة للتحكم حسب البند</h3><div class="sub">يناير–سبتمبر <span class="n">2026</span> · جنيه</div>{hbars(ctl_items, label_w=170, fmt=f0)}</div>
+<div class="card"><h3>المصروفات القابلة للتحكم حسب البند</h3><div class="sub">يناير–نوفمبر <span class="n">2026</span> · جنيه</div>{hbars(ctl_items, label_w=170, fmt=f0)}</div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <div class="card"><h3>طلبات الصيانة المنفذة حسب النوع</h3>{tbl(['النوع', 'القيمة (جنيه)'], mt_rows)}</div>
 <div class="card"><h3>مستوى خدمة الصيانة من <span class="n">2027</span> {TAGM}</h3>
@@ -306,6 +351,41 @@ page5 = f'''<section class="page">
 {foot('المستهدفات الموسومة «مقترح» لحين الاعتماد')}
 </section>'''
 
+# page 6: HQ vehicles
+MS = ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس']
+v_cols = cols([(MS[i], m['tot']) for i, m in enumerate(VM)], H=210, hl=lambda i, v: '#007a55' if i in (9, 10) else ('#c4c5c7' if i == 11 else '#df5c16'))
+q_rows = [[f'<b>{k}</b>', N(v), (f'<span class="n">{(v / VK["q1"] - 1) * 100:+.1f}%</span>' if i else '—')] for i, (k, v) in enumerate([('الربع الأول', VK['q1']), ('الربع الثاني', VK['q2']), ('الربع الثالث', VK['q3']), ('أكتوبر–نوفمبر', VK['q4'])])]
+car_rows = [[f'<b>{E(c["m"])}</b> <span class="n">{E(c["p"])}</span>', E(c['role']), N(c['maint'] + c['lic'] + c['fine'] + c['daily']), N(c['fuel']), f'<b>{N(c["tot"])}</b>', f'<span class="n">{c["sh"]*100:.1f}%</span>', N(c['pm'])] for c in VCARS]
+cat_v = [dict(k='صيانة وإصلاحات', v=VK['maintcat']), dict(k='وقود', v=VK['fuel'], c='#53565a'), dict(k='تشغيل يومي', v=VK['daily']), dict(k='تراخيص وتأمين', v=VK['lic']), dict(k='مخالفات مرورية', v=VK['fines'])]
+grp_v = [dict(k=g['k'].split(' (')[0], v=g['v'], c='#53565a') for g in VC['grp'] if g['k'] != 'الإجمالي']
+page6 = f'''<section class="page">
+{masthead('ضمن الطلب 7 · مصروفات سيارات المركز الرئيسي',
+  f'متوسط الإنفاق الشهري على السيارات انخفض <b>{v_drop*100:.1f}%</b>',
+  f'أكتوبر–نوفمبر <span class="n">{f0(VK["q4"])}</span> جنيه شهريًا مقابل <span class="n">{f0(VK["q1"])}</span> في الربع الأول، بوفر شهري <span class="n">{f0(v_save_m)}</span> جنيه، رغم ارتفاع سعر لتر الوقود <span class="n">{v_fuel_up*100:.0f}%</span> منذ يناير.', 6)}
+<div class="body">
+{kpis([('الوفر الشهري في الإنفاق', N(v_save_m) + ' <small>جنيه</small>', f'انخفاض <span class="n">{v_drop*100:.1f}%</span> عن الربع الأول', True),
+       ('متوسط الصيانة والتشغيل الشهري', f'<span class="n">-{v_mdrop*100:.0f}%</span>', f'<span class="n">{f0(VK["q1m"])}</span> ← <span class="n">{f0(VK["q4m"])}</span> جنيه', False),
+       ('خفض متوسط تكلفة الأودي Q7', f'<span class="n">-{VK["audi_cut"]*100:.0f}%</span>', 'يوليو–نوفمبر مقابل يناير–يونيو', False),
+       ('المسترد من التأمين', N(VK['acc_ins']) + ' <small>جنيه</small>', f'<span class="n">{v_ins*100:.0f}%</span> من تكلفة الحوادث', False),
+       ('الإجمالي حتى تاريخه', N(VK['total']) + ' <small>جنيه</small>', f'<span class="n">{NCAR}</span> سيارات في الخدمة · <span class="n">{f0(VK["km"])}</span> كم', False),
+       ('المخالفات المرورية', f'<span class="n">{v_fine_sh*100:.1f}%</span>', 'فقط من إجمالي التكلفة', False)])}
+<div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
+<div class="card"><h3>الإنفاق الشهري على السيارات <span class="n">2026</span></h3><div class="sub">ألف جنيه · الأخضر أكتوبر–نوفمبر · ديسمبر حتى تاريخه · فبراير وأبريل ويوليو صيانات كبيرة للأودي Q7 والجراند شيروكي</div>{v_cols}</div>
+<div class="card"><h3>المتوسط الشهري حسب الفترة</h3><div class="sub">جنيه شهريًا · التغير مقابل الربع الأول</div>{tbl(['الفترة', 'متوسط شهري', 'مقابل الربع الأول'], q_rows)}
+<ul class="ul"><li>الصيانة والتشغيل: الربع الثاني أقل <span class="n">{(1-(VK["q2"]-sum(m["fuel"] for m in VM[3:6])/3)/VK["q1m"])*100:.0f}%</span> والربع الثالث أقل <span class="n">{(1-(VK["q3"]-sum(m["fuel"] for m in VM[6:9])/3)/VK["q1m"])*100:.0f}%</span> وأكتوبر–نوفمبر أقل <span class="n">{v_mdrop*100:.0f}%</span> عن الربع الأول.</li>
+<li>سعر لتر الوقود <span class="n">{VK["p_jan"]:.2f}</span> ← <span class="n">{VK["p_now"]:.2f}</span> جنيه، وتكلفة الوقود <span class="n">{v_fkm:.2f}</span> جنيه للكيلومتر (الأشهر المسجل فيها العداد).</li></ul></div>
+</div>
+<div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
+<div class="card"><h3>الإنفاق حسب السيارة</h3><div class="sub">جنيه · يناير – ديسمبر حتى تاريخه · مرتبة من الأعلى</div>{tbl(['السيارة', 'جهة الاستخدام', 'صيانة وتشغيل', 'وقود', 'الإجمالي', 'الحصة', 'متوسط شهري'], car_rows)}</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card"><h3>هيكل التكلفة</h3><div class="sub">الإجمالي <span class="n">{f0(VK["total"])}</span> جنيه</div>{hbars(cat_v, label_w=200, fmt=f0)}</div>
+<div class="card"><h3>التكلفة التشغيلية حسب جهة الاستخدام</h3><div class="sub">وقود + صيانة دورية + تشغيل يومي · بدون الحوادث</div>{hbars(grp_v, label_w=200, fmt=f0)}</div>
+</div>
+</div>
+</div>
+{foot('التفصيل الشهري لكل سيارة وأكبر البنود في ملف الإكسل «سيارات المركز الرئيسي»')}
+</section>'''
+
 exec(src[src.index("EXTRA = '''"):src.index("doc = f'''")])
 EXTRA += '''
 .vq td.fig{white-space:nowrap;font-weight:700;color:#007a55}.vq td:nth-child(3){white-space:normal}
@@ -314,5 +394,5 @@ EXTRA += '''
 .vq td:nth-child(2){white-space:normal}.it .vq td{font-size:11.5px;padding:3px 6px}
 '''
 doc = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>طلبات نائب الرئيس · الإجابات الكاملة</title><style>{css}{ext.CSS}{EXTRA}</style></head><body>{page1}{page2}{page3}{page4}{page5}</body></html>'''
+<title>طلبات نائب الرئيس · الإجابات الكاملة</title><style>{css}{ext.CSS}{EXTRA}</style></head><body>{page1}{page2}{page3}{page4}{page5}{page6}</body></html>'''
 open('vp_a3.html', 'w', encoding='utf-8').write(doc); print('ok vp_a3.html', len(doc))
